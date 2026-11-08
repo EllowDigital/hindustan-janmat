@@ -12,7 +12,11 @@ export function SectionHeader({ title, slug }: { title: string; slug?: CategoryS
         {title}
       </h2>
       {slug && (
-        <Link to="/category/$slug" params={{ slug }} className="inline-flex shrink-0 items-center text-sm font-semibold text-primary hover:text-primary-deep">
+        <Link
+          to="/category/$slug"
+          params={{ slug }}
+          className="inline-flex shrink-0 items-center text-sm font-semibold text-primary hover:text-primary-deep"
+        >
           {t("viewAll")} <ChevronRight className="h-4 w-4" />
         </Link>
       )}

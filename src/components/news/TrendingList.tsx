@@ -15,8 +15,15 @@ export function TrendingList({ articles }: { articles: Article[] }) {
           const c = getContent(a, lang);
           return (
             <li key={a.id} className="flex gap-4 border-b border-border py-3 last:border-b-0">
-              <span className="font-serif text-3xl font-bold leading-none text-primary/80">{String(i + 1).padStart(2, "0")}</span>
-              <Link to="/article/$slug" params={{ slug: a.slug }} lang={c.lang} className="headline-link text-[15px] font-semibold leading-snug">
+              <span className="font-serif text-3xl font-bold leading-none text-primary/80">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <Link
+                to="/article/$slug"
+                params={{ slug: a.slug }}
+                lang={c.lang}
+                className="headline-link text-[15px] font-semibold leading-snug"
+              >
                 {c.title}
               </Link>
             </li>

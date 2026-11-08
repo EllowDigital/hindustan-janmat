@@ -27,7 +27,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   const t = useCallback((k: TranslationKey) => dictionary[lang][k], [lang]);
 
-  return <LanguageContext.Provider value={{ lang, setLang, t }}>{children}</LanguageContext.Provider>;
+  return (
+    <LanguageContext.Provider value={{ lang, setLang, t }}>{children}</LanguageContext.Provider>
+  );
 }
 
 export function useLang() {

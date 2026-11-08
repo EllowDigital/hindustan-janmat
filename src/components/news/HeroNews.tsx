@@ -10,17 +10,35 @@ export function HeroNews({ lead, side }: { lead: Article; side: Article[] }) {
   return (
     <section className="grid gap-8 lg:grid-cols-12">
       <article className="lg:col-span-8">
-        <Link to="/article/$slug" params={{ slug: lead.slug }} className="img-zoom block aspect-[16/9] bg-muted">
-          <img src={lead.image} alt={lead.imageAlt} width={1600} height={912} className="h-full w-full object-cover" />
+        <Link
+          to="/article/$slug"
+          params={{ slug: lead.slug }}
+          className="img-zoom block aspect-[16/9] bg-muted"
+        >
+          <img
+            src={lead.image}
+            alt={lead.imageAlt}
+            width={1600}
+            height={912}
+            className="h-full w-full object-cover"
+          />
         </Link>
         <div className="mt-4">
           <CategoryLabel slug={lead.category} variant="solid" />
-          <h1 lang={c.lang} className="mt-3 font-display text-3xl font-bold leading-tight md:text-[2.6rem] md:leading-[1.2]">
-            <Link to="/article/$slug" params={{ slug: lead.slug }} className="headline-link">{c.title}</Link>
+          <h1
+            lang={c.lang}
+            className="mt-3 font-display text-3xl font-bold leading-tight md:text-[2.6rem] md:leading-[1.2]"
+          >
+            <Link to="/article/$slug" params={{ slug: lead.slug }} className="headline-link">
+              {c.title}
+            </Link>
           </h1>
-          <p lang={c.lang} className="mt-3 max-w-3xl text-lg text-muted-foreground">{c.excerpt}</p>
+          <p lang={c.lang} className="mt-3 max-w-3xl text-lg text-muted-foreground">
+            {c.excerpt}
+          </p>
           <p className="mt-3 text-sm text-muted-foreground">
-            <span className="font-semibold text-foreground">{lead.author}</span> · {lead.location} · {formatDate(lead.publishedAt, lang)} · {lead.readMins} {t("minRead")}
+            <span className="font-semibold text-foreground">{lead.author}</span> · {lead.location} ·{" "}
+            {formatDate(lead.publishedAt, lang)} · {lead.readMins} {t("minRead")}
           </p>
         </div>
       </article>
