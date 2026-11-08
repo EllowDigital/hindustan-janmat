@@ -15,6 +15,7 @@ Build the first version of a premium, professional Indian digital news publicati
 Tagline: Your News. Your Voice. Your Nation.
 
 Brand design:
+
 - Deep editorial red as primary colour.
 - White background.
 - Dark charcoal and navy typography.
@@ -30,6 +31,7 @@ Avoid generic SaaS templates, excessive gradients, excessive rounded cards and u
 ## 1. DESIGN SYSTEM
 
 Establish reusable:
+
 - Brand colour palette.
 - Typography system.
 - Spacing system.
@@ -92,6 +94,7 @@ Prepare the frontend architecture for future bilingual article records.
 ## 5. REUSABLE COMPONENTS
 
 Create reusable components for:
+
 - Header.
 - Navigation.
 - Breaking ticker.

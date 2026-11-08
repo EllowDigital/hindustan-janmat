@@ -40,7 +40,8 @@ const hi = {
   demoBadge: "डेमो",
   backHome: "होम पर लौटें",
   related: "संबंधित ख़बरें",
-  footerAbout: "हिन्दुस्तान जनमत एक स्वतंत्र हिंदी-अंग्रेज़ी डिजिटल समाचार मंच है — देश, प्रदेश और आपके शहर की ख़बरें।",
+  footerAbout:
+    "हिन्दुस्तान जनमत एक स्वतंत्र हिंदी-अंग्रेज़ी डिजिटल समाचार मंच है — देश, प्रदेश और आपके शहर की ख़बरें।",
   sections: "खंड",
   cities: "शहर",
   rights: "सर्वाधिकार सुरक्षित।",
@@ -93,7 +94,8 @@ const en: Record<TranslationKey, string> = {
   demoBadge: "Demo",
   backHome: "Back to home",
   related: "Related stories",
-  footerAbout: "Hindustan Janmat is an independent Hindi-English digital news platform — news from the nation, the state and your city.",
+  footerAbout:
+    "Hindustan Janmat is an independent Hindi-English digital news platform — news from the nation, the state and your city.",
   sections: "Sections",
   cities: "Cities",
   rights: "All rights reserved.",

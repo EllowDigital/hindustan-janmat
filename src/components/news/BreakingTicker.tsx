@@ -16,9 +16,18 @@ export function BreakingTicker() {
         <div className="relative flex-1 overflow-hidden" aria-label={t("breaking")}>
           <ul className="ticker-track py-2">
             {loop.map((a, i) => (
-              <li key={`${a.id}-${i}`} className="flex items-center whitespace-nowrap px-5 text-sm font-medium" aria-hidden={i >= items.length}>
+              <li
+                key={`${a.id}-${i}`}
+                className="flex items-center whitespace-nowrap px-5 text-sm font-medium"
+                aria-hidden={i >= items.length}
+              >
                 <span className="mr-5 h-1.5 w-1.5 bg-primary" aria-hidden />
-                <Link to="/article/$slug" params={{ slug: a.slug }} className="hover:text-primary" tabIndex={i >= items.length ? -1 : 0}>
+                <Link
+                  to="/article/$slug"
+                  params={{ slug: a.slug }}
+                  className="hover:text-primary"
+                  tabIndex={i >= items.length ? -1 : 0}
+                >
                   {getContent(a, lang).title}
                 </Link>
               </li>
