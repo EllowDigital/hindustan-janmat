@@ -14,7 +14,11 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "हिन्दुस्तान जनमत | Hindustan Janmat — Your News. Your Voice. Your Nation." },
-      { name: "description", content: "देश, उत्तर प्रदेश, लखनऊ, कानपुर, राजनीति, व्यापार, शिक्षा, खेल और मनोरंजन की ख़बरें — हिन्दी और English में।" },
+      {
+        name: "description",
+        content:
+          "देश, उत्तर प्रदेश, लखनऊ, कानपुर, राजनीति, व्यापार, शिक्षा, खेल और मनोरंजन की ख़बरें — हिन्दी और English में।",
+      },
       { property: "og:title", content: "हिन्दुस्तान जनमत | Hindustan Janmat" },
       { property: "og:description", content: "Your News. Your Voice. Your Nation." },
     ],
@@ -29,7 +33,9 @@ function Index() {
   const heroSide = restFeatured.slice(0, 3);
   const featuredRow = restFeatured.slice(3, 7);
   const usedIds = new Set([lead.id, ...heroSide.map((a) => a.id)]);
-  const latest = getLatest(12).filter((a) => !usedIds.has(a.id)).slice(0, 8);
+  const latest = getLatest(12)
+    .filter((a) => !usedIds.has(a.id))
+    .slice(0, 8);
 
   return (
     <>
@@ -41,7 +47,9 @@ function Index() {
           <section>
             <SectionHeader title={t("featured")} />
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {featuredRow.map((a) => <NewsCard key={a.id} article={a} variant="overlay" />)}
+              {featuredRow.map((a) => (
+                <NewsCard key={a.id} article={a} variant="overlay" />
+              ))}
             </div>
           </section>
         )}
@@ -50,17 +58,33 @@ function Index() {
           <section className="lg:col-span-8">
             <SectionHeader title={t("latest")} slug="latest" />
             <div className="grid gap-x-6 gap-y-8 sm:grid-cols-2">
-              {latest.map((a) => <NewsCard key={a.id} article={a} variant="compact" />)}
+              {latest.map((a) => (
+                <NewsCard key={a.id} article={a} variant="compact" />
+              ))}
             </div>
           </section>
           <div className="lg:col-span-4">
-            <div className="lg:sticky lg:top-16"><TrendingList articles={getTrending(6)} /></div>
+            <div className="lg:sticky lg:top-16">
+              <TrendingList articles={getTrending(6)} />
+            </div>
           </div>
         </div>
 
-        <CategorySection title={t("national")} slug="national" articles={getByCategory("national")} />
-        <CategorySection title={t("uttarPradesh")} slug="uttar-pradesh" articles={getByCategory("uttar-pradesh")} />
-        <CategorySection title={t("politics")} slug="politics" articles={getByCategory("politics")} />
+        <CategorySection
+          title={t("national")}
+          slug="national"
+          articles={getByCategory("national")}
+        />
+        <CategorySection
+          title={t("uttarPradesh")}
+          slug="uttar-pradesh"
+          articles={getByCategory("uttar-pradesh")}
+        />
+        <CategorySection
+          title={t("politics")}
+          slug="politics"
+          articles={getByCategory("politics")}
+        />
 
         <div className="grid gap-10 lg:grid-cols-2">
           <MiniSection title={t("educationJobs")} slug="education" />
@@ -80,7 +104,9 @@ function Index() {
             {t("videos")}
           </h2>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {getVideos().map((v) => <VideoCard key={v.id} article={v} />)}
+            {getVideos().map((v) => (
+              <VideoCard key={v.id} article={v} />
+            ))}
           </div>
         </div>
       </section>
@@ -88,7 +114,15 @@ function Index() {
   );
 }
 
-function MiniSection({ title, slug, extra }: { title: string; slug: "education" | "business" | "sports" | "entertainment"; extra?: "technology" }) {
+function MiniSection({
+  title,
+  slug,
+  extra,
+}: {
+  title: string;
+  slug: "education" | "business" | "sports" | "entertainment";
+  extra?: "technology";
+}) {
   const list = [...getByCategory(slug), ...(extra ? getByCategory(extra) : [])]
     .filter((a, i, arr) => arr.findIndex((x) => x.id === a.id) === i)
     .sort((x, y) => y.publishedAt.localeCompare(x.publishedAt));
@@ -99,7 +133,11 @@ function MiniSection({ title, slug, extra }: { title: string; slug: "education" 
       <SectionHeader title={title} slug={slug} />
       <div className="grid gap-6 sm:grid-cols-2">
         <NewsCard article={first} showExcerpt />
-        <div>{rest.slice(0, 4).map((a) => <NewsCard key={a.id} article={a} variant="list" />)}</div>
+        <div>
+          {rest.slice(0, 4).map((a) => (
+            <NewsCard key={a.id} article={a} variant="list" />
+          ))}
+        </div>
       </div>
     </section>
   );
