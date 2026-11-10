@@ -11,12 +11,7 @@ export const Route = createFileRoute("/category/$slug")({
     return { slug: params.slug };
   },
   head: ({ params }) => {
-    const label =
-      params.slug === "latest"
-        ? "ताज़ा ख़बरें | Latest"
-        : isCategorySlug(params.slug)
-          ? `${categories[params.slug].label.hi} | ${categories[params.slug].label.en}`
-          : "Section";
+    const label = params.slug === "latest" ? "ताज़ा ख़बरें | Latest" : isCategorySlug(params.slug) ? `${categories[params.slug].label.hi} | ${categories[params.slug].label.en}` : "Section";
     return {
       meta: [
         { title: `${label} — हिन्दुस्तान जनमत` },
@@ -33,16 +28,13 @@ function CategoryPage() {
   const { slug } = Route.useLoaderData();
   const { t, lang } = useLang();
   const list = slug === "latest" ? getLatest(50) : isCategorySlug(slug) ? getByCategory(slug) : [];
-  const title =
-    slug === "latest" ? t("latest") : isCategorySlug(slug) ? categories[slug].label[lang] : "";
+  const title = slug === "latest" ? t("latest") : isCategorySlug(slug) ? categories[slug].label[lang] : "";
   const [lead, ...rest] = list;
 
   return (
     <div className="container-news py-8">
       <SectionHeader title={title} />
-      <p className="-mt-3 mb-6 text-sm text-muted-foreground">
-        {list.length} {t("stories")} · {t("demoNotice")}
-      </p>
+      <p className="-mt-3 mb-6 text-sm text-muted-foreground">{list.length} {t("stories")} · {t("demoNotice")}</p>
       {!lead ? (
         <p className="py-16 text-center text-muted-foreground">{t("categoryEmpty")}</p>
       ) : (
@@ -50,14 +42,10 @@ function CategoryPage() {
           <div className="lg:col-span-8">
             <NewsCard article={lead} showExcerpt />
             <div className="mt-10 grid gap-x-6 gap-y-8 sm:grid-cols-2">
-              {rest.map((a) => (
-                <NewsCard key={a.id} article={a} variant="compact" showExcerpt />
-              ))}
+              {rest.map((a) => <NewsCard key={a.id} article={a} variant="compact" showExcerpt />)}
             </div>
           </div>
-          <div className="lg:col-span-4">
-            <TrendingList articles={getTrending(6)} />
-          </div>
+          <div className="lg:col-span-4"><TrendingList articles={getTrending(6)} /></div>
         </div>
       )}
     </div>

@@ -13,7 +13,8 @@ export function CategorySection({
   articles: Article[];
 }) {
   if (articles.length === 0) return null;
-  const [lead, ...rest] = articles;
+  const lead = articles[0]!;
+  const rest = articles.slice(1);
   const grid = rest.slice(0, 2);
   const list = rest.slice(2, 6);
   return (

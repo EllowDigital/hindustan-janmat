@@ -4,40 +4,23 @@ import { LanguageProvider, useLang } from "@/lib/i18n";
 
 function Probe() {
   const { t, setLang } = useLang();
-  return (
-    <>
-      <span data-testid="home">{t("nav_home")}</span>
-      <button onClick={() => setLang("en")}>en</button>
-    </>
-  );
+  return (<><span data-testid="home">{t("nav_home")}</span><button onClick={() => setLang("en")}>en</button></>);
 }
 
 describe("interface language", () => {
   beforeEach(() => localStorage.clear());
 
   it("defaults to Hindi", () => {
-    render(
-      <LanguageProvider>
-        <Probe />
-      </LanguageProvider>,
-    );
+    render(<LanguageProvider><Probe /></LanguageProvider>);
     expect(screen.getByTestId("home").textContent).toBe("होम");
   });
 
   it("persists English choice across reloads", () => {
-    const { unmount } = render(
-      <LanguageProvider>
-        <Probe />
-      </LanguageProvider>,
-    );
+    const { unmount } = render(<LanguageProvider><Probe /></LanguageProvider>);
     act(() => screen.getByText("en").click());
     expect(localStorage.getItem("hj-ui-lang")).toBe("en");
     unmount();
-    render(
-      <LanguageProvider>
-        <Probe />
-      </LanguageProvider>,
-    );
+    render(<LanguageProvider><Probe /></LanguageProvider>);
     expect(screen.getByTestId("home").textContent).toBe("Home");
   });
 });

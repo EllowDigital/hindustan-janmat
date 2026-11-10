@@ -35,40 +35,21 @@ function ArticlePage() {
   const { t, lang } = useLang();
   const a = getBySlug(slug)!;
   const c = getContent(a, lang);
-  const related = getByCategory(a.category)
-    .filter((x) => x.id !== a.id)
-    .slice(0, 3);
+  const related = getByCategory(a.category).filter((x) => x.id !== a.id).slice(0, 3);
 
   return (
     <div className="container-news py-8">
       <div className="grid gap-10 lg:grid-cols-12">
         <article className="lg:col-span-8">
-          <div className="flex items-center gap-3">
-            <CategoryLabel slug={a.category} variant="solid" />
-            <DemoBadge />
-          </div>
-          <h1
-            lang={c.lang}
-            className="mt-4 font-display text-3xl font-bold leading-tight md:text-5xl md:leading-[1.15]"
-          >
-            {c.title}
-          </h1>
-          <p lang={c.lang} className="mt-4 font-serif text-xl text-muted-foreground">
-            {c.excerpt}
-          </p>
+          <div className="flex items-center gap-3"><CategoryLabel slug={a.category} variant="solid" /><DemoBadge /></div>
+          <h1 lang={c.lang} className="mt-4 font-display text-3xl font-bold leading-tight md:text-5xl md:leading-[1.15]">{c.title}</h1>
+          <p lang={c.lang} className="mt-4 font-serif text-xl text-muted-foreground">{c.excerpt}</p>
           <p className="mt-4 border-y border-border py-3 text-sm text-muted-foreground">
-            <span className="font-semibold text-foreground">{a.author}</span> · {a.location} ·{" "}
-            {formatDate(a.publishedAt, lang)} · {a.readMins} {t("minRead")}
+            <span className="font-semibold text-foreground">{a.author}</span> · {a.location} · {formatDate(a.publishedAt, lang)} · {a.readMins} {t("minRead")}
           </p>
           <figure className="mt-6">
             <div className="relative">
-              <img
-                src={a.image}
-                alt={a.imageAlt}
-                width={1200}
-                height={800}
-                className="aspect-[16/9] w-full object-cover"
-              />
+              <img src={a.image} alt={a.imageAlt} width={1200} height={800} className="aspect-[16/9] w-full object-cover" />
               {a.isVideo && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-navy/60 p-4 text-center text-navy-foreground">
                   <PlayCircle className="h-14 w-14" />
@@ -79,35 +60,18 @@ function ArticlePage() {
             <figcaption className="mt-2 text-xs text-muted-foreground">{a.imageAlt}</figcaption>
           </figure>
           <div lang={c.lang} className="mt-6 space-y-5 font-serif text-lg leading-relaxed">
-            {c.body.map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
+            {c.body.map((p, i) => <p key={i}>{p}</p>)}
           </div>
-          <p className="mt-8 border-l-4 border-primary bg-accent p-4 text-sm text-accent-foreground">
-            {t("demoNotice")}
-          </p>
-          <Link
-            to="/"
-            className="mt-6 inline-block font-semibold text-primary hover:text-primary-deep"
-          >
-            ← {t("backHome")}
-          </Link>
+          <p className="mt-8 border-l-4 border-primary bg-accent p-4 text-sm text-accent-foreground">{t("demoNotice")}</p>
+          <Link to="/" className="mt-6 inline-block font-semibold text-primary hover:text-primary-deep">← {t("backHome")}</Link>
           {related.length > 0 && (
             <section className="mt-12">
               <SectionHeader title={t("related")} slug={a.category} />
-              <div className="grid gap-6 sm:grid-cols-3">
-                {related.map((r) => (
-                  <NewsCard key={r.id} article={r} variant="compact" />
-                ))}
-              </div>
+              <div className="grid gap-6 sm:grid-cols-3">{related.map((r) => <NewsCard key={r.id} article={r} variant="compact" />)}</div>
             </section>
           )}
         </article>
-        <div className="lg:col-span-4">
-          <div className="lg:sticky lg:top-16">
-            <TrendingList articles={getTrending(6)} />
-          </div>
-        </div>
+        <div className="lg:col-span-4"><div className="lg:sticky lg:top-16"><TrendingList articles={getTrending(6)} /></div></div>
       </div>
     </div>
   );
