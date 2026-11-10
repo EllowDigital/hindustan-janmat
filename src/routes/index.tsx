@@ -25,7 +25,8 @@ export const Route = createFileRoute("/")({
 function Index() {
   const { t } = useLang();
   const featured = getFeatured();
-  const [lead, ...restFeatured] = featured;
+  const lead = featured[0]!;
+  const restFeatured = featured.slice(1);
   const featuredRow = restFeatured.slice(0, 4);
   const featuredIds = new Set(featured.map((a) => a.id));
   const nonFeatured = getLatest(20).filter((a) => !featuredIds.has(a.id));
@@ -68,7 +69,7 @@ function Index() {
           <MiniSection title={t("businessTech")} slug="business" extra="technology" />
         </div>
         <div className="grid gap-10 lg:grid-cols-2">
-          <MiniSection title={t("sports")} slug="sports" />
+          <MiniSection title={t("nav_sports")} slug="sports" />
           <MiniSection title={t("nav_entertainment")} slug="entertainment" />
         </div>
 
@@ -94,7 +95,8 @@ function MiniSection({ title, slug, extra }: { title: string; slug: "education" 
     .filter((a, i, arr) => arr.findIndex((x) => x.id === a.id) === i)
     .sort((x, y) => y.publishedAt.localeCompare(x.publishedAt));
   if (!list.length) return null;
-  const [first, ...rest] = list;
+  const first = list[0]!;
+  const rest = list.slice(1);
   return (
     <section>
       <SectionHeader title={title} slug={slug} />
