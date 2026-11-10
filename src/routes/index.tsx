@@ -26,10 +26,11 @@ function Index() {
   const { t } = useLang();
   const featured = getFeatured();
   const [lead, ...restFeatured] = featured;
-  const heroSide = restFeatured.slice(0, 3);
-  const featuredRow = restFeatured.slice(3, 7);
-  const usedIds = new Set([lead.id, ...heroSide.map((a) => a.id)]);
-  const latest = getLatest(12).filter((a) => !usedIds.has(a.id)).slice(0, 8);
+  const featuredRow = restFeatured.slice(0, 4);
+  const featuredIds = new Set(featured.map((a) => a.id));
+  const nonFeatured = getLatest(20).filter((a) => !featuredIds.has(a.id));
+  const heroSide = nonFeatured.slice(0, 5);
+  const latest = nonFeatured.slice(5, 13);
 
   return (
     <>
