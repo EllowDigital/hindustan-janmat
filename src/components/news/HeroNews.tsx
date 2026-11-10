@@ -44,7 +44,11 @@ export function HeroNews({ lead, side }: { lead: Article; side: Article[] }) {
       </article>
       <aside className="grid gap-6 sm:grid-cols-2 lg:col-span-4 lg:flex lg:flex-col lg:gap-2 lg:border-l lg:border-border lg:pl-8">
         {side[0] && <NewsCard article={side[0]} variant="compact" className="lg:mb-2" />}
-        <div>{side.slice(1).map((a) => <NewsCard key={a.id} article={a} variant="list" />)}</div>
+        <div>
+          {side.slice(1).map((a) => (
+            <NewsCard key={a.id} article={a} variant="list" />
+          ))}
+        </div>
       </aside>
     </section>
   );
