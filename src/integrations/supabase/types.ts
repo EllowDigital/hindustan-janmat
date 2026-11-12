@@ -14,16 +14,749 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      article_media: {
+        Row: {
+          article_id: string
+          created_at: string
+          display_order: number
+          media_asset_id: string
+          purpose: string
+          updated_at: string
+        }
+        Insert: {
+          article_id: string
+          created_at?: string
+          display_order?: number
+          media_asset_id: string
+          purpose: string
+          updated_at?: string
+        }
+        Update: {
+          article_id?: string
+          created_at?: string
+          display_order?: number
+          media_asset_id?: string
+          purpose?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "article_media_article_id_fkey"
+            columns: ["article_id"]
+            isOneToOne: false
+            referencedRelation: "articles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "article_media_media_asset_id_fkey"
+            columns: ["media_asset_id"]
+            isOneToOne: false
+            referencedRelation: "media_assets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      article_tags: {
+        Row: {
+          article_id: string
+          created_at: string
+          tag_id: string
+        }
+        Insert: {
+          article_id: string
+          created_at?: string
+          tag_id: string
+        }
+        Update: {
+          article_id?: string
+          created_at?: string
+          tag_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "article_tags_article_id_fkey"
+            columns: ["article_id"]
+            isOneToOne: false
+            referencedRelation: "articles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "article_tags_tag_id_fkey"
+            columns: ["tag_id"]
+            isOneToOne: false
+            referencedRelation: "tags"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      article_translation_groups: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "article_translation_groups_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      article_view_stats: {
+        Row: {
+          article_id: string
+          created_at: string
+          id: string
+          updated_at: string
+          view_count: number
+          view_date: string
+        }
+        Insert: {
+          article_id: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+          view_count?: number
+          view_date?: string
+        }
+        Update: {
+          article_id?: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+          view_count?: number
+          view_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "article_view_stats_article_id_fkey"
+            columns: ["article_id"]
+            isOneToOne: false
+            referencedRelation: "articles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      articles: {
+        Row: {
+          archived_at: string | null
+          author_id: string | null
+          category_id: string
+          content: Json
+          created_at: string
+          created_by: string
+          excerpt: string | null
+          featured_media_id: string | null
+          id: string
+          is_breaking: boolean
+          is_featured: boolean
+          language: string
+          published_at: string | null
+          scheduled_at: string | null
+          seo_description: string | null
+          seo_title: string | null
+          slug: string
+          status: Database["public"]["Enums"]["article_status"]
+          subtitle: string | null
+          title: string
+          translation_group_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          author_id?: string | null
+          category_id: string
+          content?: Json
+          created_at?: string
+          created_by?: string
+          excerpt?: string | null
+          featured_media_id?: string | null
+          id?: string
+          is_breaking?: boolean
+          is_featured?: boolean
+          language: string
+          published_at?: string | null
+          scheduled_at?: string | null
+          seo_description?: string | null
+          seo_title?: string | null
+          slug: string
+          status?: Database["public"]["Enums"]["article_status"]
+          subtitle?: string | null
+          title: string
+          translation_group_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          author_id?: string | null
+          category_id?: string
+          content?: Json
+          created_at?: string
+          created_by?: string
+          excerpt?: string | null
+          featured_media_id?: string | null
+          id?: string
+          is_breaking?: boolean
+          is_featured?: boolean
+          language?: string
+          published_at?: string | null
+          scheduled_at?: string | null
+          seo_description?: string | null
+          seo_title?: string | null
+          slug?: string
+          status?: Database["public"]["Enums"]["article_status"]
+          subtitle?: string | null
+          title?: string
+          translation_group_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "articles_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "authors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "articles_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "articles_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "articles_featured_media_id_fkey"
+            columns: ["featured_media_id"]
+            isOneToOne: false
+            referencedRelation: "media_assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "articles_translation_group_id_fkey"
+            columns: ["translation_group_id"]
+            isOneToOne: false
+            referencedRelation: "article_translation_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "articles_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      audit_logs: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          entity_id: string
+          entity_type: string
+          id: string
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          entity_id: string
+          entity_type: string
+          id?: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          entity_id?: string
+          entity_type?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_logs_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      authors: {
+        Row: {
+          avatar_media_id: string | null
+          bio_en: string | null
+          bio_hi: string | null
+          created_at: string
+          designation: string | null
+          id: string
+          is_active: boolean
+          name_en: string
+          name_hi: string
+          profile_id: string | null
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          avatar_media_id?: string | null
+          bio_en?: string | null
+          bio_hi?: string | null
+          created_at?: string
+          designation?: string | null
+          id?: string
+          is_active?: boolean
+          name_en: string
+          name_hi: string
+          profile_id?: string | null
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_media_id?: string | null
+          bio_en?: string | null
+          bio_hi?: string | null
+          created_at?: string
+          designation?: string | null
+          id?: string
+          is_active?: boolean
+          name_en?: string
+          name_hi?: string
+          profile_id?: string | null
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "authors_avatar_media_id_fkey"
+            columns: ["avatar_media_id"]
+            isOneToOne: false
+            referencedRelation: "media_assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "authors_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      breaking_news: {
+        Row: {
+          created_at: string
+          display_order: number
+          expires_at: string | null
+          id: string
+          is_active: boolean
+          link: string | null
+          starts_at: string
+          text_en: string | null
+          text_hi: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          display_order?: number
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          link?: string | null
+          starts_at?: string
+          text_en?: string | null
+          text_hi: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          display_order?: number
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          link?: string | null
+          starts_at?: string
+          text_en?: string | null
+          text_hi?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      categories: {
+        Row: {
+          created_at: string
+          description_en: string | null
+          description_hi: string | null
+          display_order: number
+          id: string
+          is_active: boolean
+          name_en: string
+          name_hi: string
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description_en?: string | null
+          description_hi?: string | null
+          display_order?: number
+          id?: string
+          is_active?: boolean
+          name_en: string
+          name_hi: string
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description_en?: string | null
+          description_hi?: string | null
+          display_order?: number
+          id?: string
+          is_active?: boolean
+          name_en?: string
+          name_hi?: string
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      contact_messages: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          message: string
+          name: string
+          status: string
+          subject: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          message: string
+          name: string
+          status?: string
+          subject: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          message?: string
+          name?: string
+          status?: string
+          subject?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      media_assets: {
+        Row: {
+          alt_text_en: string | null
+          alt_text_hi: string | null
+          bytes: number
+          caption_en: string | null
+          caption_hi: string | null
+          cloudinary_asset_id: string
+          cloudinary_public_id: string
+          created_at: string
+          credit: string | null
+          delivery_type: string
+          duration: number | null
+          folder: string
+          format: string
+          height: number
+          id: string
+          resource_type: string
+          secure_url: string
+          status: Database["public"]["Enums"]["media_status"]
+          updated_at: string
+          uploaded_by: string | null
+          version: number
+          width: number
+        }
+        Insert: {
+          alt_text_en?: string | null
+          alt_text_hi?: string | null
+          bytes: number
+          caption_en?: string | null
+          caption_hi?: string | null
+          cloudinary_asset_id: string
+          cloudinary_public_id: string
+          created_at?: string
+          credit?: string | null
+          delivery_type?: string
+          duration?: number | null
+          folder: string
+          format: string
+          height: number
+          id?: string
+          resource_type: string
+          secure_url: string
+          status?: Database["public"]["Enums"]["media_status"]
+          updated_at?: string
+          uploaded_by?: string | null
+          version: number
+          width: number
+        }
+        Update: {
+          alt_text_en?: string | null
+          alt_text_hi?: string | null
+          bytes?: number
+          caption_en?: string | null
+          caption_hi?: string | null
+          cloudinary_asset_id?: string
+          cloudinary_public_id?: string
+          created_at?: string
+          credit?: string | null
+          delivery_type?: string
+          duration?: number | null
+          folder?: string
+          format?: string
+          height?: number
+          id?: string
+          resource_type?: string
+          secure_url?: string
+          status?: Database["public"]["Enums"]["media_status"]
+          updated_at?: string
+          uploaded_by?: string | null
+          version?: number
+          width?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "media_assets_uploaded_by_fkey"
+            columns: ["uploaded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      media_upload_requests: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          expected_public_id: string
+          expires_at: string
+          folder: string
+          id: string
+          media_asset_id: string | null
+          requested_by: string
+          resource_type: string
+          updated_at: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          expected_public_id: string
+          expires_at: string
+          folder: string
+          id?: string
+          media_asset_id?: string | null
+          requested_by: string
+          resource_type: string
+          updated_at?: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          expected_public_id?: string
+          expires_at?: string
+          folder?: string
+          id?: string
+          media_asset_id?: string | null
+          requested_by?: string
+          resource_type?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "media_upload_requests_media_asset_id_fkey"
+            columns: ["media_asset_id"]
+            isOneToOne: true
+            referencedRelation: "media_assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "media_upload_requests_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_media_id: string | null
+          created_at: string
+          email: string | null
+          full_name: string
+          id: string
+          is_active: boolean
+          updated_at: string
+        }
+        Insert: {
+          avatar_media_id?: string | null
+          created_at?: string
+          email?: string | null
+          full_name?: string
+          id: string
+          is_active?: boolean
+          updated_at?: string
+        }
+        Update: {
+          avatar_media_id?: string | null
+          created_at?: string
+          email?: string | null
+          full_name?: string
+          id?: string
+          is_active?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_avatar_fk"
+            columns: ["avatar_media_id"]
+            isOneToOne: false
+            referencedRelation: "media_assets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      site_settings: {
+        Row: {
+          created_at: string
+          id: string
+          setting_key: string
+          setting_value: Json
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          setting_key: string
+          setting_value?: Json
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          setting_key?: string
+          setting_value?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      tags: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          name_en: string
+          name_hi: string
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name_en: string
+          name_hi: string
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name_en?: string
+          name_hi?: string
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      can_edit_article: { Args: { _article_id: string }; Returns: boolean }
+      has_staff_role: {
+        Args: { _roles: Database["public"]["Enums"]["app_role"][] }
+        Returns: boolean
+      }
+      increment_article_view: {
+        Args: { _article_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "journalist" | "editor" | "admin" | "super_admin"
+      article_status:
+        | "draft"
+        | "in_review"
+        | "scheduled"
+        | "published"
+        | "archived"
+      media_status: "ready" | "deleting" | "deleted"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +883,16 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["journalist", "editor", "admin", "super_admin"],
+      article_status: [
+        "draft",
+        "in_review",
+        "scheduled",
+        "published",
+        "archived",
+      ],
+      media_status: ["ready", "deleting", "deleted"],
+    },
   },
 } as const
