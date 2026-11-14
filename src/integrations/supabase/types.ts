@@ -172,6 +172,7 @@ export type Database = {
           seo_description: string | null
           seo_title: string | null
           slug: string
+          social_media_id: string | null
           status: Database["public"]["Enums"]["article_status"]
           subtitle: string | null
           title: string
@@ -197,6 +198,7 @@ export type Database = {
           seo_description?: string | null
           seo_title?: string | null
           slug: string
+          social_media_id?: string | null
           status?: Database["public"]["Enums"]["article_status"]
           subtitle?: string | null
           title: string
@@ -222,6 +224,7 @@ export type Database = {
           seo_description?: string | null
           seo_title?: string | null
           slug?: string
+          social_media_id?: string | null
           status?: Database["public"]["Enums"]["article_status"]
           subtitle?: string | null
           title?: string
@@ -254,6 +257,13 @@ export type Database = {
           {
             foreignKeyName: "articles_featured_media_id_fkey"
             columns: ["featured_media_id"]
+            isOneToOne: false
+            referencedRelation: "media_assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "articles_social_media_id_fkey"
+            columns: ["social_media_id"]
             isOneToOne: false
             referencedRelation: "media_assets"
             referencedColumns: ["id"]
@@ -742,6 +752,19 @@ export type Database = {
       increment_article_view: {
         Args: { _article_id: string }
         Returns: undefined
+      }
+      manage_staff_access: {
+        Args: {
+          _active: boolean
+          _actor: string
+          _role: Database["public"]["Enums"]["app_role"]
+          _target: string
+        }
+        Returns: undefined
+      }
+      save_editorial_article: {
+        Args: { _article: Json; _media: string[]; _tags: string[] }
+        Returns: string
       }
     }
     Enums: {
