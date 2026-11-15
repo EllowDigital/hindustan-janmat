@@ -1,7 +1,7 @@
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
-import { attachStaffBearer } from './lib/cms/bearer';
+import { attachStaffBearer } from "./lib/cms/bearer";
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
