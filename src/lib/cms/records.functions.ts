@@ -19,11 +19,11 @@ export const listRecords = createServerFn({ method: 'GET' }).middleware([require
   if(error) throw new Error('Records could not be loaded.');
   return { rows: rows ?? [], count: count ?? 0 };
 });
-const common = { id:z.string().uuid().optional(),name_hi:z.string().min(1).max(200),name_en:z.string().min(1).max(200),slug:z.string().min(1).max(300),is_active:z.boolean().default(true) };
-const category=z.object({...common,description_hi:z.string().max(2000).nullable().optional(),description_en:z.string().max(2000).nullable().optional(),display_order:z.number().int().default(0)});
+const common = { id:z.string().uuid().default(()=>crypto.randomUUID()),name_hi:z.string().min(1).max(200),name_en:z.string().min(1).max(200),slug:z.string().min(1).max(300),is_active:z.boolean().default(true) };
+const category=z.object({...common,description_hi:z.string().max(2000).nullable().default(null),description_en:z.string().max(2000).nullable().default(null),display_order:z.number().int().default(0)});
 const tag=z.object(common);
-const author=z.object({...common,bio_hi:z.string().max(5000).nullable().optional(),bio_en:z.string().max(5000).nullable().optional(),designation:z.string().max(200).nullable().optional(),avatar_media_id:z.string().uuid().nullable().optional(),profile_id:z.string().uuid().nullable().optional()});
-const breaking=z.object({id:z.string().uuid().optional(),text_hi:z.string().min(1).max(500),text_en:z.string().max(500).nullable().optional(),link:z.string().max(2000).nullable().optional().refine(v=>!v||/^\/(?!\/)/.test(v)||/^https:\/\//.test(v),'Use a website path or HTTPS URL'),is_active:z.boolean(),display_order:z.number().int(),starts_at:z.string().datetime(),expires_at:z.string().datetime().nullable()});
+const author=z.object({...common,bio_hi:z.string().max(5000).nullable().default(null),bio_en:z.string().max(5000).nullable().default(null),designation:z.string().max(200).nullable().default(null),avatar_media_id:z.string().uuid().nullable().default(null),profile_id:z.string().uuid().nullable().default(null)});
+const breaking=z.object({id:z.string().uuid().default(()=>crypto.randomUUID()),text_hi:z.string().min(1).max(500),text_en:z.string().max(500).nullable().default(null),link:z.string().max(2000).nullable().default(null).refine(v=>!v||/^\/(?!\/)/.test(v)||/^https:\/\//.test(v),'Use a website path or HTTPS URL'),is_active:z.boolean(),display_order:z.number().int(),starts_at:z.string().datetime(),expires_at:z.string().datetime().nullable()});
 export const saveRecord=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({table:z.enum(['categories','tags','authors','breaking_news']),record:z.record(z.unknown())})).handler(async({data,context})=>{
   const role=await requireStaff(context.supabase,context.userId);
   if(role==='journalist') throw new Error('Editorial permission required.');
