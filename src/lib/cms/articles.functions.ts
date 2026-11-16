@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { requireStaff } from "./staff.server";
 import type { Json } from "@/integrations/supabase/types";
+import { validateContent } from './content';
 
 export const articleOptions = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -82,7 +83,9 @@ export const saveArticle = createServerFn({ method: "POST" })
       (!data.scheduled_at || new Date(data.scheduled_at).getTime() <= Date.now())
     )
       throw new Error("Choose a future publication time.");
-    const { tags, media, ...article } = data;
+    const { tags, media: ignoredMedia, ...article } = data;
+    const media = validateContent(article.content.blocks);
+    void ignoredMedia;
     const { data: id, error } = await context.supabase.rpc("save_editorial_article", {
       _article: article as unknown as Json,
       _tags: tags,
