@@ -191,7 +191,17 @@ export function RecordsPage({ table, title }: { table: RecordTable; title: strin
                     </td>
                     <td>
                       <div className="flex justify-end gap-2">
-                        {table === 'articles' && <Button variant="ghost" size="icon" asChild><Link to="/admin/articles/$id/edit" params={{id}} aria-label="Edit article"><Pencil/></Link></Button>}
+                        {table === "articles" && (
+                          <Button variant="ghost" size="icon" asChild>
+                            <Link
+                              to="/admin/articles/$id/edit"
+                              params={{ id }}
+                              aria-label="Edit article"
+                            >
+                              <Pencil />
+                            </Link>
+                          </Button>
+                        )}
                         {editable && (
                           <Button
                             variant="ghost"

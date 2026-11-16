@@ -1,7 +1,7 @@
 import { useEditor, EditorContent, type JSONContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
-import { useEffect } from 'react';
+import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Bold, Italic, Underline, List, ListOrdered, Quote, Heading2, Link2 } from "lucide-react";
 
@@ -13,13 +13,28 @@ export function RichEditor({
   onChange: (value: JSONContent) => void;
 }) {
   const editor = useEditor({
-    extensions: [StarterKit, Image.extend({addAttributes(){return {...this.parent?.(),mediaId:{default:null},caption:{default:''},credit:{default:''}};}})],
+    extensions: [
+      StarterKit,
+      Image.extend({
+        addAttributes() {
+          return {
+            ...this.parent?.(),
+            mediaId: { default: null },
+            caption: { default: "" },
+            credit: { default: "" },
+          };
+        },
+      }),
+    ],
     content: value,
     immediatelyRender: false,
     onUpdate: ({ editor }) => onChange(editor.getJSON()),
     editorProps: { attributes: { class: "min-h-80 p-5 outline-none" } },
   });
-  useEffect(()=> { if(editor && JSON.stringify(editor.getJSON())!==JSON.stringify(value))editor.commands.setContent(value,{emitUpdate:false}); },[editor,value]);
+  useEffect(() => {
+    if (editor && JSON.stringify(editor.getJSON()) !== JSON.stringify(value))
+      editor.commands.setContent(value, { emitUpdate: false });
+  }, [editor, value]);
   if (!editor) return null;
   const tools = [
     { label: "Bold", icon: Bold, run: () => editor.chain().focus().toggleBold().run() },

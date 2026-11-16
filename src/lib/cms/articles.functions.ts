@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { requireStaff } from "./staff.server";
 import type { Json } from "@/integrations/supabase/types";
-import { validateContent } from './content';
+import { validateContent } from "./content";
 
 export const articleOptions = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
