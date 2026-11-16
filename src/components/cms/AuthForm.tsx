@@ -24,7 +24,7 @@ export function AuthForm({ mode }: { mode: "login" | "forgot" | "reset" }) {
     const subscription = supabase.auth.onAuthStateChange((event) => {
       if (event === "PASSWORD_RECOVERY") setRecovery(true);
     });
-    if (type === "recovery")
+    if (type === "recovery" || type === 'invite')
       supabase.auth.getUser().then(({ data }) => setRecovery(Boolean(data.user)));
     return () => subscription.data.subscription.unsubscribe();
   }, [mode]);

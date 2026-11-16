@@ -134,3 +134,12 @@ export const mediaPreview = createServerFn({ method: "GET" })
       url: `https://api.cloudinary.com/v1_1/${config.cloud}/${asset.resource_type}/download?${query.toString()}`,
     };
   });
+
+export const deleteMedia = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({id:z.string().uuid()})).handler(async({data,context})=>{
+  const role=await requireStaff(context.supabase,context.userId);if(role==='journalist')throw new Error('Editorial permission required.');
+  const {data:asset}=await context.supabase.from('media_assets').select('*').eq('id',data.id).maybeSingle();if(!asset)throw new Error('Media unavailable.');
+  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');const {error}=await supabaseAdmin.rpc('begin_media_deletion',{_id:data.id});if(error)throw new Error('Media is in use and cannot be deleted.');
+  const config=cloudinaryConfig();const params={public_id:asset.cloudinary_public_id,type:asset.delivery_type,timestamp:Math.floor(Date.now()/1000),invalidate:true};const body=new URLSearchParams(Object.entries(params).map(([k,v])=>[k,String(v)]));body.set('api_key',config.key);body.set('signature',await cloudinarySignature(params,config.secret));body.set('signature_algorithm','sha256');
+  const response=await fetch(`https://api.cloudinary.com/v1_1/${config.cloud}/${asset.resource_type}/destroy`,{method:'POST',body});if(!response.ok)throw new Error('Cloudinary deletion failed. The asset remains locked for a retry.');const result=await response.json() as {result?:string};if(!['ok','not found'].includes(result.result??''))throw new Error('Cloudinary deletion could not be confirmed.');
+  const {error:stored}=await supabaseAdmin.from('media_assets').update({status:'deleted'}).eq('id',data.id);if(stored)throw new Error('Provider deletion succeeded; database confirmation needs a retry.');return {ok:true};
+});
