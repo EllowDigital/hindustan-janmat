@@ -163,8 +163,8 @@ export const deleteRecord = createServerFn({ method: "POST" })
       context.userId,
       ["articles", "contact_messages"].includes(data.table),
     );
-    const { error } = await context.supabase.from(data.table).delete().eq("id", data.id);
-    if (error) throw new Error("This record could not be deleted. Remove its references first.");
+    const { error, data: deleted } = await context.supabase.from(data.table).delete().eq("id", data.id).select('id');
+    if (error || !deleted?.length) throw new Error("This record could not be deleted. Check permissions and remove its references first.");
     return { ok: true };
   });
 export const updateContact = createServerFn({ method: "POST" })
@@ -197,16 +197,18 @@ export const dashboardData = createServerFn({ method: "GET" })
     );
     const totals = await Promise.all(
       (["categories", "authors", "media_assets"] as const).map(async (table) => {
-        const { count } = await context.supabase
+        const { count, error } = await context.supabase
           .from(table)
           .select("id", { count: "exact", head: true });
+        if(error)throw new Error('Dashboard unavailable.');
         return { table, count: count ?? 0 };
       }),
     );
-    const { data: recent } = await context.supabase
+    const { data: recent, error: recentError } = await context.supabase
       .from("articles")
       .select("id,title,status,language,updated_at")
       .order("updated_at", { ascending: false })
       .limit(8);
+    if(recentError)throw new Error('Dashboard unavailable.');
     return { role, counts, totals, recent: recent ?? [] };
   });

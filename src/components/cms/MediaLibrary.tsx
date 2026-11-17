@@ -2,15 +2,16 @@ import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { authorizeUpload, finalizeUpload, mediaPreview } from "@/lib/cms/media.functions";
+import { authorizeUpload, finalizeUpload, mediaPreview, deleteMedia } from "@/lib/cms/media.functions";
 import { listRecords } from "@/lib/cms/records.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Upload, Eye, ChevronLeft, ChevronRight } from "lucide-react";
+import { Upload, Eye, ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
 export function MediaLibrary() {
   const authorize = useServerFn(authorizeUpload);
   const finalize = useServerFn(finalizeUpload);
   const preview = useServerFn(mediaPreview);
+  const remove = useServerFn(deleteMedia);
   const list = useServerFn(listRecords);
   const [page, setPage] = useState(0);
   const [q, setQ] = useState("");
@@ -132,6 +133,7 @@ export function MediaLibrary() {
                   <Eye />
                   Preview
                 </Button>
+                <Button variant="ghost" size="icon" aria-label="Delete media" onClick={async()=>{if(!window.confirm('Permanently delete this Cloudinary asset? Referenced media cannot be deleted.'))return;try{await remove({data:{id:asset.id}});await assets.refetch();setUrl('');}catch(e){setError(e instanceof Error?e.message:'Deletion failed.');}}}><Trash2/></Button>
               </div>
             );
           })}

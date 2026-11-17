@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -9,7 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export function AdminWorkspace() {
+export function AdminWorkspace({ children }: { children?: ReactNode }) {
   const accessFn = useServerFn(getStaffAccess);
   const dashboardFn = useServerFn(dashboardData);
   const navigate = useNavigate();
@@ -19,7 +19,7 @@ export function AdminWorkspace() {
   const dashboard = useQuery({
     queryKey: ["cms-dashboard"],
     queryFn: () => dashboardFn(),
-    enabled: Boolean(access.data),
+    enabled: Boolean(access.data) && !children,
     retry: false,
   });
   async function logout() {
@@ -57,11 +57,13 @@ export function AdminWorkspace() {
           { to: "/admin/tags", label: "Tags" },
           { to: "/admin/authors", label: "Authors" },
           { to: "/admin/breaking-news", label: "Breaking news" },
+          { to: "/admin/analytics", label: "Analytics" },
         ]
       : []),
     ...(["admin", "super_admin"].includes(access.data?.role ?? "")
-      ? [{ to: "/admin/contacts", label: "Contact inbox" }]
+      ? [{ to: "/admin/contacts", label: "Contact inbox" }, {to:'/admin/staff',label:'Staff'}, {to:'/admin/settings',label:'Website settings'}]
       : []),
+    {to:'/admin/profile',label:'My profile'},
   ] as {
     to:
       | "/admin/articles"
@@ -71,7 +73,7 @@ export function AdminWorkspace() {
       | "/admin/tags"
       | "/admin/authors"
       | "/admin/breaking-news"
-      | "/admin/contacts";
+      | "/admin/contacts" | '/admin/staff' | '/admin/settings' | '/admin/analytics' | '/admin/profile';
     label: string;
   }[];
   return (
@@ -89,10 +91,10 @@ export function AdminWorkspace() {
           </span>
         </Link>
         <nav className="mt-7 space-y-2">
-          <Button variant="secondary" className="w-full justify-start">
+          <Button variant="secondary" asChild className="w-full justify-start"><Link to="/admin">
             <LayoutDashboard />
             Dashboard
-          </Button>
+          </Link></Button>
           {links.map((link) => (
             <Button key={link.to} variant="ghost" asChild className="w-full justify-start">
               <Link to={link.to}>{link.label}</Link>
@@ -129,11 +131,12 @@ export function AdminWorkspace() {
             >
               <Menu />
             </Button>
-            <span className="text-sm font-semibold">Newsroom / Dashboard</span>
+            <span className="text-sm font-semibold">Editorial workspace</span>
           </div>
           <span className="text-xs text-muted-foreground">{access.data?.profile.email}</span>
         </header>
         <main className="p-5 md:p-8">
+          {children || <>
           <div className="mb-8">
             <p className="text-sm text-primary">EDITORIAL OVERVIEW</p>
             <h1 className="mt-1 text-3xl">Newsroom dashboard</h1>
@@ -194,6 +197,7 @@ export function AdminWorkspace() {
               </section>
             </>
           )}
+          </>}
         </main>
       </div>
     </div>
