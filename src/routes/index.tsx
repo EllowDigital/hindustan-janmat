@@ -5,14 +5,16 @@ import { NewsCard } from "@/components/news/NewsCard";
 import { SectionHeader } from "@/components/news/SectionHeader";
 import { CategorySection } from "@/components/news/CategorySection";
 import { TrendingList } from "@/components/news/TrendingList";
-import { PhotoGallery } from "@/components/news/PhotoGallery";
+
 import { VideoCard } from "@/components/news/VideoCard";
 import { getByCategory, getFeatured, getLatest, getTrending, getVideos } from "@/data/news";
 import { useLang } from "@/lib/i18n";
+import { publicationOptions,usePublication } from "@/data/publication";
 
 export const Route = createFileRoute("/")({
+  loader: ({context}) => context.queryClient.ensureQueryData(publicationOptions),
   head: () => ({
-    meta: [
+    meta: [{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"},
       { title: "हिन्दुस्तान जनमत | Hindustan Janmat — Your News. Your Voice. Your Nation." },
       {
         name: "description",
@@ -28,12 +30,13 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const { t } = useLang();
-  const featured = getFeatured();
-  const lead = featured[0]!;
+  const {articles}=usePublication();
+  const featured = getFeatured(articles);
+  const lead = featured[0] ?? getLatest(1,articles)[0];
   const restFeatured = featured.slice(1);
   const featuredRow = restFeatured.slice(0, 4);
   const featuredIds = new Set(featured.map((a) => a.id));
-  const nonFeatured = getLatest(20).filter((a) => !featuredIds.has(a.id));
+  const nonFeatured = getLatest(20,articles).filter((a) => !featuredIds.has(a.id));
   const heroSide = nonFeatured.slice(0, 5);
   const latest = nonFeatured.slice(5, 13);
 
@@ -41,7 +44,7 @@ function Index() {
     <>
       <BreakingTicker />
       <div className="container-news space-y-14 py-8">
-        <HeroNews lead={lead} side={heroSide} />
+        {lead ? <HeroNews lead={lead} side={heroSide} /> : <section className="border-y border-border py-20"><h1 className="text-3xl">हिन्दुस्तान जनमत</h1><p className="mt-4 text-muted-foreground">{t("categoryEmpty")}</p></section>}
 
         {featuredRow.length > 0 && (
           <section>
@@ -65,7 +68,7 @@ function Index() {
           </section>
           <div className="lg:col-span-4">
             <div className="lg:sticky lg:top-16">
-              <TrendingList articles={getTrending(6)} />
+              <TrendingList articles={getTrending(6,articles)} />
             </div>
           </div>
         </div>
@@ -73,17 +76,17 @@ function Index() {
         <CategorySection
           title={t("national")}
           slug="national"
-          articles={getByCategory("national")}
+          articles={getByCategory("national",8,articles)}
         />
         <CategorySection
           title={t("uttarPradesh")}
           slug="uttar-pradesh"
-          articles={getByCategory("uttar-pradesh")}
+          articles={getByCategory("uttar-pradesh",8,articles)}
         />
         <CategorySection
           title={t("politics")}
           slug="politics"
-          articles={getByCategory("politics")}
+          articles={getByCategory("politics",8,articles)}
         />
 
         <div className="grid gap-10 lg:grid-cols-2">
@@ -95,7 +98,7 @@ function Index() {
           <MiniSection title={t("nav_entertainment")} slug="entertainment" />
         </div>
 
-        <PhotoGallery />
+        
       </div>
 
       <section className="bg-navy py-12">
@@ -104,7 +107,7 @@ function Index() {
             {t("videos")}
           </h2>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {getVideos().map((v) => (
+            {getVideos(articles).map((v) => (
               <VideoCard key={v.id} article={v} />
             ))}
           </div>
@@ -123,11 +126,13 @@ function MiniSection({
   slug: "education" | "business" | "sports" | "entertainment";
   extra?: "technology";
 }) {
-  const list = [...getByCategory(slug), ...(extra ? getByCategory(extra) : [])]
+  const {articles}=usePublication();
+  const list = [...getByCategory(slug,8,articles), ...(extra ? getByCategory(extra,8,articles) : [])]
     .filter((a, i, arr) => arr.findIndex((x) => x.id === a.id) === i)
     .sort((x, y) => y.publishedAt.localeCompare(x.publishedAt));
   if (!list.length) return null;
-  const first = list[0]!;
+  const first = list[0];
+  if(!first)return null;
   const rest = list.slice(1);
   return (
     <section>

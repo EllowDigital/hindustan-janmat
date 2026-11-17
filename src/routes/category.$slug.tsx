@@ -4,9 +4,11 @@ import { SectionHeader } from "@/components/news/SectionHeader";
 import { TrendingList } from "@/components/news/TrendingList";
 import { categories, getByCategory, getLatest, getTrending, isCategorySlug } from "@/data/news";
 import { useLang } from "@/lib/i18n";
+import {publicationOptions,usePublication} from "@/data/publication";
 
 export const Route = createFileRoute("/category/$slug")({
-  loader: ({ params }) => {
+  loader: async ({ params,context }) => {
+    await context.queryClient.ensureQueryData(publicationOptions);
     if (params.slug !== "latest" && !isCategorySlug(params.slug)) throw notFound();
     return { slug: params.slug };
   },
@@ -18,7 +20,7 @@ export const Route = createFileRoute("/category/$slug")({
           ? `${categories[params.slug].label.hi} | ${categories[params.slug].label.en}`
           : "Section";
     return {
-      meta: [
+      meta: [{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"},
         { title: `${label} — हिन्दुस्तान जनमत` },
         { name: "description", content: `${label} — Hindustan Janmat news section.` },
         { property: "og:title", content: `${label} — Hindustan Janmat` },
@@ -32,7 +34,8 @@ export const Route = createFileRoute("/category/$slug")({
 function CategoryPage() {
   const { slug } = Route.useLoaderData();
   const { t, lang } = useLang();
-  const list = slug === "latest" ? getLatest(50) : isCategorySlug(slug) ? getByCategory(slug) : [];
+  const {articles}=usePublication();
+  const list = slug === "latest" ? getLatest(50,articles) : isCategorySlug(slug) ? getByCategory(slug,50,articles) : [];
   const title =
     slug === "latest" ? t("latest") : isCategorySlug(slug) ? categories[slug].label[lang] : "";
   const [lead, ...rest] = list;
@@ -41,7 +44,7 @@ function CategoryPage() {
     <div className="container-news py-8">
       <SectionHeader title={title} />
       <p className="-mt-3 mb-6 text-sm text-muted-foreground">
-        {list.length} {t("stories")} · {t("demoNotice")}
+        {list.length} {t("stories")}
       </p>
       {!lead ? (
         <p className="py-16 text-center text-muted-foreground">{t("categoryEmpty")}</p>
@@ -56,7 +59,7 @@ function CategoryPage() {
             </div>
           </div>
           <div className="lg:col-span-4">
-            <TrendingList articles={getTrending(6)} />
+            <TrendingList articles={getTrending(6,articles)} />
           </div>
         </div>
       )}
