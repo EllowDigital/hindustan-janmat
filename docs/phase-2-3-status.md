@@ -15,7 +15,7 @@ Phase 2 and Phase 3 are **not production-complete**. This report distinguishes i
 
 ## Verified
 - Latest automatic build reports success.
-- Four test files: 14 assertions passed, covering language behavior, route matching, role/media rules and structured-content validation.
+- Five test files: 18 assertions passed, covering language behavior, route matching, role/media rules and structured-content validation.
 - Browser: homepage loads real empty publication state; category and search load; signed-out `/admin/articles` redirects to `/admin/login`; mobile sign-in at 390px has no horizontal overflow.
 - Latest database advisor: no security findings; 12 performance findings from multiple permissive policies remain.
 - Hourly SQL publication job exists but is deliberately **paused**, pending complete publication/media verification. At activation it runs 24 times daily with up to one-hour delay; provider inactivity pauses can delay it further.
