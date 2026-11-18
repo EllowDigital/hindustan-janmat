@@ -33,6 +33,7 @@ import { Route as AuthenticatedAdminTagsRouteImport } from './routes/_authentica
 import { Route as AuthenticatedAdminArticlesIndexRouteImport } from './routes/_authenticated.admin.articles.index'
 import { Route as AuthenticatedAdminArticlesNewRouteImport } from './routes/_authenticated.admin.articles.new'
 import { Route as AuthenticatedAdminArticlesIdEditRouteImport } from './routes/_authenticated.admin.articles.$id.edit'
+import { Route as AuthenticatedAdminArticlesIdPreviewRouteImport } from './routes/_authenticated.admin.articles.$id.preview'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -164,6 +165,12 @@ const AuthenticatedAdminArticlesIdEditRoute =
     path: '/$id/edit',
     getParentRoute: () => AuthenticatedAdminArticlesRoute,
   } as any)
+const AuthenticatedAdminArticlesIdPreviewRoute =
+  AuthenticatedAdminArticlesIdPreviewRouteImport.update({
+    id: '/$id/preview',
+    path: '/$id/preview',
+    getParentRoute: () => AuthenticatedAdminArticlesRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -189,6 +196,7 @@ export interface FileRoutesByFullPath {
   '/admin/articles/new': typeof AuthenticatedAdminArticlesNewRoute
   '/admin/articles/': typeof AuthenticatedAdminArticlesIndexRoute
   '/admin/articles/$id/edit': typeof AuthenticatedAdminArticlesIdEditRoute
+  '/admin/articles/$id/preview': typeof AuthenticatedAdminArticlesIdPreviewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -212,6 +220,7 @@ export interface FileRoutesByTo {
   '/admin/articles/new': typeof AuthenticatedAdminArticlesNewRoute
   '/admin/articles': typeof AuthenticatedAdminArticlesIndexRoute
   '/admin/articles/$id/edit': typeof AuthenticatedAdminArticlesIdEditRoute
+  '/admin/articles/$id/preview': typeof AuthenticatedAdminArticlesIdPreviewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -239,6 +248,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/articles/new': typeof AuthenticatedAdminArticlesNewRoute
   '/_authenticated/admin/articles/': typeof AuthenticatedAdminArticlesIndexRoute
   '/_authenticated/admin/articles/$id/edit': typeof AuthenticatedAdminArticlesIdEditRoute
+  '/_authenticated/admin/articles/$id/preview': typeof AuthenticatedAdminArticlesIdPreviewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -266,6 +276,7 @@ export interface FileRouteTypes {
     | '/admin/articles/new'
     | '/admin/articles/'
     | '/admin/articles/$id/edit'
+    | '/admin/articles/$id/preview'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -289,6 +300,7 @@ export interface FileRouteTypes {
     | '/admin/articles/new'
     | '/admin/articles'
     | '/admin/articles/$id/edit'
+    | '/admin/articles/$id/preview'
   id:
     | '__root__'
     | '/'
@@ -315,6 +327,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/articles/new'
     | '/_authenticated/admin/articles/'
     | '/_authenticated/admin/articles/$id/edit'
+    | '/_authenticated/admin/articles/$id/preview'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -498,6 +511,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminArticlesIdEditRouteImport
       parentRoute: typeof AuthenticatedAdminArticlesRoute
     }
+    '/_authenticated/admin/articles/$id/preview': {
+      id: '/_authenticated/admin/articles/$id/preview'
+      path: '/$id/preview'
+      fullPath: '/admin/articles/$id/preview'
+      preLoaderRoute: typeof AuthenticatedAdminArticlesIdPreviewRouteImport
+      parentRoute: typeof AuthenticatedAdminArticlesRoute
+    }
   }
 }
 
@@ -505,6 +525,7 @@ interface AuthenticatedAdminArticlesRouteChildren {
   AuthenticatedAdminArticlesNewRoute: typeof AuthenticatedAdminArticlesNewRoute
   AuthenticatedAdminArticlesIndexRoute: typeof AuthenticatedAdminArticlesIndexRoute
   AuthenticatedAdminArticlesIdEditRoute: typeof AuthenticatedAdminArticlesIdEditRoute
+  AuthenticatedAdminArticlesIdPreviewRoute: typeof AuthenticatedAdminArticlesIdPreviewRoute
 }
 
 const AuthenticatedAdminArticlesRouteChildren: AuthenticatedAdminArticlesRouteChildren =
@@ -513,6 +534,8 @@ const AuthenticatedAdminArticlesRouteChildren: AuthenticatedAdminArticlesRouteCh
     AuthenticatedAdminArticlesIndexRoute: AuthenticatedAdminArticlesIndexRoute,
     AuthenticatedAdminArticlesIdEditRoute:
       AuthenticatedAdminArticlesIdEditRoute,
+    AuthenticatedAdminArticlesIdPreviewRoute:
+      AuthenticatedAdminArticlesIdPreviewRoute,
   }
 
 const AuthenticatedAdminArticlesRouteWithChildren =
