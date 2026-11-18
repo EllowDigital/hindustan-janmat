@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { NewsCard } from "@/components/news/NewsCard";
@@ -6,6 +6,7 @@ import { SectionHeader } from "@/components/news/SectionHeader";
 import { searchArticles } from "@/data/news";
 import { useLang } from "@/lib/i18n";
 import {publicationOptions,usePublication} from "@/data/publication";
+import { Button } from '@/components/ui/button';
 
 export const Route = createFileRoute("/search")({
   validateSearch: (s: Record<string, unknown>): { q?: string | undefined } => ({
@@ -28,6 +29,7 @@ function SearchPage() {
   const { t } = useLang();
   const navigate = useNavigate();
   const [value, setValue] = useState(q);
+  useEffect(()=>setValue(q),[q]);
   const {articles}=usePublication();
   const results = searchArticles(q,articles);
   const submit = (e: FormEvent) => {
@@ -43,15 +45,15 @@ function SearchPage() {
           onChange={(e) => setValue(e.target.value)}
           placeholder={t("searchPlaceholder")}
           aria-label={t("search")}
-          className="flex-1 bg-transparent px-4 py-3 outline-none"
+          className="min-w-0 flex-1 bg-transparent px-4 py-3 outline-none"
         />
-        <button
+        <Button
           type="submit"
-          className="flex items-center gap-2 bg-primary px-5 font-semibold text-primary-foreground hover:bg-primary-deep"
+          className="h-auto shrink-0 px-4"
         >
           <Search className="h-4 w-4" />
           {t("search")}
-        </button>
+        </Button>
       </form>
       {q && results.length === 0 && <p className="text-muted-foreground">{t("noResults")}</p>}
       <div className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
