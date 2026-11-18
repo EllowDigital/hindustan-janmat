@@ -64,7 +64,6 @@ export type Article = ArticleContent & {
   translationGroup?: string;
   seoTitle?: string;
   seoDescription?: string;
-  structuredBody?: unknown[];
   id: string;
   slug: string;
   lang: Lang;

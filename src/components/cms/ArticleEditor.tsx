@@ -145,6 +145,7 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
         <h1 className="text-3xl">{id ? "Edit article" : "Write news"}</h1>
         <span className="text-muted-foreground">{status.replace("_", " ")}</span>
       </div>
+      {id && <Button asChild variant="outline" className="mb-5"><Link to="/admin/articles/$id/preview" params={{id}}>Private preview</Link></Button>}
       <div className="space-y-5">
         <Label className="block">
           Article language

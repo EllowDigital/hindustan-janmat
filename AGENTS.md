@@ -41,3 +41,4 @@ use the editor.
 - CMS server functions live in src/lib/cms and privileged clients are imported only inside authorized handlers; this prevents credentials from entering browser bundles.
 - Article body content is structured Tiptap JSON with normalized media IDs, never untrusted HTML; this supports safe rendering and asset-usage protection.
 - Scheduled publication uses one bounded hourly PostgreSQL-only job; this avoids external callbacks and paid scheduling dependencies.
+- Public query loaders use an anonymous server-function DTO and the news helper boundary, with request-scoped data passed to helpers; this avoids global SSR content state and private-data reads.

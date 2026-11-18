@@ -107,7 +107,6 @@ export function Header() {
         <div className="container-news flex h-9 items-center justify-between gap-4 text-xs">
           <TodayDate />
           <div className="flex items-center gap-4">
-            <span className="hidden text-navy-foreground/70 md:inline">{t("demoNotice")}</span>
             <LanguageSwitcher />
           </div>
         </div>

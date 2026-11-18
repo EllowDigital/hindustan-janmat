@@ -8,9 +8,11 @@ import { Bold, Italic, Underline, List, ListOrdered, Quote, Heading2, Link2 } fr
 export function RichEditor({
   value,
   onChange,
+  readOnly=false,
 }: {
   value: JSONContent;
   onChange: (value: JSONContent) => void;
+  readOnly?:boolean;
 }) {
   const editor = useEditor({
     extensions: [
@@ -28,6 +30,7 @@ export function RichEditor({
     ],
     content: value,
     immediatelyRender: false,
+    editable:!readOnly,
     onUpdate: ({ editor }) => onChange(editor.getJSON()),
     editorProps: { attributes: { class: "min-h-80 p-5 outline-none" } },
   });
@@ -71,7 +74,7 @@ export function RichEditor({
   ];
   return (
     <div className="border border-border rounded bg-background">
-      <div className="flex flex-wrap gap-1 border-b border-border p-2">
+      {!readOnly && <div className="flex flex-wrap gap-1 border-b border-border p-2">
         {tools.map((tool) => (
           <Button
             key={tool.label}
@@ -85,7 +88,7 @@ export function RichEditor({
             <tool.icon />
           </Button>
         ))}
-      </div>
+      </div>}
       <EditorContent editor={editor} />
     </div>
   );
