@@ -4,9 +4,9 @@ import { Search } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { getContent, searchArticles } from "@/data/news";
 import { useLang } from "@/lib/i18n";
-import { useQuery } from '@tanstack/react-query';
-import { publicationOptions } from '@/data/publication';
-import { Button } from '@/components/ui/button';
+import { useQuery } from "@tanstack/react-query";
+import { publicationOptions } from "@/data/publication";
+import { Button } from "@/components/ui/button";
 
 export function SearchDialog({
   open,
@@ -18,8 +18,8 @@ export function SearchDialog({
   const { t, lang } = useLang();
   const [q, setQ] = useState("");
   const navigate = useNavigate();
-  const publication=useQuery({...publicationOptions,enabled:open});
-  const results = searchArticles(q,publication.data?.articles??[]).slice(0, 5);
+  const publication = useQuery({ ...publicationOptions, enabled: open });
+  const results = searchArticles(q, publication.data?.articles ?? []).slice(0, 5);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -50,22 +50,24 @@ export function SearchDialog({
             aria-label={t("search")}
             className="min-w-0 flex-1 bg-transparent py-1 text-lg outline-none placeholder:text-muted-foreground"
           />
-          <Button
-            type="submit"
-            className="shrink-0 px-3"
-          >
+          <Button type="submit" className="shrink-0 px-3">
             {t("search")}
           </Button>
         </form>
         {q.trim() && (
           <ul className="max-h-80 overflow-y-auto p-2">
-            {publication.error && <li role="alert" className="p-3 text-sm text-destructive">{lang==='hi'?'ख़बरें लोड नहीं हो सकीं।':'News could not be loaded.'}</li>}
+            {publication.error && (
+              <li role="alert" className="p-3 text-sm text-destructive">
+                {lang === "hi" ? "ख़बरें लोड नहीं हो सकीं।" : "News could not be loaded."}
+              </li>
+            )}
             {!publication.isPending && !publication.error && results.length === 0 && (
               <li className="p-3 text-sm text-muted-foreground">{t("noResults")}</li>
             )}
             {results.map((a) => (
               <li key={a.id}>
-                <Button variant="ghost"
+                <Button
+                  variant="ghost"
                   type="button"
                   onClick={() => go(a.slug)}
                   className="flex h-auto w-full items-center justify-start gap-3 p-2 text-left whitespace-normal"

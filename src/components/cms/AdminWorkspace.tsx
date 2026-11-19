@@ -61,9 +61,13 @@ export function AdminWorkspace({ children }: { children?: ReactNode }) {
         ]
       : []),
     ...(["admin", "super_admin"].includes(access.data?.role ?? "")
-      ? [{ to: "/admin/contacts", label: "Contact inbox" }, {to:'/admin/staff',label:'Staff'}, {to:'/admin/settings',label:'Website settings'}]
+      ? [
+          { to: "/admin/contacts", label: "Contact inbox" },
+          { to: "/admin/staff", label: "Staff" },
+          { to: "/admin/settings", label: "Website settings" },
+        ]
       : []),
-    {to:'/admin/profile',label:'My profile'},
+    { to: "/admin/profile", label: "My profile" },
   ] as {
     to:
       | "/admin/articles"
@@ -73,7 +77,11 @@ export function AdminWorkspace({ children }: { children?: ReactNode }) {
       | "/admin/tags"
       | "/admin/authors"
       | "/admin/breaking-news"
-      | "/admin/contacts" | '/admin/staff' | '/admin/settings' | '/admin/analytics' | '/admin/profile';
+      | "/admin/contacts"
+      | "/admin/staff"
+      | "/admin/settings"
+      | "/admin/analytics"
+      | "/admin/profile";
     label: string;
   }[];
   return (
@@ -91,10 +99,12 @@ export function AdminWorkspace({ children }: { children?: ReactNode }) {
           </span>
         </Link>
         <nav className="mt-7 space-y-2">
-          <Button variant="secondary" asChild className="w-full justify-start"><Link to="/admin">
-            <LayoutDashboard />
-            Dashboard
-          </Link></Button>
+          <Button variant="secondary" asChild className="w-full justify-start">
+            <Link to="/admin">
+              <LayoutDashboard />
+              Dashboard
+            </Link>
+          </Button>
           {links.map((link) => (
             <Button key={link.to} variant="ghost" asChild className="w-full justify-start">
               <Link to={link.to}>{link.label}</Link>
@@ -136,68 +146,73 @@ export function AdminWorkspace({ children }: { children?: ReactNode }) {
           <span className="text-xs text-muted-foreground">{access.data?.profile.email}</span>
         </header>
         <main className="p-5 md:p-8">
-          {children || <>
-          <div className="mb-8">
-            <p className="text-sm text-primary">EDITORIAL OVERVIEW</p>
-            <h1 className="mt-1 text-3xl">Newsroom dashboard</h1>
-          </div>
-          {dashboard.isPending ? (
-            <Skeleton className="h-36 w-full" />
-          ) : dashboard.error ? (
-            <p role="alert" className="text-destructive">
-              Dashboard could not be loaded.
-            </p>
-          ) : (
+          {children || (
             <>
-              <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                {dashboard.data?.counts.map((item) => (
-                  <div key={item.status} className="rounded border border-border bg-background p-5">
-                    <p className="text-xs uppercase text-muted-foreground">
-                      {item.status.replace("_", " ")}
-                    </p>
-                    <p className="mt-3 text-3xl font-semibold">{item.count}</p>
-                  </div>
-                ))}
+              <div className="mb-8">
+                <p className="text-sm text-primary">EDITORIAL OVERVIEW</p>
+                <h1 className="mt-1 text-3xl">Newsroom dashboard</h1>
               </div>
-              <div className="mt-5 flex flex-wrap gap-6 border-b border-border pb-6">
-                {dashboard.data?.totals.map((item) => (
-                  <span key={item.table} className="text-sm">
-                    <strong>{item.count}</strong> {item.table.replace("_", " ")}
-                  </span>
-                ))}
-              </div>
-              <section className="mt-8">
-                <h2 className="mb-4 text-xl">Recently updated articles</h2>
-                {dashboard.data?.recent.length ? (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm">
-                      <thead className="border-b border-border text-muted-foreground">
-                        <tr>
-                          <th className="py-3">Headline</th>
-                          <th>Language</th>
-                          <th>Status</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {dashboard.data.recent.map((a) => (
-                          <tr key={a.id} className="border-b border-border">
-                            <td className="py-4">{a.title}</td>
-                            <td>{a.language.toUpperCase()}</td>
-                            <td>{a.status.replace("_", " ")}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+              {dashboard.isPending ? (
+                <Skeleton className="h-36 w-full" />
+              ) : dashboard.error ? (
+                <p role="alert" className="text-destructive">
+                  Dashboard could not be loaded.
+                </p>
+              ) : (
+                <>
+                  <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                    {dashboard.data?.counts.map((item) => (
+                      <div
+                        key={item.status}
+                        className="rounded border border-border bg-background p-5"
+                      >
+                        <p className="text-xs uppercase text-muted-foreground">
+                          {item.status.replace("_", " ")}
+                        </p>
+                        <p className="mt-3 text-3xl font-semibold">{item.count}</p>
+                      </div>
+                    ))}
                   </div>
-                ) : (
-                  <div className="border-y border-border py-12 text-center text-muted-foreground">
-                    No articles yet.
+                  <div className="mt-5 flex flex-wrap gap-6 border-b border-border pb-6">
+                    {dashboard.data?.totals.map((item) => (
+                      <span key={item.table} className="text-sm">
+                        <strong>{item.count}</strong> {item.table.replace("_", " ")}
+                      </span>
+                    ))}
                   </div>
-                )}
-              </section>
+                  <section className="mt-8">
+                    <h2 className="mb-4 text-xl">Recently updated articles</h2>
+                    {dashboard.data?.recent.length ? (
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left text-sm">
+                          <thead className="border-b border-border text-muted-foreground">
+                            <tr>
+                              <th className="py-3">Headline</th>
+                              <th>Language</th>
+                              <th>Status</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {dashboard.data.recent.map((a) => (
+                              <tr key={a.id} className="border-b border-border">
+                                <td className="py-4">{a.title}</td>
+                                <td>{a.language.toUpperCase()}</td>
+                                <td>{a.status.replace("_", " ")}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    ) : (
+                      <div className="border-y border-border py-12 text-center text-muted-foreground">
+                        No articles yet.
+                      </div>
+                    )}
+                  </section>
+                </>
+              )}
             </>
           )}
-          </>}
         </main>
       </div>
     </div>

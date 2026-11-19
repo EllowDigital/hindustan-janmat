@@ -15,7 +15,8 @@ export function validateContent(blocks: Record<string, unknown>[]) {
   const media = new Set<string>();
   let count = 0;
   function walk(node: Record<string, unknown>, depth: number) {
-    if(!node || typeof node!=='object' || Array.isArray(node))throw new Error('Unsupported article content.');
+    if (!node || typeof node !== "object" || Array.isArray(node))
+      throw new Error("Unsupported article content.");
     if (++count > 4000 || depth > 20 || !nodeTypes.includes(String(node["type"])))
       throw new Error("Unsupported article content.");
     if (

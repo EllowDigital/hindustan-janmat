@@ -6,12 +6,12 @@ import { SectionHeader } from "@/components/news/SectionHeader";
 import { TrendingList } from "@/components/news/TrendingList";
 import { formatDate, getBySlug, getByCategory, getContent, getTrending } from "@/data/news";
 import { useLang } from "@/lib/i18n";
-import {publicationOptions,usePublication} from "@/data/publication";
+import { publicationOptions, usePublication } from "@/data/publication";
 
 export const Route = createFileRoute("/article/$slug")({
-  loader: async ({ params,context }) => {
-    const publication=await context.queryClient.ensureQueryData(publicationOptions);
-    const article = getBySlug(params.slug,publication.articles);
+  loader: async ({ params, context }) => {
+    const publication = await context.queryClient.ensureQueryData(publicationOptions);
+    const article = getBySlug(params.slug, publication.articles);
     if (!article) throw notFound();
     return { slug: article.slug, article };
   },
@@ -25,8 +25,13 @@ export const Route = createFileRoute("/article/$slug")({
         { property: "og:title", content: title },
         { property: "og:description", content: a?.excerpt ?? "Hindustan Janmat" },
         { property: "og:type", content: "article" },
-        {name:"twitter:card",content:"summary_large_image"},
-        ...(a?.image.startsWith("https://")?[{property:"og:image",content:a.image},{name:"twitter:image",content:a.image}]:[]),
+        { name: "twitter:card", content: "summary_large_image" },
+        ...(a?.image.startsWith("https://")
+          ? [
+              { property: "og:image", content: a.image },
+              { name: "twitter:image", content: a.image },
+            ]
+          : []),
         ...(a ? [] : [{ name: "robots", content: "noindex" }]),
       ],
     };
@@ -37,11 +42,11 @@ export const Route = createFileRoute("/article/$slug")({
 function ArticlePage() {
   const { slug } = Route.useLoaderData();
   const { t, lang } = useLang();
-  const {articles}=usePublication();
-  const a = getBySlug(slug,articles);
-  if(!a)throw notFound();
+  const { articles } = usePublication();
+  const a = getBySlug(slug, articles);
+  if (!a) throw notFound();
   const c = getContent(a, lang);
-  const related = getByCategory(a.category,8,articles)
+  const related = getByCategory(a.category, 8, articles)
     .filter((x) => x.id !== a.id)
     .slice(0, 3);
 
@@ -51,7 +56,6 @@ function ArticlePage() {
         <article className="lg:col-span-8">
           <div className="flex items-center gap-3">
             <CategoryLabel slug={a.category} variant="solid" />
-
           </div>
           <h1
             lang={c.lang}
@@ -109,7 +113,7 @@ function ArticlePage() {
         </article>
         <div className="lg:col-span-4">
           <div className="lg:sticky lg:top-16">
-            <TrendingList articles={getTrending(6,articles)} />
+            <TrendingList articles={getTrending(6, articles)} />
           </div>
         </div>
       </div>

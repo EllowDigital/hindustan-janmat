@@ -8,11 +8,11 @@ import { Bold, Italic, Underline, List, ListOrdered, Quote, Heading2, Link2 } fr
 export function RichEditor({
   value,
   onChange,
-  readOnly=false,
+  readOnly = false,
 }: {
   value: JSONContent;
   onChange: (value: JSONContent) => void;
-  readOnly?:boolean;
+  readOnly?: boolean;
 }) {
   const editor = useEditor({
     extensions: [
@@ -30,7 +30,7 @@ export function RichEditor({
     ],
     content: value,
     immediatelyRender: false,
-    editable:!readOnly,
+    editable: !readOnly,
     onUpdate: ({ editor }) => onChange(editor.getJSON()),
     editorProps: { attributes: { class: "min-h-80 p-5 outline-none" } },
   });
@@ -74,21 +74,23 @@ export function RichEditor({
   ];
   return (
     <div className="border border-border rounded bg-background">
-      {!readOnly && <div className="flex flex-wrap gap-1 border-b border-border p-2">
-        {tools.map((tool) => (
-          <Button
-            key={tool.label}
-            type="button"
-            variant="ghost"
-            size="icon"
-            title={tool.label}
-            aria-label={tool.label}
-            onClick={tool.run}
-          >
-            <tool.icon />
-          </Button>
-        ))}
-      </div>}
+      {!readOnly && (
+        <div className="flex flex-wrap gap-1 border-b border-border p-2">
+          {tools.map((tool) => (
+            <Button
+              key={tool.label}
+              type="button"
+              variant="ghost"
+              size="icon"
+              title={tool.label}
+              aria-label={tool.label}
+              onClick={tool.run}
+            >
+              <tool.icon />
+            </Button>
+          ))}
+        </div>
+      )}
       <EditorContent editor={editor} />
     </div>
   );

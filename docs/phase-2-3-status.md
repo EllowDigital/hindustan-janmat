@@ -1,9 +1,11 @@
 # Hindustan Janmat — implementation and verification status
 
 ## Status
+
 Phase 2 and Phase 3 are **not production-complete**. This report distinguishes implemented code from verified behavior; an existing screen is not proof that the complete workflow works.
 
 ## Implemented
+
 - Existing 16-table external Supabase schema retained, with RLS and separate trusted roles. No publication files in Supabase Storage.
 - Atomic article/tag/body-media writer, optimistic article version checking, social-image reference protection, serialized staff role updates and last-active-Super-Admin protection.
 - Protected editorial routes, active-role server authorization, bearer attachment, sign-in, sign-out, recovery and invited-password pages.
@@ -14,6 +16,7 @@ Phase 2 and Phase 3 are **not production-complete**. This report distinguishes i
 - Public breaking ticker reads active, time-valid breaking records. Staff sign-in link added to footer.
 
 ## Verified
+
 - Latest automatic build reports success.
 - Five test files: 18 assertions passed, covering language behavior, route matching, role/media rules and structured-content validation.
 - Browser: homepage loads real empty publication state; category and search load; signed-out `/admin/articles` redirects to `/admin/login`; mobile sign-in at 390px has no horizontal overflow.
@@ -23,6 +26,7 @@ Phase 2 and Phase 3 are **not production-complete**. This report distinguishes i
 - Hourly SQL publication job exists but is deliberately **paused**, pending complete publication/media verification. At activation it runs 24 times daily with up to one-hour delay; provider inactivity pauses can delay it further.
 
 ## Unfinished or unverified
+
 - Full real-user role-matrix tests, hosted Auth configuration, invitation delivery/recovery and first Super Admin activation.
 - Real authenticated image/video upload, preview, finalization and deletion readback. Provider-enforced restrictive upload presets, atomic concurrent finalization and publication-safe Cloudinary delivery are unfinished.
 - Media replacement, selection in featured/social/body fields, metadata/caption/credit editing, type filters and in-app image/video inspection.
@@ -35,6 +39,7 @@ Phase 2 and Phase 3 are **not production-complete**. This report distinguishes i
 - Deployment adapters and GitHub/Vercel/Netlify publish verification. No production deployment was performed.
 
 ## External setup required
+
 1. In the external Supabase dashboard, create or invite the owner's intended Auth account; never share its password in chat.
 2. Provide its account ID for explicit first-Super-Admin approval. No first-user automatic promotion is implemented.
 3. Configure Auth redirect allowlists for the exact preview/published `/admin/reset-password` addresses, email/password provider, no public staff registration, and email delivery. These hosted settings are not verified.
@@ -43,8 +48,10 @@ Phase 2 and Phase 3 are **not production-complete**. This report distinguishes i
 Authenticated browser-session injection is unavailable for this external Supabase project. Signed-out and public checks do not verify staff publishing; this limitation must remain explicit.
 
 ## Cost and security cautions
+
 No paid package or service was added. Supabase free allowances and Cloudinary shared credits are limits, not guarantees of free unlimited operation. Bound queries, media size limits and hourly scheduling reduce risk; Cloudinary transformations/video delivery and Supabase egress still require monitoring. Secret values were not copied into source or chat; a production bundle secret scan is still required before readiness can be claimed.
 
 ## Principal files
+
 `src/lib/cms/*`, `src/components/cms/*`, protected `_authenticated.admin*` routes, public `src/routes/index.tsx`, `category.$slug.tsx`, `article.$slug.tsx`, `search.tsx`, `src/data/news.ts`, `src/data/publication.functions.ts`, `src/data/publication.tsx`, and `src/test/cms-*.test.ts`.
 Additive migrations: `20261114172015_*`, `20261116090028_*`, `20261116090050_*`. The named cron job is configured externally in PostgreSQL and currently inactive.

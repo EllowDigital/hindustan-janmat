@@ -1,10 +1,10 @@
-import { usePublication } from '@/data/publication';
+import { usePublication } from "@/data/publication";
 import { useLang } from "@/lib/i18n";
 
 export function BreakingTicker() {
   const { t, lang } = useLang();
-  const {breaking:items} = usePublication();
-  if(!items.length)return null;
+  const { breaking: items } = usePublication();
+  if (!items.length) return null;
   const loop = [...items, ...items];
   return (
     <div className="border-b border-border bg-background">
@@ -23,11 +23,15 @@ export function BreakingTicker() {
               >
                 <span className="mr-5 h-1.5 w-1.5 bg-primary" aria-hidden />
                 <a
-                  href={a.link && (/^https:\/\//.test(a.link)||/^\/(?!\/)/.test(a.link))?a.link:undefined}
+                  href={
+                    a.link && (/^https:\/\//.test(a.link) || /^\/(?!\/)/.test(a.link))
+                      ? a.link
+                      : undefined
+                  }
                   className="hover:text-primary"
                   tabIndex={i >= items.length ? -1 : 0}
                 >
-                  {lang==='en'?(a.text_en||a.text_hi):a.text_hi}
+                  {lang === "en" ? a.text_en || a.text_hi : a.text_hi}
                 </a>
               </li>
             ))}
