@@ -56,7 +56,9 @@ export function Footer() {
           <span>
             © 2026 {t("brandEn")}. {t("rights")}
           </span>
-          <span>{t("demoNotice")}</span>
+          <Link to="/admin/login" className="hover:underline">
+            {lang === "hi" ? "स्टाफ प्रवेश" : "Staff sign in"}
+          </Link>
         </div>
       </div>
     </footer>

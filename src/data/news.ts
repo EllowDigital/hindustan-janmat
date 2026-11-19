@@ -61,6 +61,9 @@ export const navItems: NavItem[] = [
  */
 export type ArticleContent = { title: string; excerpt: string; body: string[] };
 export type Article = ArticleContent & {
+  translationGroup?: string;
+  seoTitle?: string;
+  seoDescription?: string;
   id: string;
   slug: string;
   lang: Lang;
@@ -522,29 +525,32 @@ export const photoGallery = [
 ];
 
 /* ---------- Query helpers (replace with database queries later) ---------- */
-const sorted = () => [...articles].sort((x, y) => y.publishedAt.localeCompare(x.publishedAt));
-export const getLatest = (limit = 8) =>
-  sorted()
+const demoEnabled = import.meta.env.DEV && import.meta.env["VITE_DEMO_CONTENT"] === "true";
+const sorted = (source: Article[] = demoEnabled ? articles : []) =>
+  [...source].sort((x, y) => y.publishedAt.localeCompare(x.publishedAt));
+export const getLatest = (limit = 8, source?: Article[]) =>
+  sorted(source)
     .filter((x) => !x.isVideo)
     .slice(0, limit);
-export const getBreaking = () => sorted().filter((x) => x.isBreaking);
-export const getFeatured = () => sorted().filter((x) => x.isFeatured);
-export const getVideos = () => sorted().filter((x) => x.isVideo);
-export const getTrending = (limit = 6) =>
-  [...articles]
+export const getBreaking = (source?: Article[]) => sorted(source).filter((x) => x.isBreaking);
+export const getFeatured = (source?: Article[]) => sorted(source).filter((x) => x.isFeatured);
+export const getVideos = (source?: Article[]) => sorted(source).filter((x) => x.isVideo);
+export const getTrending = (limit = 6, source?: Article[]) =>
+  sorted(source)
     .filter((x) => !x.isVideo)
     .sort((x, y) => y.views - x.views)
     .slice(0, limit);
-export const getByCategory = (slug: CategorySlug, limit?: number) => {
-  const list = sorted().filter((x) => !x.isVideo && x.tags.includes(slug));
+export const getByCategory = (slug: CategorySlug, limit?: number, source?: Article[]) => {
+  const list = sorted(source).filter((x) => !x.isVideo && x.tags.includes(slug));
   return limit ? list.slice(0, limit) : list;
 };
-export const getBySlug = (slug: string) => articles.find((x) => x.slug === slug);
+export const getBySlug = (slug: string, source?: Article[]) =>
+  sorted(source).find((x) => x.slug === slug);
 export const isCategorySlug = (s: string): s is CategorySlug => s in categories;
-export const searchArticles = (q: string) => {
+export const searchArticles = (q: string, source?: Article[]) => {
   const term = q.trim().toLowerCase();
   if (!term) return [];
-  return sorted().filter((x) =>
+  return sorted(source).filter((x) =>
     [
       x.title,
       x.excerpt,

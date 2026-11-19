@@ -30,3 +30,15 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- News content lives only in `src/data/news.ts` behind query helpers (getLatest, getByCategory…); components never import raw arrays — so the data layer can be swapped for a database later.
+- Interface language (`src/lib/i18n.tsx` + `src/lib/translations.ts`, persisted in localStorage) is separate from article content language (`Article.lang` / `translations`, resolved via `getContent`) — UI chrome and article text change independently.
+- Language preference is read in useEffect, never during render — avoids SSR hydration mismatches.
+- One dynamic `/category/$slug` route serves every section (plus `latest`); `/article/$slug` and `/search?q=` complete the public pages.
+- Staff routes live under the client-only authenticated layout and all CMS operations validate active staff roles server-side; this keeps local sessions usable without trusting hidden navigation.
+- CMS server functions live in src/lib/cms and privileged clients are imported only inside authorized handlers; this prevents credentials from entering browser bundles.
+- Article body content is structured Tiptap JSON with normalized media IDs, never untrusted HTML; this supports safe rendering and asset-usage protection.
+- Scheduled publication uses one bounded hourly PostgreSQL-only job; this avoids external callbacks and paid scheduling dependencies.
+- Public query loaders use an anonymous server-function DTO and the news helper boundary, with request-scoped data passed to helpers; this avoids global SSR content state and private-data reads.

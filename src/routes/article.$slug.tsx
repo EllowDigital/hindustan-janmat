@@ -1,0 +1,122 @@
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { PlayCircle } from "lucide-react";
+import { CategoryLabel } from "@/components/news/CategoryLabel";
+import { NewsCard } from "@/components/news/NewsCard";
+import { SectionHeader } from "@/components/news/SectionHeader";
+import { TrendingList } from "@/components/news/TrendingList";
+import { formatDate, getBySlug, getByCategory, getContent, getTrending } from "@/data/news";
+import { useLang } from "@/lib/i18n";
+import { publicationOptions, usePublication } from "@/data/publication";
+
+export const Route = createFileRoute("/article/$slug")({
+  loader: async ({ params, context }) => {
+    const publication = await context.queryClient.ensureQueryData(publicationOptions);
+    const article = getBySlug(params.slug, publication.articles);
+    if (!article) throw notFound();
+    return { slug: article.slug, article };
+  },
+  head: ({ loaderData }) => {
+    const a = loaderData?.article;
+    const title = a ? a.title : "Unavailable";
+    return {
+      meta: [
+        { title: `${title} — हिन्दुस्तान जनमत` },
+        { name: "description", content: a?.excerpt ?? "Hindustan Janmat" },
+        { property: "og:title", content: title },
+        { property: "og:description", content: a?.excerpt ?? "Hindustan Janmat" },
+        { property: "og:type", content: "article" },
+        { name: "twitter:card", content: "summary_large_image" },
+        ...(a?.image.startsWith("https://")
+          ? [
+              { property: "og:image", content: a.image },
+              { name: "twitter:image", content: a.image },
+            ]
+          : []),
+        ...(a ? [] : [{ name: "robots", content: "noindex" }]),
+      ],
+    };
+  },
+  component: ArticlePage,
+});
+
+function ArticlePage() {
+  const { slug } = Route.useLoaderData();
+  const { t, lang } = useLang();
+  const { articles } = usePublication();
+  const a = getBySlug(slug, articles);
+  if (!a) throw notFound();
+  const c = getContent(a, lang);
+  const related = getByCategory(a.category, 8, articles)
+    .filter((x) => x.id !== a.id)
+    .slice(0, 3);
+
+  return (
+    <div className="container-news py-8">
+      <div className="grid gap-10 lg:grid-cols-12">
+        <article className="lg:col-span-8">
+          <div className="flex items-center gap-3">
+            <CategoryLabel slug={a.category} variant="solid" />
+          </div>
+          <h1
+            lang={c.lang}
+            className="mt-4 font-display text-3xl font-bold leading-tight md:text-5xl md:leading-[1.15]"
+          >
+            {c.title}
+          </h1>
+          <p lang={c.lang} className="mt-4 font-serif text-xl text-muted-foreground">
+            {c.excerpt}
+          </p>
+          <p className="mt-4 border-y border-border py-3 text-sm text-muted-foreground">
+            <span className="font-semibold text-foreground">{a.author}</span> · {a.location} ·{" "}
+            {formatDate(a.publishedAt, lang)} · {a.readMins} {t("minRead")}
+          </p>
+          <figure className="mt-6">
+            <div className="relative">
+              <img
+                src={a.image}
+                alt={a.imageAlt}
+                width={1200}
+                height={800}
+                className="aspect-[16/9] w-full object-cover"
+              />
+              {a.isVideo && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-navy/60 p-4 text-center text-navy-foreground">
+                  <PlayCircle className="h-14 w-14" />
+                  <p className="text-sm">{t("videoUnavailable")}</p>
+                </div>
+              )}
+            </div>
+            <figcaption className="mt-2 text-xs text-muted-foreground">{a.imageAlt}</figcaption>
+          </figure>
+          <div lang={c.lang} className="mt-6 space-y-5 font-serif text-lg leading-relaxed">
+            {c.body.map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
+          </div>
+
+          <Link
+            to="/"
+            className="mt-6 inline-block font-semibold text-primary hover:text-primary-deep"
+          >
+            ← {t("backHome")}
+          </Link>
+          {related.length > 0 && (
+            <section className="mt-12">
+              <SectionHeader title={t("related")} slug={a.category} />
+              <div className="grid gap-6 sm:grid-cols-3">
+                {related.map((r) => (
+                  <NewsCard key={r.id} article={r} variant="compact" />
+                ))}
+              </div>
+            </section>
+          )}
+        </article>
+        <div className="lg:col-span-4">
+          <div className="lg:sticky lg:top-16">
+            <TrendingList articles={getTrending(6, articles)} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
