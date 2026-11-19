@@ -39,7 +39,7 @@ export function SearchDialog({
         <DialogTitle className="sr-only">{t("search")}</DialogTitle>
         <form
           onSubmit={submit}
-          className="flex items-center gap-3 border-b-2 border-rule pl-4 pr-12 py-3"
+          className="flex min-w-0 w-full items-center gap-3 border-b-2 border-rule pl-4 pr-12 py-3"
         >
           <Search className="h-5 w-5 text-primary" />
           <input

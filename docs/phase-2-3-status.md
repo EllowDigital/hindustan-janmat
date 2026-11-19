@@ -17,6 +17,8 @@ Phase 2 and Phase 3 are **not production-complete**. This report distinguishes i
 - Latest automatic build reports success.
 - Five test files: 18 assertions passed, covering language behavior, route matching, role/media rules and structured-content validation.
 - Browser: homepage loads real empty publication state; category and search load; signed-out `/admin/articles` redirects to `/admin/login`; mobile sign-in at 390px has no horizontal overflow.
+- Expanded browser audit: 32 destinations at 1280×1800 and 390×844 (64 checks), including all established news sections, search, missing-article state, three public staff-access pages and every protected CMS destination. No page runtime errors or document horizontal overflow were recorded. Protected destinations were checked only for their signed-out redirect, not their operational content.
+- Confirmed English preference survives reload; search opens, submits and reads its query back on the following results page; expired password links show an error without updating a password. Fixed search-dialog controls extending outside their frame and overlapping the close control, and connected suggestions to published records. The configured interface has one light theme; no user-selectable dark theme exists.
 - Latest database advisor: no security findings; 12 performance findings from multiple permissive policies remain.
 - Hourly SQL publication job exists but is deliberately **paused**, pending complete publication/media verification. At activation it runs 24 times daily with up to one-hour delay; provider inactivity pauses can delay it further.
 
