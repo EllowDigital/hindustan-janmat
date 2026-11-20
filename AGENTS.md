@@ -33,6 +33,8 @@ use the editor.
 
 ## Project rules
 
+- First-admin setup accepts only the server-configured owner email and uses service-only serialized database claims; this prevents public self-promotion and concurrent bootstrap races. Passwords are set solely through Supabase email invitations, never returned by setup.
+
 - News content lives only in `src/data/news.ts` behind query helpers (getLatest, getByCategory…); components never import raw arrays — so the data layer can be swapped for a database later.
 - Interface language (`src/lib/i18n.tsx` + `src/lib/translations.ts`, persisted in localStorage) is separate from article content language (`Article.lang` / `translations`, resolved via `getContent`) — UI chrome and article text change independently.
 - Language preference is read in useEffect, never during render — avoids SSR hydration mismatches.

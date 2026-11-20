@@ -1,0 +1,2 @@
+CREATE POLICY staff_bootstrap_deny_clients ON public.staff_bootstrap FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);
+CREATE INDEX staff_bootstrap_completed_user_idx ON public.staff_bootstrap(completed_user_id);

@@ -1,5 +1,8 @@
 # Phase 2 and Phase 3
 
+- [x] Add owner-email-restricted, serialized first-admin invitation and private password setup; verify unauthorized setup and missing-link rejection on desktop/mobile (14 tests passed).
+- [ ] Configure FIRST_ADMIN_EMAIL and send the testing Super Admin invitation — blocked on the owner's chosen email address; email delivery and authenticated sign-in remain unverified.
+
 - [x] Audit existing routes, shared layout, content helpers, connection, live tables, privileges and provider limits.
 - [x] Confirm staff profiles are required; retain existing profile and separate trusted-role tables.
 - [x] Confirm all 16 live tables have RLS; private contacts/audits and direct role/activation restrictions exist.

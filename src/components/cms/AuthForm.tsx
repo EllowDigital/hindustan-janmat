@@ -21,12 +21,21 @@ export function AuthForm({ mode }: { mode: "login" | "forgot" | "reset" }) {
   useEffect(() => {
     if (mode !== "reset") return;
     const type = new URLSearchParams(window.location.hash.slice(1)).get("type");
+    let active = true;
+    const invitation = type === "invite" || type === "recovery";
+    const verify = () => {
+      void supabase.auth.getUser().then(({ data }) => {
+        if (active) setRecovery(Boolean(data.user));
+      });
+    };
     const subscription = supabase.auth.onAuthStateChange((event) => {
-      if (event === "PASSWORD_RECOVERY") setRecovery(true);
+      if (event === "PASSWORD_RECOVERY" || (invitation && event === "SIGNED_IN")) {
+        // Auth callbacks must not await another Auth operation while its lock is held.
+        setTimeout(verify, 0);
+      }
     });
-    if (type === "recovery" || type === "invite")
-      supabase.auth.getUser().then(({ data }) => setRecovery(Boolean(data.user)));
-    return () => subscription.data.subscription.unsubscribe();
+    if (invitation) verify();
+    return () => { active = false; subscription.data.subscription.unsubscribe(); };
   }, [mode]);
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -54,9 +63,13 @@ export function AuthForm({ mode }: { mode: "login" | "forgot" | "reset" }) {
         if (!recovery)
           throw new Error("This recovery link is missing or expired. Request a new link.");
         if (password !== confirm) throw new Error("Passwords do not match.");
+        if (password.length < 12) throw new Error("Use at least 12 characters for your password.");
         const { error: failure } = await supabase.auth.updateUser({ password });
         if (failure) throw new Error("Password could not be updated. Request a new link.");
         await supabase.auth.signOut();
+        setPassword("");
+        setConfirm("");
+        setRecovery(false);
         setMessage("Password updated. You can now sign in.");
       }
     } catch (failure) {
@@ -160,6 +173,7 @@ export function AuthForm({ mode }: { mode: "login" | "forgot" | "reset" }) {
               Newsroom
             </Link>
           </div>
+          {mode === "login" && <Link to="/admin/setup" className="mt-5 block text-sm text-muted-foreground">First administrator setup</Link>}
         </section>
       </main>
     </div>
