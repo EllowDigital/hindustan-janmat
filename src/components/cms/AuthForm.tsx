@@ -35,7 +35,10 @@ export function AuthForm({ mode }: { mode: "login" | "forgot" | "reset" }) {
       }
     });
     if (invitation) verify();
-    return () => { active = false; subscription.data.subscription.unsubscribe(); };
+    return () => {
+      active = false;
+      subscription.data.subscription.unsubscribe();
+    };
   }, [mode]);
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -173,7 +176,11 @@ export function AuthForm({ mode }: { mode: "login" | "forgot" | "reset" }) {
               Newsroom
             </Link>
           </div>
-          {mode === "login" && <Link to="/admin/setup" className="mt-5 block text-sm text-muted-foreground">First administrator setup</Link>}
+          {mode === "login" && (
+            <Link to="/admin/setup" className="mt-5 block text-sm text-muted-foreground">
+              First administrator setup
+            </Link>
+          )}
         </section>
       </main>
     </div>
