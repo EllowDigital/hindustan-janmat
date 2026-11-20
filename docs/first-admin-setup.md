@@ -22,4 +22,6 @@ The first account is named Testing Administrator and explicitly assigned Super A
 
 14 focused tests passed. Browser checks passed for the login → setup link, unapproved-email rejection, missing invitation rejection, and 411px phone layout with no horizontal overflow. Database checks confirm anonymous setup reads and client execution of setup functions are denied; zero staff roles existed at verification.
 
-Pending: chosen owner email, secure configuration, actual email delivery, private password completion, and signed-in CMS readback. This external Supabase project does not provide a managed authenticated browser session, so authenticated end-to-end checks are not claimed.
+The owner subsequently supplied the approved email, which was saved encrypted as FIRST_ADMIN_EMAIL. Supabase accepted the invitation with the preview password-page destination; database readback confirmed the active Super Admin profile and completed setup. Activation initially encountered an Auth table permission failure; a service-only SECURITY DEFINER function with an empty search path fixed the verification without granting general Auth table access. The original invitation was reused, not sent twice.
+
+Pending: inbox receipt, private password completion, hosted redirect allowlist confirmation, and signed-in CMS readback. This external Supabase project does not provide a managed authenticated browser session, so authenticated end-to-end checks are not claimed. The provider reports an existing leaked-password-protection-disabled warning; this was not introduced by setup.
