@@ -1,5 +1,7 @@
 # Phase 2 and Phase 3
 
+- [ ] Renew Phase 2/3 audit; complete atomic media finalization, provider upload enforcement, media selection/inspection, translation workflow and publication-safe delivery, then verify and refresh the completion report.
+
 - [x] Add owner-email-restricted, serialized first-admin invitation and private password setup; verify unauthorized setup and missing-link rejection on desktop/mobile (14 tests passed).
 - [x] Configure FIRST_ADMIN_EMAIL, send the approved testing Super Admin invitation, and verify active profile, trusted role and completed bootstrap.
 - [ ] Verify invitation inbox receipt, private password completion and authenticated CMS sign-in — waits on the owner opening their private email link.

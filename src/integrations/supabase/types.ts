@@ -782,6 +782,11 @@ export type Database = {
         Args: { _claim: string; _email: string; _user: string }
         Returns: undefined
       }
+      create_article_translation: { Args: { _source: string }; Returns: string }
+      finalize_news_upload: {
+        Args: { _actor: string; _asset: Json; _request: string }
+        Returns: string
+      }
       increment_article_view: {
         Args: { _article_id: string }
         Returns: undefined
