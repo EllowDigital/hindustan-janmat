@@ -19,11 +19,17 @@ export async function readPublication(filter: { slug?: string; lang?: "hi" | "en
       },
     },
   });
-  let articleQuery = db.from("articles")
-      .select("id,slug,language,title,subtitle,excerpt,content,category_id,author_id,featured_media_id,social_media_id,translation_group_id,published_at,is_featured,is_breaking,seo_title,seo_description")
-      .eq("status","published").lte("published_at",new Date().toISOString()).order("published_at",{ascending:false}).limit(100);
-  if (filter.slug) articleQuery = articleQuery.eq("slug",filter.slug);
-  if (filter.lang) articleQuery = articleQuery.eq("language",filter.lang);
+  let articleQuery = db
+    .from("articles")
+    .select(
+      "id,slug,language,title,subtitle,excerpt,content,category_id,author_id,featured_media_id,social_media_id,translation_group_id,published_at,is_featured,is_breaking,seo_title,seo_description",
+    )
+    .eq("status", "published")
+    .lte("published_at", new Date().toISOString())
+    .order("published_at", { ascending: false })
+    .limit(100);
+  if (filter.slug) articleQuery = articleQuery.eq("slug", filter.slug);
+  if (filter.lang) articleQuery = articleQuery.eq("language", filter.lang);
   const [articles, categories, authors, breaking] = await Promise.all([
     articleQuery,
     db.from("categories").select("id,slug,name_hi,name_en").eq("is_active", true).limit(200),
@@ -38,18 +44,47 @@ export async function readPublication(filter: { slug?: string; lang?: "hi" | "en
   ]);
   if (articles.error || categories.error || authors.error || breaking.error)
     throw new Error("Published news could not be loaded.");
-  const articleIds = articles.data.map(a=>a.id);
-  const references = articleIds.length ? await db.from('article_media').select('article_id,media_asset_id,purpose').in('article_id',articleIds).limit(1000) : {data:[],error:null};
-  if(references.error) throw new Error('Article media unavailable.');
-  const ids = [...new Set([...articles.data.flatMap(a=>[a.featured_media_id,a.social_media_id].filter((id): id is string=>Boolean(id))),...(references.data??[]).map(a=>a.media_asset_id)])];
-  const media = ids.length ? await db.from('media_assets').select('id,secure_url,alt_text_hi,alt_text_en,caption_hi,caption_en,credit,resource_type,duration').in('id',ids).limit(1000) : {data:[],error:null};
-  if(media.error) throw new Error('Publication media unavailable.');
-  const delivery = new Map(await Promise.all((media.data??[]).map(async a=>[a.id,await mediaDeliveryUrl(a)] as const)));
-  function normalized(node: unknown): Record<string,unknown> {
-    if(!node || typeof node!=='object') return {type:'paragraph'};
-    const n=node as Record<string,unknown>; const result={...n};
-    if(n['type']==='image') {const attrs=n['attrs'] as Record<string,unknown>|undefined;result['attrs']={...attrs,src:delivery.get(String(attrs?.['mediaId']))??''};}
-    if(Array.isArray(n['content']))result['content']=n['content'].map(normalized);
+  const articleIds = articles.data.map((a) => a.id);
+  const references = articleIds.length
+    ? await db
+        .from("article_media")
+        .select("article_id,media_asset_id,purpose")
+        .in("article_id", articleIds)
+        .limit(1000)
+    : { data: [], error: null };
+  if (references.error) throw new Error("Article media unavailable.");
+  const ids = [
+    ...new Set([
+      ...articles.data.flatMap((a) =>
+        [a.featured_media_id, a.social_media_id].filter((id): id is string => Boolean(id)),
+      ),
+      ...(references.data ?? []).map((a) => a.media_asset_id),
+    ]),
+  ];
+  const media = ids.length
+    ? await db
+        .from("media_assets")
+        .select(
+          "id,secure_url,alt_text_hi,alt_text_en,caption_hi,caption_en,credit,resource_type,duration",
+        )
+        .in("id", ids)
+        .limit(1000)
+    : { data: [], error: null };
+  if (media.error) throw new Error("Publication media unavailable.");
+  const delivery = new Map(
+    await Promise.all(
+      (media.data ?? []).map(async (a) => [a.id, await mediaDeliveryUrl(a)] as const),
+    ),
+  );
+  function normalized(node: unknown): Record<string, unknown> {
+    if (!node || typeof node !== "object") return { type: "paragraph" };
+    const n = node as Record<string, unknown>;
+    const result = { ...n };
+    if (n["type"] === "image") {
+      const attrs = n["attrs"] as Record<string, unknown> | undefined;
+      result["attrs"] = { ...attrs, src: delivery.get(String(attrs?.["mediaId"])) ?? "" };
+    }
+    if (Array.isArray(n["content"])) result["content"] = n["content"].map(normalized);
     return result;
   }
   function text(node: unknown): string {
@@ -77,7 +112,7 @@ export async function readPublication(filter: { slug?: string; lang?: "hi" | "en
       body,
       category: category.slug,
       tags: [category.slug],
-      image: image ? delivery.get(image.id) ?? "" : "",
+      image: image ? (delivery.get(image.id) ?? "") : "",
       structuredBody: (content.blocks ?? []).map(normalized),
       imageCaption: (a.language === "hi" ? image?.caption_hi : image?.caption_en) ?? "",
       imageCredit: image?.credit ?? "",
@@ -105,7 +140,12 @@ export async function readPublication(filter: { slug?: string; lang?: "hi" | "en
     );
     if (opposite)
       a.translations = {
-        [opposite.lang]: { title: opposite.title, excerpt: opposite.excerpt, body: opposite.body, structuredBody: opposite.structuredBody ?? [] },
+        [opposite.lang]: {
+          title: opposite.title,
+          excerpt: opposite.excerpt,
+          body: opposite.body,
+          structuredBody: opposite.structuredBody ?? [],
+        },
       };
   }
   return {

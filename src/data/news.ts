@@ -59,7 +59,12 @@ export const navItems: NavItem[] = [
  * Article content language is independent of interface language.
  * `translations` is reserved for future bilingual records.
  */
-export type ArticleContent = { title: string; excerpt: string; body: string[]; structuredBody?: Record<string,unknown>[] };
+export type ArticleContent = {
+  title: string;
+  excerpt: string;
+  body: string[];
+  structuredBody?: Record<string, unknown>[];
+};
 export type Article = ArticleContent & {
   translationGroup?: string;
   seoTitle?: string;
@@ -91,7 +96,13 @@ export function getContent(a: Article, preferred: Lang): ArticleContent & { lang
   const tr = a.translations?.[preferred];
   return tr
     ? { ...tr, lang: preferred }
-    : { title: a.title, excerpt: a.excerpt, body: a.body, ...(a.structuredBody?{structuredBody:a.structuredBody}:{}), lang: a.lang };
+    : {
+        title: a.title,
+        excerpt: a.excerpt,
+        body: a.body,
+        ...(a.structuredBody ? { structuredBody: a.structuredBody } : {}),
+        lang: a.lang,
+      };
 }
 
 const body = (lead: string): string[] => [

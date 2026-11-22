@@ -7,15 +7,16 @@ import { TrendingList } from "@/components/news/TrendingList";
 import { formatDate, getBySlug, getByCategory, getContent, getTrending } from "@/data/news";
 import { useLang } from "@/lib/i18n";
 import { publicationOptions, usePublication } from "@/data/publication";
-import { getPublishedArticle } from '@/data/publication.functions';
-import { ArticleBody } from '@/components/news/ArticleBody';
+import { getPublishedArticle } from "@/data/publication.functions";
+import { ArticleBody } from "@/components/news/ArticleBody";
 
 export const Route = createFileRoute("/article/$slug")({
-  validateSearch: (search:Record<string,unknown>):{lang?:'hi'|'en'}=>search['lang']==='hi'||search['lang']==='en'?{lang:search['lang']}:{},
-  loaderDeps: ({search})=>search,
+  validateSearch: (search: Record<string, unknown>): { lang?: "hi" | "en" } =>
+    search["lang"] === "hi" || search["lang"] === "en" ? { lang: search["lang"] } : {},
+  loaderDeps: ({ search }) => search,
   loader: async ({ params, context, deps }) => {
     await context.queryClient.ensureQueryData(publicationOptions);
-    const article = await getPublishedArticle({data:{slug:params.slug,...deps}});
+    const article = await getPublishedArticle({ data: { slug: params.slug, ...deps } });
     if (!article) throw notFound();
     return { slug: article.slug, article };
   },
@@ -72,28 +73,35 @@ function ArticlePage() {
             <span className="font-semibold text-foreground">{a.author}</span> · {a.location} ·{" "}
             {formatDate(a.publishedAt, lang)} · {a.readMins} {t("minRead")}
           </p>
-          {a.image && <figure className="mt-6">
-            <div className="relative">
-              <img
-                src={a.image}
-                alt={a.imageAlt}
-                width={1200}
-                height={800}
-                className="aspect-[16/9] w-full object-cover"
-              />
-              {a.isVideo && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-navy/60 p-4 text-center text-navy-foreground">
-                  <PlayCircle className="h-14 w-14" />
-                  <p className="text-sm">{t("videoUnavailable")}</p>
-                </div>
-              )}
-            </div>
-            <figcaption className="mt-2 text-xs text-muted-foreground">{a.imageCaption || a.imageAlt}{a.imageCredit ? ` · ${a.imageCredit}` : ''}</figcaption>
-          </figure>}
+          {a.image && (
+            <figure className="mt-6">
+              <div className="relative">
+                <img
+                  src={a.image}
+                  alt={a.imageAlt}
+                  width={1200}
+                  height={800}
+                  className="aspect-[16/9] w-full object-cover"
+                />
+                {a.isVideo && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-navy/60 p-4 text-center text-navy-foreground">
+                    <PlayCircle className="h-14 w-14" />
+                    <p className="text-sm">{t("videoUnavailable")}</p>
+                  </div>
+                )}
+              </div>
+              <figcaption className="mt-2 text-xs text-muted-foreground">
+                {a.imageCaption || a.imageAlt}
+                {a.imageCredit ? ` · ${a.imageCredit}` : ""}
+              </figcaption>
+            </figure>
+          )}
           <div lang={c.lang} className="mt-6 space-y-5 font-serif text-lg leading-relaxed">
-            {c.structuredBody ? <ArticleBody blocks={c.structuredBody}/> : c.body.map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
+            {c.structuredBody ? (
+              <ArticleBody blocks={c.structuredBody} />
+            ) : (
+              c.body.map((p, i) => <p key={i}>{p}</p>)
+            )}
           </div>
 
           <Link

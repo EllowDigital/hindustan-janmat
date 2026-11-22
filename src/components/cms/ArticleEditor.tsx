@@ -3,8 +3,14 @@ import type { JSONContent } from "@tiptap/react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { articleOptions, saveArticle, getEditorialArticle, createTranslation, editorialMedia } from "@/lib/cms/articles.functions";
-import { MediaPicker } from './MediaPicker';
+import {
+  articleOptions,
+  saveArticle,
+  getEditorialArticle,
+  createTranslation,
+  editorialMedia,
+} from "@/lib/cms/articles.functions";
+import { MediaPicker } from "./MediaPicker";
 import { getStaffAccess } from "@/lib/cms/access.functions";
 import { RichEditor } from "./RichEditor";
 import { Button } from "@/components/ui/button";
@@ -14,8 +20,9 @@ import { Textarea } from "@/components/ui/textarea";
 
 type Status = "draft" | "in_review" | "scheduled" | "published" | "archived";
 export function ArticleEditor({ articleId }: { articleId?: string }) {
-  const navigate=useNavigate();
-  const translate=useServerFn(createTranslation), mediaFn=useServerFn(editorialMedia);
+  const navigate = useNavigate();
+  const translate = useServerFn(createTranslation),
+    mediaFn = useServerFn(editorialMedia);
   const optionsFn = useServerFn(articleOptions),
     saveFn = useServerFn(saveArticle),
     getFn = useServerFn(getEditorialArticle),
@@ -56,11 +63,20 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
     [group, setGroup] = useState<string | null>(null),
     [publishedAt, setPublishedAt] = useState<string | null>(null),
     [status, setStatus] = useState<Status>("draft");
-  const [featuredMedia,setFeaturedMedia]=useState<string|null>(null),[socialMedia,setSocialMedia]=useState<string|null>(null),[featuredUrl,setFeaturedUrl]=useState(''),[dirty,setDirty]=useState(false);
-  useEffect(()=>{
-    const warn=(event:BeforeUnloadEvent)=>{if(dirty){event.preventDefault();event.returnValue='';}};
-    window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);
-  },[dirty]);
+  const [featuredMedia, setFeaturedMedia] = useState<string | null>(null),
+    [socialMedia, setSocialMedia] = useState<string | null>(null),
+    [featuredUrl, setFeaturedUrl] = useState(""),
+    [dirty, setDirty] = useState(false);
+  useEffect(() => {
+    const warn = (event: BeforeUnloadEvent) => {
+      if (dirty) {
+        event.preventDefault();
+        event.returnValue = "";
+      }
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
   useEffect(() => {
     if (!loaded.data) return;
     const a = loaded.data.article;
@@ -80,18 +96,40 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
     setBreaking(a.is_breaking);
     setPublishedAt(a.published_at);
     setStatus(a.status);
-    setFeaturedMedia(a.featured_media_id);setSocialMedia(a.social_media_id);setDirty(false);
+    setFeaturedMedia(a.featured_media_id);
+    setSocialMedia(a.social_media_id);
+    setDirty(false);
     setTags(loaded.data.tags);
     const body = a.content as { blocks?: JSONContent[] };
     setContent({ type: "doc", content: body.blocks ?? [] });
-    if (a.scheduled_at) { const date=new Date(a.scheduled_at);date.setMinutes(date.getMinutes()-date.getTimezoneOffset());setSchedule(date.toISOString().slice(0,16)); }
+    if (a.scheduled_at) {
+      const date = new Date(a.scheduled_at);
+      date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+      setSchedule(date.toISOString().slice(0, 16));
+    }
     const mediaIds = validateImageIds(body.blocks ?? []);
-    if(a.featured_media_id)mediaIds.push(a.featured_media_id);
-    if(mediaIds.length)void mediaFn({data:{ids:[...new Set(mediaIds)]}}).then(assets=>{
-      setFeaturedUrl(assets.find(x=>x.id===a.featured_media_id)?.url??'');
-      const replace=(node:JSONContent):JSONContent=>({...node,...(node.type==='image'?{attrs:{...node.attrs,src:assets.find(x=>x.id===node.attrs?.['mediaId'])?.url??node.attrs?.['src']}}:{}),...(node.content?{content:node.content.map(replace)}:{})});
-      setContent({type:'doc',content:(body.blocks??[]).map(replace)});
-    }).catch(()=>setMessage('Some images could not be loaded.'));
+    if (a.featured_media_id) mediaIds.push(a.featured_media_id);
+    if (mediaIds.length)
+      void mediaFn({ data: { ids: [...new Set(mediaIds)] } })
+        .then((assets) => {
+          setFeaturedUrl(assets.find((x) => x.id === a.featured_media_id)?.url ?? "");
+          const replace = (node: JSONContent): JSONContent => ({
+            ...node,
+            ...(node.type === "image"
+              ? {
+                  attrs: {
+                    ...node.attrs,
+                    src:
+                      assets.find((x) => x.id === node.attrs?.["mediaId"])?.url ??
+                      node.attrs?.["src"],
+                  },
+                }
+              : {}),
+            ...(node.content ? { content: node.content.map(replace) } : {}),
+          });
+          setContent({ type: "doc", content: (body.blocks ?? []).map(replace) });
+        })
+        .catch(() => setMessage("Some images could not be loaded."));
   }, [loaded.data]);
   async function save(next: Status) {
     if (
@@ -169,8 +207,44 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
           </Link>
         </Button>
       )}
-      <div className="space-y-5" onChange={()=>setDirty(true)}>
-        {id && <section className="border-y border-border py-4"><h2 className="mb-3 text-lg">Language versions</h2>{loaded.data?.translations.map(tr=><Link key={tr.id} to="/admin/articles/$id/edit" params={{id:tr.id}} className="mr-4 text-sm text-primary">{tr.language==='hi'?'हिन्दी':'English'} · {tr.status.replace('_',' ')}</Link>)}{!loaded.data?.translations.length && <Button variant="outline" disabled={pending||dirty} onClick={async()=>{if(!id)return;setPending(true);try{const result=await translate({data:{id}});await navigate({to:'/admin/articles/$id/edit',params:{id:result.id}});}catch(failure){setMessage(failure instanceof Error?failure.message:'Translation unavailable.');}finally{setPending(false);}}}>Create {language==='hi'?'English':'Hindi'} translation draft</Button>}</section>}
+      <div className="space-y-5" onChange={() => setDirty(true)}>
+        {id && (
+          <section className="border-y border-border py-4">
+            <h2 className="mb-3 text-lg">Language versions</h2>
+            {loaded.data?.translations.map((tr) => (
+              <Link
+                key={tr.id}
+                to="/admin/articles/$id/edit"
+                params={{ id: tr.id }}
+                className="mr-4 text-sm text-primary"
+              >
+                {tr.language === "hi" ? "हिन्दी" : "English"} · {tr.status.replace("_", " ")}
+              </Link>
+            ))}
+            {!loaded.data?.translations.length && (
+              <Button
+                variant="outline"
+                disabled={pending || dirty}
+                onClick={async () => {
+                  if (!id) return;
+                  setPending(true);
+                  try {
+                    const result = await translate({ data: { id } });
+                    await navigate({ to: "/admin/articles/$id/edit", params: { id: result.id } });
+                  } catch (failure) {
+                    setMessage(
+                      failure instanceof Error ? failure.message : "Translation unavailable.",
+                    );
+                  } finally {
+                    setPending(false);
+                  }
+                }}
+              >
+                Create {language === "hi" ? "English" : "Hindi"} translation draft
+              </Button>
+            )}
+          </section>
+        )}
         <Label className="block">
           Article language
           <select
@@ -252,13 +326,42 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
             </Label>
           ))}
         </div>
-        <MediaPicker label="Featured image" value={featuredMedia} onChange={asset=>{setFeaturedMedia(asset?.id??null);setFeaturedUrl(asset?.url??'');setDirty(true);}}/>
-        {featuredUrl && <img src={featuredUrl} alt="Selected featured image" className="max-h-64 w-full object-contain"/>}
-        <RichEditor value={content} onChange={value=>{setContent(value);setDirty(true);}} />
+        <MediaPicker
+          label="Featured image"
+          value={featuredMedia}
+          onChange={(asset) => {
+            setFeaturedMedia(asset?.id ?? null);
+            setFeaturedUrl(asset?.url ?? "");
+            setDirty(true);
+          }}
+        />
+        {featuredUrl && (
+          <img
+            src={featuredUrl}
+            alt="Selected featured image"
+            className="max-h-64 w-full object-contain"
+          />
+        )}
+        <RichEditor
+          value={content}
+          onChange={(value) => {
+            setContent(value);
+            setDirty(true);
+          }}
+        />
         <div className="border-t border-border pt-5">
           <h2 className="mb-4 text-xl">Search and sharing</h2>
-          <MediaPicker label="Social sharing image" value={socialMedia} onChange={asset=>{setSocialMedia(asset?.id??null);setDirty(true);}}/>
-          <p className="my-3 break-all text-sm text-muted-foreground">/article/{slug || '…'}?lang={language}</p>
+          <MediaPicker
+            label="Social sharing image"
+            value={socialMedia}
+            onChange={(asset) => {
+              setSocialMedia(asset?.id ?? null);
+              setDirty(true);
+            }}
+          />
+          <p className="my-3 break-all text-sm text-muted-foreground">
+            /article/{slug || "…"}?lang={language}
+          </p>
           <Label htmlFor="seo-title">SEO title</Label>
           <Input
             id="seo-title"
@@ -343,4 +446,11 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
   );
 }
 
-function validateImageIds(nodes:JSONContent[]):string[]{return nodes.flatMap(node=>[...(node.type==='image'&&typeof node.attrs?.['mediaId']==='string'?[node.attrs['mediaId']]:[]),...validateImageIds(node.content??[])]);}
+function validateImageIds(nodes: JSONContent[]): string[] {
+  return nodes.flatMap((node) => [
+    ...(node.type === "image" && typeof node.attrs?.["mediaId"] === "string"
+      ? [node.attrs["mediaId"]]
+      : []),
+    ...validateImageIds(node.content ?? []),
+  ]);
+}

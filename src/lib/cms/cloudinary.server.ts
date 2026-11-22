@@ -1,5 +1,5 @@
 import { validateMedia } from "./permissions";
-import { uploadGuard, uploadPresets } from './media';
+import { uploadGuard, uploadPresets } from "./media";
 export function cloudinaryConfig() {
   const cloud = process.env["CLOUDINARY_CLOUD_NAME"];
   const key = process.env["CLOUDINARY_API_KEY"];
@@ -46,40 +46,66 @@ export async function providerAsset(publicId: string, type: "image" | "video") {
     value.resource_type !== type ||
     value.type !== "authenticated" ||
     !validateMedia(type, value.bytes, value.duration ?? 0) ||
-    (type === 'video' && (!value.duration || value.duration <= 0)) ||
-    !(type === 'image' ? ['jpg','jpeg','png','webp','avif'] : ['mp4','webm','mov']).includes(value.format) ||
-    !Number.isSafeInteger(value.version) || !value.asset_id || value.width <= 0 || value.height <= 0
+    (type === "video" && (!value.duration || value.duration <= 0)) ||
+    !(type === "image" ? ["jpg", "jpeg", "png", "webp", "avif"] : ["mp4", "webm", "mov"]).includes(
+      value.format,
+    ) ||
+    !Number.isSafeInteger(value.version) ||
+    !value.asset_id ||
+    value.width <= 0 ||
+    value.height <= 0
   )
     throw new Error("Uploaded asset does not match the permitted format, size or duration.");
   return value;
 }
 
-export async function verifyUploadPreset(type: 'image' | 'video') {
+export async function verifyUploadPreset(type: "image" | "video") {
   const config = cloudinaryConfig();
-  const response = await fetch(`https://api.cloudinary.com/v1_1/${config.cloud}/upload_presets/${uploadPresets[type]}`, {
-    headers: { Authorization: `Basic ${btoa(`${config.key}:${config.secret}`)}` },
-  });
-  if (!response.ok) throw new Error('Secure upload preset is unavailable.');
-  const preset = await response.json() as { unsigned?: boolean; settings?: { eval?: string; type?: string; overwrite?: boolean } };
-  if (preset.unsigned !== false || preset.settings?.eval !== uploadGuard(type) || preset.settings.type !== 'authenticated' || preset.settings.overwrite !== false) {
-    throw new Error('Cloudinary upload restrictions require configuration.');
+  const response = await fetch(
+    `https://api.cloudinary.com/v1_1/${config.cloud}/upload_presets/${uploadPresets[type]}`,
+    {
+      headers: { Authorization: `Basic ${btoa(`${config.key}:${config.secret}`)}` },
+    },
+  );
+  if (!response.ok) throw new Error("Secure upload preset is unavailable.");
+  const preset = (await response.json()) as {
+    unsigned?: boolean;
+    settings?: { eval?: string; type?: string; overwrite?: boolean };
+  };
+  if (
+    preset.unsigned !== false ||
+    preset.settings?.eval !== uploadGuard(type) ||
+    preset.settings.type !== "authenticated" ||
+    preset.settings.overwrite !== false
+  ) {
+    throw new Error("Cloudinary upload restrictions require configuration.");
   }
 }
 
 // Signed CDN delivery, not the bandwidth-expensive private download API.
 // Call only after an RLS-protected record lookup or a published anonymous lookup.
-export async function mediaDeliveryUrl(asset: { secure_url: string; resource_type: string }, width = 1200) {
+export async function mediaDeliveryUrl(
+  asset: { secure_url: string; resource_type: string },
+  width = 1200,
+) {
   const config = cloudinaryConfig();
   const source = new URL(asset.secure_url);
-  if (source.hostname !== 'res.cloudinary.com') throw new Error('Invalid media origin.');
+  if (source.hostname !== "res.cloudinary.com") throw new Error("Invalid media origin.");
   const prefix = `/${config.cloud}/${asset.resource_type}/`;
-  if (!source.pathname.startsWith(prefix)) throw new Error('Invalid media account.');
+  if (!source.pathname.startsWith(prefix)) throw new Error("Invalid media account.");
   const rest = source.pathname.slice(prefix.length);
   const match = /^(authenticated|upload)\/v(\d+)\/(.+)$/.exec(rest);
-  if (!match?.[1] || !match[2] || !match[3]) throw new Error('Invalid media identity.');
-  const transformation = asset.resource_type === 'image' ? `c_limit,w_${width},f_auto,q_auto` : 'q_auto';
+  if (!match?.[1] || !match[2] || !match[3]) throw new Error("Invalid media identity.");
+  const transformation =
+    asset.resource_type === "image" ? `c_limit,w_${width},f_auto,q_auto` : "q_auto";
   const publicId = decodeURIComponent(match[3]);
-  const digest = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(`${transformation}/${publicId}${config.secret}`));
-  const signature = btoa(String.fromCharCode(...new Uint8Array(digest))).slice(0,8).replace(/\+/g,'-').replace(/\//g,'_');
+  const digest = await crypto.subtle.digest(
+    "SHA-1",
+    new TextEncoder().encode(`${transformation}/${publicId}${config.secret}`),
+  );
+  const signature = btoa(String.fromCharCode(...new Uint8Array(digest)))
+    .slice(0, 8)
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_");
   return `https://res.cloudinary.com/${config.cloud}/${asset.resource_type}/${match[1]}/s--${signature}--/${transformation}/v${match[2]}/${match[3]}`;
 }

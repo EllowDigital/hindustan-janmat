@@ -2,11 +2,17 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { requireStaff } from "./staff.server";
-import { cloudinaryConfig, cloudinarySignature, providerAsset, verifyUploadPreset, mediaDeliveryUrl } from "./cloudinary.server";
+import {
+  cloudinaryConfig,
+  cloudinarySignature,
+  providerAsset,
+  verifyUploadPreset,
+  mediaDeliveryUrl,
+} from "./cloudinary.server";
 import { validateMedia } from "./permissions";
-import { uploadPresets } from './media';
-import { setResponseHeader } from '@tanstack/react-start/server';
-import type { Json } from '@/integrations/supabase/types';
+import { uploadPresets } from "./media";
+import { setResponseHeader } from "@tanstack/react-start/server";
+import type { Json } from "@/integrations/supabase/types";
 
 export const authorizeUpload = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -82,10 +88,12 @@ export const finalizeUpload = createServerFn({ method: "POST" })
     if (request.resource_type !== "image" && request.resource_type !== "video")
       throw new Error("Unsupported media type.");
     const asset = await providerAsset(request.expected_public_id, request.resource_type);
-    const { data: id, error } = await supabaseAdmin.rpc('finalize_news_upload', {
-      _request: request.id, _actor: context.userId, _asset: asset as unknown as Json,
+    const { data: id, error } = await supabaseAdmin.rpc("finalize_news_upload", {
+      _request: request.id,
+      _actor: context.userId,
+      _asset: asset as unknown as Json,
     });
-    if (error || !id) throw new Error('Media metadata could not be finalized.');
+    if (error || !id) throw new Error("Media metadata could not be finalized.");
     return { id };
   });
 export const mediaPreview = createServerFn({ method: "GET" })
@@ -100,42 +108,106 @@ export const mediaPreview = createServerFn({ method: "GET" })
       .eq("status", "ready")
       .maybeSingle();
     if (!asset) throw new Error("Media unavailable.");
-    setResponseHeader('Cache-Control', 'no-store');
+    setResponseHeader("Cache-Control", "no-store");
     return { url: await mediaDeliveryUrl(asset) };
   });
 
-export const listMedia = createServerFn({ method: 'GET' })
+export const listMedia = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ page: z.number().int().min(0).max(10000), q: z.string().max(120), type: z.enum(['all','image','video']) }))
+  .inputValidator(
+    z.object({
+      page: z.number().int().min(0).max(10000),
+      q: z.string().max(120),
+      type: z.enum(["all", "image", "video"]),
+    }),
+  )
   .handler(async ({ data, context }) => {
     await requireStaff(context.supabase, context.userId);
-    setResponseHeader('Cache-Control', 'no-store');
-    let query = context.supabase.from('media_assets').select('*', { count: 'exact' }).eq('status','ready').order('created_at', { ascending: false }).range(data.page*20,data.page*20+19);
-    if (data.type !== 'all') query = query.eq('resource_type',data.type);
-    if (data.q) query = query.ilike('cloudinary_public_id',`%${data.q.replace(/[%_]/g,'')}%`);
+    setResponseHeader("Cache-Control", "no-store");
+    let query = context.supabase
+      .from("media_assets")
+      .select("*", { count: "exact" })
+      .eq("status", "ready")
+      .order("created_at", { ascending: false })
+      .range(data.page * 20, data.page * 20 + 19);
+    if (data.type !== "all") query = query.eq("resource_type", data.type);
+    if (data.q) query = query.ilike("cloudinary_public_id", `%${data.q.replace(/[%_]/g, "")}%`);
     const { data: rows, error, count } = await query;
-    if (error) throw new Error('Media could not be loaded.');
-    const ids = (rows ?? []).map(a=>a.id);
-    const [body,featured,social,authors,profiles] = ids.length ? await Promise.all([
-      context.supabase.from('article_media').select('media_asset_id').in('media_asset_id',ids).limit(1000),
-      context.supabase.from('articles').select('featured_media_id').in('featured_media_id',ids).limit(1000),
-      context.supabase.from('articles').select('social_media_id').in('social_media_id',ids).limit(1000),
-      context.supabase.from('authors').select('avatar_media_id').in('avatar_media_id',ids).limit(1000),
-      context.supabase.from('profiles').select('avatar_media_id').in('avatar_media_id',ids).limit(1000),
-    ]) : [];
-    if ([body,featured,social,authors,profiles].some(result=>result?.error)) throw new Error('Media usage could not be checked.');
-    const used = new Set([...(body?.data ?? []).map(a=>a.media_asset_id),...(featured?.data ?? []).map(a=>a.featured_media_id),...(social?.data ?? []).map(a=>a.social_media_id),...(authors?.data ?? []).map(a=>a.avatar_media_id),...(profiles?.data ?? []).map(a=>a.avatar_media_id)]);
-    return { rows: await Promise.all((rows ?? []).map(async a=>({...a, url: await mediaDeliveryUrl(a,600), inUse: used.has(a.id)}))), count: count ?? 0 };
+    if (error) throw new Error("Media could not be loaded.");
+    const ids = (rows ?? []).map((a) => a.id);
+    const [body, featured, social, authors, profiles] = ids.length
+      ? await Promise.all([
+          context.supabase
+            .from("article_media")
+            .select("media_asset_id")
+            .in("media_asset_id", ids)
+            .limit(1000),
+          context.supabase
+            .from("articles")
+            .select("featured_media_id")
+            .in("featured_media_id", ids)
+            .limit(1000),
+          context.supabase
+            .from("articles")
+            .select("social_media_id")
+            .in("social_media_id", ids)
+            .limit(1000),
+          context.supabase
+            .from("authors")
+            .select("avatar_media_id")
+            .in("avatar_media_id", ids)
+            .limit(1000),
+          context.supabase
+            .from("profiles")
+            .select("avatar_media_id")
+            .in("avatar_media_id", ids)
+            .limit(1000),
+        ])
+      : [];
+    if ([body, featured, social, authors, profiles].some((result) => result?.error))
+      throw new Error("Media usage could not be checked.");
+    const used = new Set([
+      ...(body?.data ?? []).map((a) => a.media_asset_id),
+      ...(featured?.data ?? []).map((a) => a.featured_media_id),
+      ...(social?.data ?? []).map((a) => a.social_media_id),
+      ...(authors?.data ?? []).map((a) => a.avatar_media_id),
+      ...(profiles?.data ?? []).map((a) => a.avatar_media_id),
+    ]);
+    return {
+      rows: await Promise.all(
+        (rows ?? []).map(async (a) => ({
+          ...a,
+          url: await mediaDeliveryUrl(a, 600),
+          inUse: used.has(a.id),
+        })),
+      ),
+      count: count ?? 0,
+    };
   });
 
-export const updateMediaMetadata = createServerFn({ method: 'POST' })
+export const updateMediaMetadata = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ id: z.string().uuid(), alt_text_hi: z.string().max(500), alt_text_en: z.string().max(500), caption_hi: z.string().max(2000), caption_en: z.string().max(2000), credit: z.string().max(500) }))
+  .inputValidator(
+    z.object({
+      id: z.string().uuid(),
+      alt_text_hi: z.string().max(500),
+      alt_text_en: z.string().max(500),
+      caption_hi: z.string().max(2000),
+      caption_en: z.string().max(2000),
+      credit: z.string().max(500),
+    }),
+  )
   .handler(async ({ data, context }) => {
-    await requireStaff(context.supabase,context.userId);
+    await requireStaff(context.supabase, context.userId);
     const { id, ...metadata } = data;
-    const { data: saved, error } = await context.supabase.from('media_assets').update(metadata).eq('id',id).eq('status','ready').select('id').maybeSingle();
-    if (error || !saved) throw new Error('Metadata could not be saved.');
+    const { data: saved, error } = await context.supabase
+      .from("media_assets")
+      .update(metadata)
+      .eq("id", id)
+      .eq("status", "ready")
+      .select("id")
+      .maybeSingle();
+    if (error || !saved) throw new Error("Metadata could not be saved.");
     return { ok: true };
   });
 

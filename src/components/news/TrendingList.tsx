@@ -21,7 +21,7 @@ export function TrendingList({ articles }: { articles: Article[] }) {
               <Link
                 to="/article/$slug"
                 params={{ slug: a.slug }}
-                search={{lang:a.lang}}
+                search={{ lang: a.lang }}
                 lang={c.lang}
                 className="headline-link text-[15px] font-semibold leading-snug"
               >
