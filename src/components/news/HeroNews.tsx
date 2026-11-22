@@ -13,6 +13,7 @@ export function HeroNews({ lead, side }: { lead: Article; side: Article[] }) {
         <Link
           to="/article/$slug"
           params={{ slug: lead.slug }}
+          search={{lang:lead.lang}}
           className="img-zoom block aspect-[16/9] bg-muted"
         >
           <img
@@ -29,7 +30,7 @@ export function HeroNews({ lead, side }: { lead: Article; side: Article[] }) {
             lang={c.lang}
             className="mt-3 font-display text-3xl font-bold leading-tight md:text-[2.6rem] md:leading-[1.2]"
           >
-            <Link to="/article/$slug" params={{ slug: lead.slug }} className="headline-link">
+            <Link to="/article/$slug" params={{ slug: lead.slug }} search={{lang:lead.lang}} className="headline-link">
               {c.title}
             </Link>
           </h1>

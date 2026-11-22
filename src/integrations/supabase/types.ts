@@ -805,6 +805,10 @@ export type Database = {
         Args: { _article: Json; _media: string[]; _tags: string[] }
         Returns: string
       }
+      validate_editorial_nodes: {
+        Args: { _depth?: number; _nodes: Json }
+        Returns: string[]
+      }
     }
     Enums: {
       app_role: "journalist" | "editor" | "admin" | "super_admin"

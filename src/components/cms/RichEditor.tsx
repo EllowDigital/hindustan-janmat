@@ -2,8 +2,11 @@ import { useEditor, EditorContent, type JSONContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
 import { useEffect } from "react";
+import { useState } from 'react';
+import { MediaLibrary } from './MediaLibrary';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from "@/components/ui/button";
-import { Bold, Italic, Underline, List, ListOrdered, Quote, Heading2, Link2 } from "lucide-react";
+import { Bold, Italic, Underline, List, ListOrdered, Quote, Heading2, Link2, ImagePlus } from "lucide-react";
 
 export function RichEditor({
   value,
@@ -14,6 +17,7 @@ export function RichEditor({
   onChange: (value: JSONContent) => void;
   readOnly?: boolean;
 }) {
+  const [mediaOpen,setMediaOpen] = useState(false);
   const editor = useEditor({
     extensions: [
       StarterKit,
@@ -89,9 +93,11 @@ export function RichEditor({
               <tool.icon />
             </Button>
           ))}
+          <Button type="button" variant="ghost" size="icon" title="Insert image" aria-label="Insert image" onClick={()=>setMediaOpen(true)}><ImagePlus/></Button>
         </div>
       )}
       <EditorContent editor={editor} />
+      <Dialog open={mediaOpen} onOpenChange={setMediaOpen}><DialogContent className="max-h-[85vh] max-w-5xl overflow-y-auto"><DialogHeader><DialogTitle>Article body image</DialogTitle></DialogHeader><MediaLibrary imagesOnly onSelect={asset=>{editor.chain().focus().insertContent({type:'image',attrs:{mediaId:asset.id,src:asset.url,alt:asset.alt_text_hi??asset.alt_text_en??'',caption:asset.caption_hi??asset.caption_en??'',credit:asset.credit??''}}).run();setMediaOpen(false);}}/></DialogContent></Dialog>
     </div>
   );
 }

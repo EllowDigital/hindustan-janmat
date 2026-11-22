@@ -7,11 +7,15 @@ import { TrendingList } from "@/components/news/TrendingList";
 import { formatDate, getBySlug, getByCategory, getContent, getTrending } from "@/data/news";
 import { useLang } from "@/lib/i18n";
 import { publicationOptions, usePublication } from "@/data/publication";
+import { getPublishedArticle } from '@/data/publication.functions';
+import { ArticleBody } from '@/components/news/ArticleBody';
 
 export const Route = createFileRoute("/article/$slug")({
-  loader: async ({ params, context }) => {
-    const publication = await context.queryClient.ensureQueryData(publicationOptions);
-    const article = getBySlug(params.slug, publication.articles);
+  validateSearch: (search:Record<string,unknown>):{lang?:'hi'|'en'}=>search['lang']==='hi'||search['lang']==='en'?{lang:search['lang']}:{},
+  loaderDeps: ({search})=>search,
+  loader: async ({ params, context, deps }) => {
+    await context.queryClient.ensureQueryData(publicationOptions);
+    const article = await getPublishedArticle({data:{slug:params.slug,...deps}});
     if (!article) throw notFound();
     return { slug: article.slug, article };
   },
@@ -40,11 +44,9 @@ export const Route = createFileRoute("/article/$slug")({
 });
 
 function ArticlePage() {
-  const { slug } = Route.useLoaderData();
+  const { article: a } = Route.useLoaderData();
   const { t, lang } = useLang();
   const { articles } = usePublication();
-  const a = getBySlug(slug, articles);
-  if (!a) throw notFound();
   const c = getContent(a, lang);
   const related = getByCategory(a.category, 8, articles)
     .filter((x) => x.id !== a.id)
@@ -70,7 +72,7 @@ function ArticlePage() {
             <span className="font-semibold text-foreground">{a.author}</span> · {a.location} ·{" "}
             {formatDate(a.publishedAt, lang)} · {a.readMins} {t("minRead")}
           </p>
-          <figure className="mt-6">
+          {a.image && <figure className="mt-6">
             <div className="relative">
               <img
                 src={a.image}
@@ -86,10 +88,10 @@ function ArticlePage() {
                 </div>
               )}
             </div>
-            <figcaption className="mt-2 text-xs text-muted-foreground">{a.imageAlt}</figcaption>
-          </figure>
+            <figcaption className="mt-2 text-xs text-muted-foreground">{a.imageCaption || a.imageAlt}{a.imageCredit ? ` · ${a.imageCredit}` : ''}</figcaption>
+          </figure>}
           <div lang={c.lang} className="mt-6 space-y-5 font-serif text-lg leading-relaxed">
-            {c.body.map((p, i) => (
+            {c.structuredBody ? <ArticleBody blocks={c.structuredBody}/> : c.body.map((p, i) => (
               <p key={i}>{p}</p>
             ))}
           </div>

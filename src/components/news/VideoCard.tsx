@@ -11,6 +11,7 @@ export function VideoCard({ article }: { article: Article }) {
       <Link
         to="/article/$slug"
         params={{ slug: article.slug }}
+        search={{lang:article.lang}}
         className="img-zoom relative block aspect-video bg-navy"
       >
         <img
@@ -31,7 +32,7 @@ export function VideoCard({ article }: { article: Article }) {
         </span>
       </Link>
       <h3 lang={c.lang} className="mt-3 text-base font-semibold leading-snug text-navy-foreground">
-        <Link to="/article/$slug" params={{ slug: article.slug }} className="headline-link">
+        <Link to="/article/$slug" params={{ slug: article.slug }} search={{lang:article.lang}} className="headline-link">
           {c.title}
         </Link>
       </h3>
