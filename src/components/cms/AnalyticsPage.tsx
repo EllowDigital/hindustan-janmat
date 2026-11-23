@@ -63,8 +63,26 @@ export function AnalyticsPage() {
               </div>
             ))}
           </section>
-          <section className="mt-7"><h2 className="mb-4 text-xl">Popular categories</h2>{stats.data?.categories.map(c=><div key={c.id} className="flex justify-between gap-4 border-b border-border py-3"><span>{c.name_hi} / {c.name_en}</span><strong>{c.views}</strong></div>)}</section>
-          <section className="mt-7"><h2 className="mb-4 text-xl">Publication activity</h2>{stats.data?.publication.map(p=><div key={p.date} className="flex justify-between gap-4 border-b border-border py-3"><span>{p.date}</span><strong>{p.articles} articles</strong></div>)}</section>
+          <section className="mt-7">
+            <h2 className="mb-4 text-xl">Popular categories</h2>
+            {stats.data?.categories.map((c) => (
+              <div key={c.id} className="flex justify-between gap-4 border-b border-border py-3">
+                <span>
+                  {c.name_hi} / {c.name_en}
+                </span>
+                <strong>{c.views}</strong>
+              </div>
+            ))}
+          </section>
+          <section className="mt-7">
+            <h2 className="mb-4 text-xl">Publication activity</h2>
+            {stats.data?.publication.map((p) => (
+              <div key={p.date} className="flex justify-between gap-4 border-b border-border py-3">
+                <span>{p.date}</span>
+                <strong>{p.articles} articles</strong>
+              </div>
+            ))}
+          </section>
         </>
       )}
     </main>

@@ -12,7 +12,7 @@ import kanpur from "@/assets/news-kanpur.jpg";
 import film from "@/assets/news-film.jpg";
 import tech from "@/assets/news-tech.jpg";
 import type { Lang, TranslationKey } from "@/lib/translations";
-import type { ArticleNode } from '@/lib/cms/content';
+import type { ArticleNode } from "@/lib/cms/content";
 
 export type CategorySlug =
   | "national"

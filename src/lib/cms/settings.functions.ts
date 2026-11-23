@@ -59,12 +59,26 @@ export const analyticsData = createServerFn({ method: "GET" })
       data.to < data.from
     )
       throw new Error("Choose a date range of up to 90 days.");
-    const {data:report,error}=await context.supabase.rpc('editorial_analytics',{_from:data.from,_to:data.to});
-    if(error)throw new Error('Analytics could not be loaded.');
-    return z.object({
-      daily:z.array(z.object({date:z.string(),views:z.number()})),
-      top:z.array(z.object({id:z.string(),title:z.string(),category_id:z.string(),views:z.number()})),
-      categories:z.array(z.object({id:z.string(),name_hi:z.string(),name_en:z.string(),views:z.number()})),
-      publication:z.array(z.object({date:z.string(),articles:z.number()})),
-    }).parse(report);
+    const { data: report, error } = await context.supabase.rpc("editorial_analytics", {
+      _from: data.from,
+      _to: data.to,
+    });
+    if (error) throw new Error("Analytics could not be loaded.");
+    return z
+      .object({
+        daily: z.array(z.object({ date: z.string(), views: z.number() })),
+        top: z.array(
+          z.object({
+            id: z.string(),
+            title: z.string(),
+            category_id: z.string(),
+            views: z.number(),
+          }),
+        ),
+        categories: z.array(
+          z.object({ id: z.string(), name_hi: z.string(), name_en: z.string(), views: z.number() }),
+        ),
+        publication: z.array(z.object({ date: z.string(), articles: z.number() })),
+      })
+      .parse(report);
   });

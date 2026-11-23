@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from "react";
-import type { ArticleNode } from '@/lib/cms/content';
+import type { ArticleNode } from "@/lib/cms/content";
 type Node = {
   type?: string;
   text?: string;

@@ -59,7 +59,9 @@ export function Footer() {
           <Link to="/admin/login" className="hover:underline">
             {lang === "hi" ? "स्टाफ प्रवेश" : "Staff sign in"}
           </Link>
-          <Link to="/contact" className="hover:underline">{lang==='hi'?'संपर्क करें':'Contact'}</Link>
+          <Link to="/contact" className="hover:underline">
+            {lang === "hi" ? "संपर्क करें" : "Contact"}
+          </Link>
         </div>
       </div>
     </footer>

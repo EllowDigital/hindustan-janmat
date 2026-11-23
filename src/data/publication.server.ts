@@ -3,8 +3,10 @@ import type { Database } from "@/integrations/supabase/types";
 import type { Article } from "./news";
 import { isCategorySlug } from "./news";
 import { mediaDeliveryUrl } from "@/lib/cms/cloudinary.server";
-import type { ArticleNode } from '@/lib/cms/content';
-export async function readPublication(filter: { slug?: string; lang?: "hi" | "en"; group?: string } = {}) {
+import type { ArticleNode } from "@/lib/cms/content";
+export async function readPublication(
+  filter: { slug?: string; lang?: "hi" | "en"; group?: string } = {},
+) {
   const url = process.env["SUPABASE_URL"];
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"] ?? process.env["SUPABASE_ANON_KEY"];
   if (!url || !key) throw new Error("Publication connection is unavailable.");
@@ -31,7 +33,7 @@ export async function readPublication(filter: { slug?: string; lang?: "hi" | "en
     .limit(100);
   if (filter.slug) articleQuery = articleQuery.eq("slug", filter.slug);
   if (filter.lang) articleQuery = articleQuery.eq("language", filter.lang);
-  if (filter.group) articleQuery = articleQuery.eq('translation_group_id',filter.group);
+  if (filter.group) articleQuery = articleQuery.eq("translation_group_id", filter.group);
   const [articles, categories, authors, breaking] = await Promise.all([
     articleQuery,
     db.from("categories").select("id,slug,name_hi,name_en").eq("is_active", true).limit(200),
@@ -81,14 +83,22 @@ export async function readPublication(filter: { slug?: string; lang?: "hi" | "en
   function normalized(node: unknown): ArticleNode {
     if (!node || typeof node !== "object") return { type: "paragraph" };
     const n = node as Record<string, unknown>;
-    const result: ArticleNode = { type: String(n['type'] ?? 'paragraph') };
-    if(typeof n['text']==='string')result.text=n['text'];
-    const scalarAttrs=(attrs:unknown):Record<string,string|number|boolean|null>=>{
-      if(!attrs||typeof attrs!=='object'||Array.isArray(attrs))return {};
-      return Object.fromEntries(Object.entries(attrs).filter((entry):entry is [string,string|number|boolean|null]=>entry[1]===null||['string','number','boolean'].includes(typeof entry[1])));
+    const result: ArticleNode = { type: String(n["type"] ?? "paragraph") };
+    if (typeof n["text"] === "string") result.text = n["text"];
+    const scalarAttrs = (attrs: unknown): Record<string, string | number | boolean | null> => {
+      if (!attrs || typeof attrs !== "object" || Array.isArray(attrs)) return {};
+      return Object.fromEntries(
+        Object.entries(attrs).filter(
+          (entry): entry is [string, string | number | boolean | null] =>
+            entry[1] === null || ["string", "number", "boolean"].includes(typeof entry[1]),
+        ),
+      );
     };
-    if(n['attrs'])result.attrs=scalarAttrs(n['attrs']);
-    if(Array.isArray(n['marks']))result.marks=n['marks'].filter(mark=>mark&&typeof mark==='object').map(mark=>({type:String(mark.type),attrs:scalarAttrs(mark.attrs)}));
+    if (n["attrs"]) result.attrs = scalarAttrs(n["attrs"]);
+    if (Array.isArray(n["marks"]))
+      result.marks = n["marks"]
+        .filter((mark) => mark && typeof mark === "object")
+        .map((mark) => ({ type: String(mark.type), attrs: scalarAttrs(mark.attrs) }));
     if (n["type"] === "image") {
       const attrs = n["attrs"] as Record<string, unknown> | undefined;
       result.attrs = { ...scalarAttrs(attrs), src: delivery.get(String(attrs?.["mediaId"])) ?? "" };
