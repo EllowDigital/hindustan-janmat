@@ -94,7 +94,7 @@ export async function mediaDeliveryUrl(
   const prefix = `/${config.cloud}/${asset.resource_type}/`;
   if (!source.pathname.startsWith(prefix)) throw new Error("Invalid media account.");
   const rest = source.pathname.slice(prefix.length);
-  const match = /^(authenticated|upload)\/v(\d+)\/(.+)$/.exec(rest);
+  const match = /^(authenticated|upload)\/(?:s--[A-Za-z0-9_-]+--\/)?v(\d+)\/(.+)$/.exec(rest);
   if (!match?.[1] || !match[2] || !match[3]) throw new Error("Invalid media identity.");
   const transformation =
     asset.resource_type === "image" ? `c_limit,w_${width},f_auto,q_auto` : "q_auto";

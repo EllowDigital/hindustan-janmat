@@ -13,7 +13,8 @@ export const getPublishedArticle = createServerFn({ method: "GET" })
       slug: data.slug,
       ...(data.lang ? { lang: data.lang } : {}),
     });
-    return (
-      result.articles.find((a) => a.lang === (data.lang ?? "hi")) ?? result.articles[0] ?? null
-    );
+    const article = result.articles.find((a)=>a.lang===(data.lang??'hi'))??result.articles[0]??null;
+    if (!article?.translationGroup) return article;
+    const group = await readPublication({group:article.translationGroup});
+    return group.articles.find(a=>a.id===article.id)??article;
   });

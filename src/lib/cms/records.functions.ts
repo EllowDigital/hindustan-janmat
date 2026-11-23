@@ -217,5 +217,11 @@ export const dashboardData = createServerFn({ method: "GET" })
       .order("updated_at", { ascending: false })
       .limit(8);
     if (recentError) throw new Error("Dashboard unavailable.");
-    return { role, counts, totals, recent: recent ?? [] };
+    const [views,published,activity]=await Promise.all([
+      context.supabase.rpc('editorial_total_views'),
+      context.supabase.from('articles').select('id,title,language,published_at').eq('status','published').order('published_at',{ascending:false}).limit(8),
+      role==='admin'||role==='super_admin'?context.supabase.from('audit_logs').select('id,action,entity_type,created_at').order('created_at',{ascending:false}).limit(8):Promise.resolve({data:[],error:null}),
+    ]);
+    if(views.error||published.error||activity.error)throw new Error('Dashboard unavailable.');
+    return { role, counts, totals, recent: recent ?? [],views:views.data??0,published:published.data??[],activity:activity.data??[] };
   });

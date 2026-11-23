@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from "react";
+import type { ArticleNode } from '@/lib/cms/content';
 type Node = {
   type?: string;
   text?: string;
@@ -6,7 +7,7 @@ type Node = {
   marks?: { type?: string; attrs?: Record<string, unknown> }[];
   content?: Node[];
 };
-export function ArticleBody({ blocks }: { blocks: Record<string, unknown>[] }) {
+export function ArticleBody({ blocks }: { blocks: ArticleNode[] }) {
   function render(node: Node, key: string, depth = 0): ReactNode {
     if (depth > 20 || !node || typeof node !== "object") return null;
     const children = node.content?.map((child, index) =>

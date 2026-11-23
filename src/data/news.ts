@@ -12,6 +12,7 @@ import kanpur from "@/assets/news-kanpur.jpg";
 import film from "@/assets/news-film.jpg";
 import tech from "@/assets/news-tech.jpg";
 import type { Lang, TranslationKey } from "@/lib/translations";
+import type { ArticleNode } from '@/lib/cms/content';
 
 export type CategorySlug =
   | "national"
@@ -63,7 +64,7 @@ export type ArticleContent = {
   title: string;
   excerpt: string;
   body: string[];
-  structuredBody?: Record<string, unknown>[];
+  structuredBody?: ArticleNode[];
 };
 export type Article = ArticleContent & {
   translationGroup?: string;

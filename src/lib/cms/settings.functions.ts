@@ -59,31 +59,12 @@ export const analyticsData = createServerFn({ method: "GET" })
       data.to < data.from
     )
       throw new Error("Choose a date range of up to 90 days.");
-    const { data: rows, error } = await context.supabase
-      .from("article_view_stats")
-      .select("article_id,view_date,view_count")
-      .gte("view_date", data.from)
-      .lte("view_date", data.to)
-      .order("view_date", { ascending: false })
-      .limit(1000);
-    if (error) throw new Error("Analytics could not be loaded.");
-    const daily: Record<string, number> = {};
-    const totals: Record<string, number> = {};
-    for (const row of rows) {
-      daily[row.view_date] = (daily[row.view_date] ?? 0) + row.view_count;
-      totals[row.article_id] = (totals[row.article_id] ?? 0) + row.view_count;
-    }
-    const ids = Object.keys(totals)
-      .sort((a, b) => (totals[b] ?? 0) - (totals[a] ?? 0))
-      .slice(0, 20);
-    const articles = ids.length
-      ? await context.supabase.from("articles").select("id,title,category_id").in("id", ids)
-      : { data: [], error: null };
-    return {
-      daily: Object.entries(daily).map(([date, views]) => ({ date, views })),
-      top: (articles.data ?? [])
-        .map((a) => ({ ...a, views: totals[a.id] ?? 0 }))
-        .sort((a, b) => b.views - a.views),
-      truncated: rows.length === 1000,
-    };
+    const {data:report,error}=await context.supabase.rpc('editorial_analytics',{_from:data.from,_to:data.to});
+    if(error)throw new Error('Analytics could not be loaded.');
+    return z.object({
+      daily:z.array(z.object({date:z.string(),views:z.number()})),
+      top:z.array(z.object({id:z.string(),title:z.string(),category_id:z.string(),views:z.number()})),
+      categories:z.array(z.object({id:z.string(),name_hi:z.string(),name_en:z.string(),views:z.number()})),
+      publication:z.array(z.object({date:z.string(),articles:z.number()})),
+    }).parse(report);
   });

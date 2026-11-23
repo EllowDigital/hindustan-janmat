@@ -174,6 +174,7 @@ export function AdminWorkspace({ children }: { children?: ReactNode }) {
                     ))}
                   </div>
                   <div className="mt-5 flex flex-wrap gap-6 border-b border-border pb-6">
+                    <span className="text-sm"><strong>{dashboard.data?.views??0}</strong> article views</span>
                     {dashboard.data?.totals.map((item) => (
                       <span key={item.table} className="text-sm">
                         <strong>{item.count}</strong> {item.table.replace("_", " ")}
@@ -209,6 +210,8 @@ export function AdminWorkspace({ children }: { children?: ReactNode }) {
                       </div>
                     )}
                   </section>
+                  <section className="mt-8"><h2 className="mb-4 text-xl">Recent published articles</h2>{dashboard.data?.published.length?dashboard.data.published.map(a=><Link key={a.id} to="/admin/articles/$id/edit" params={{id:a.id}} className="block border-b border-border py-3 text-sm text-primary">{a.title} · {a.language.toUpperCase()}</Link>):<p className="text-sm text-muted-foreground">No published articles.</p>}</section>
+                  {dashboard.data?.activity.length ? <section className="mt-8"><h2 className="mb-4 text-xl">Recent editorial activity</h2>{dashboard.data.activity.map(a=><p key={a.id} className="border-b border-border py-3 text-sm">{a.action.replaceAll('_',' ')} · {a.entity_type.replaceAll('_',' ')} · {new Date(a.created_at).toLocaleDateString()}</p>)}</section>:null}
                 </>
               )}
             </>

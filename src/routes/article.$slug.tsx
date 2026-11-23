@@ -9,6 +9,9 @@ import { useLang } from "@/lib/i18n";
 import { publicationOptions, usePublication } from "@/data/publication";
 import { getPublishedArticle } from "@/data/publication.functions";
 import { ArticleBody } from "@/components/news/ArticleBody";
+import { useEffect } from 'react';
+import { useServerFn } from '@tanstack/react-start';
+import { recordArticleView } from '@/lib/public-submissions.functions';
 
 export const Route = createFileRoute("/article/$slug")({
   validateSearch: (search: Record<string, unknown>): { lang?: "hi" | "en" } =>
@@ -48,6 +51,11 @@ function ArticlePage() {
   const { article: a } = Route.useLoaderData();
   const { t, lang } = useLang();
   const { articles } = usePublication();
+  const record=useServerFn(recordArticleView);
+  useEffect(()=>{
+    const key=`hj-view-${a.id}-${new Date().toISOString().slice(0,10)}`;
+    try{if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,'1');void record({data:{id:a.id}}).catch(()=>{});}catch{/* Storage may be disabled; do not count repeatedly. */}
+  },[a.id,record]);
   const c = getContent(a, lang);
   const related = getByCategory(a.category, 8, articles)
     .filter((x) => x.id !== a.id)
