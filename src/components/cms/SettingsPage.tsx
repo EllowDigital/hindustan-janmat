@@ -6,6 +6,7 @@ import { getSettings, saveSettings } from "@/lib/cms/settings.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { MediaPicker } from './MediaPicker';
 type Settings = Awaited<ReturnType<typeof getSettings>>;
 export function SettingsPage() {
   const get = useServerFn(getSettings),
@@ -78,6 +79,8 @@ export function SettingsPage() {
               <option value="en">English</option>
             </select>
           </Label>
+          <div className="grid gap-6 sm:grid-cols-2"><MediaPicker label="Publication logo" value={value.logo_media_id} onChange={asset=>setValue({...value,logo_media_id:asset?.id??null})}/><MediaPicker label="Favicon" value={value.favicon_media_id} onChange={asset=>setValue({...value,favicon_media_id:asset?.id??null})}/></div>
+          {['facebook','instagram','youtube','x'].map(key=><div key={key}><Label htmlFor={`social-${key}`}>{key} URL</Label><Input id={`social-${key}`} type="url" value={value.social_links[key]??''} onChange={event=>{const links={...value.social_links};if(event.target.value)links[key]=event.target.value;else delete links[key];setValue({...value,social_links:links});}} className="mt-2"/></div>)}
           <Button>Save settings</Button>
           {message && <p role="status">{message}</p>}
         </form>

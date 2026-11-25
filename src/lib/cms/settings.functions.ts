@@ -2,29 +2,20 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { requireStaff } from "./staff.server";
-export const publicationSchema = z.object({
-  name_hi: z.string().min(1).max(200),
-  name_en: z.string().min(1).max(200),
-  tagline: z.string().max(300),
-  contact_email: z.union([z.string().email(), z.literal("")]),
-  contact_phone: z.string().max(50),
-  address: z.string().max(1000),
-  default_language: z.enum(["hi", "en"]),
-  seo_description: z.string().max(500),
-  footer: z.string().max(2000),
-});
+import { publicationSchema } from "../publication-settings";
+export { publicationSchema } from "../publication-settings";
 export const getSettings = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await requireStaff(context.supabase, context.userId, true);
     const { data, error } = await context.supabase
       .from("site_settings")
-      .select("setting_value")
+      .select("setting_value,logo_media_id,favicon_media_id")
       .eq("setting_key", "publication")
       .maybeSingle();
     if (error) throw new Error("Settings unavailable.");
     return publicationSchema.parse(
-      data?.setting_value ?? {
+      data?.setting_value ? {...(data.setting_value as Record<string,unknown>),logo_media_id:data.logo_media_id,favicon_media_id:data.favicon_media_id} : {
         name_hi: "हिन्दुस्तान जनमत",
         name_en: "HINDUSTAN JANMAT",
         tagline: "Your News. Your Voice. Your Nation.",
@@ -42,9 +33,10 @@ export const saveSettings = createServerFn({ method: "POST" })
   .inputValidator(publicationSchema)
   .handler(async ({ context, data }) => {
     await requireStaff(context.supabase, context.userId, true);
+    const {logo_media_id,favicon_media_id,...settings}=data;
     const { error } = await context.supabase
       .from("site_settings")
-      .upsert({ setting_key: "publication", setting_value: data }, { onConflict: "setting_key" });
+      .upsert({ setting_key: "publication", setting_value: settings,logo_media_id,favicon_media_id }, { onConflict: "setting_key" });
     if (error) throw new Error("Settings could not be saved.");
     return { ok: true };
   });

@@ -8,15 +8,16 @@ import { publicationOptions, usePublication } from "@/data/publication";
 
 export const Route = createFileRoute("/category/$slug")({
   loader: async ({ params, context }) => {
-    await context.queryClient.ensureQueryData(publicationOptions);
-    if (params.slug !== "latest" && !isCategorySlug(params.slug)) throw notFound();
-    return { slug: params.slug };
+    const publication=await context.queryClient.ensureQueryData(publicationOptions);
+    const category=publication.categories.find(c=>c.slug===params.slug);
+    if (params.slug !== "latest" && !isCategorySlug(params.slug) && !category) throw notFound();
+    return { slug: params.slug,category };
   },
-  head: ({ params }) => {
+  head: ({ params,loaderData }) => {
     const label =
       params.slug === "latest"
         ? "ताज़ा ख़बरें | Latest"
-        : isCategorySlug(params.slug)
+        : loaderData?.category?`${loaderData.category.name_hi} | ${loaderData.category.name_en}` : isCategorySlug(params.slug)
           ? `${categories[params.slug].label.hi} | ${categories[params.slug].label.en}`
           : "Section";
     return {
@@ -34,17 +35,15 @@ export const Route = createFileRoute("/category/$slug")({
 });
 
 function CategoryPage() {
-  const { slug } = Route.useLoaderData();
+  const { slug,category } = Route.useLoaderData();
   const { t, lang } = useLang();
   const { articles } = usePublication();
   const list =
     slug === "latest"
       ? getLatest(50, articles)
-      : isCategorySlug(slug)
-        ? getByCategory(slug, 50, articles)
-        : [];
+      : getByCategory(slug, 50, articles);
   const title =
-    slug === "latest" ? t("latest") : isCategorySlug(slug) ? categories[slug].label[lang] : "";
+    slug === "latest" ? t("latest") : category?(lang==="hi"?category.name_hi:category.name_en):isCategorySlug(slug) ? categories[slug].label[lang] : slug;
   const [lead, ...rest] = list;
 
   return (

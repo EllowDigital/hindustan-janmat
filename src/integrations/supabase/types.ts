@@ -695,26 +695,47 @@ export type Database = {
       site_settings: {
         Row: {
           created_at: string
+          favicon_media_id: string | null
           id: string
+          logo_media_id: string | null
           setting_key: string
           setting_value: Json
           updated_at: string
         }
         Insert: {
           created_at?: string
+          favicon_media_id?: string | null
           id?: string
+          logo_media_id?: string | null
           setting_key: string
           setting_value?: Json
           updated_at?: string
         }
         Update: {
           created_at?: string
+          favicon_media_id?: string | null
           id?: string
+          logo_media_id?: string | null
           setting_key?: string
           setting_value?: Json
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "site_settings_favicon_media_id_fkey"
+            columns: ["favicon_media_id"]
+            isOneToOne: false
+            referencedRelation: "media_assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "site_settings_logo_media_id_fkey"
+            columns: ["logo_media_id"]
+            isOneToOne: false
+            referencedRelation: "media_assets"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       staff_bootstrap: {
         Row: {

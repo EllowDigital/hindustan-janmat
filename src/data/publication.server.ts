@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import type { Article } from "./news";
-import { isCategorySlug } from "./news";
+import { publicationSchema } from "@/lib/publication-settings";
 import { mediaDeliveryUrl } from "@/lib/cms/cloudinary.server";
 import type { ArticleNode } from "@/lib/cms/content";
 export async function readPublication(
@@ -34,7 +34,7 @@ export async function readPublication(
   if (filter.slug) articleQuery = articleQuery.eq("slug", filter.slug);
   if (filter.lang) articleQuery = articleQuery.eq("language", filter.lang);
   if (filter.group) articleQuery = articleQuery.eq("translation_group_id", filter.group);
-  const [articles, categories, authors, breaking] = await Promise.all([
+  const [articles, categories, authors, breaking, settings] = await Promise.all([
     articleQuery,
     db.from("categories").select("id,slug,name_hi,name_en").eq("is_active", true).limit(200),
     db.from("authors").select("id,name_hi,name_en").eq("is_active", true).limit(200),
@@ -45,8 +45,9 @@ export async function readPublication(
       .lte("starts_at", new Date().toISOString())
       .order("display_order")
       .limit(20),
+    db.from("site_settings").select("setting_value,logo_media_id,favicon_media_id").eq("setting_key","publication").maybeSingle(),
   ]);
-  if (articles.error || categories.error || authors.error || breaking.error)
+  if (articles.error || categories.error || authors.error || breaking.error || settings.error)
     throw new Error("Published news could not be loaded.");
   const articleIds = articles.data.map((a) => a.id);
   const references = articleIds.length
@@ -57,12 +58,15 @@ export async function readPublication(
         .limit(1000)
     : { data: [], error: null };
   if (references.error) throw new Error("Article media unavailable.");
+  const configuration=settings.data?publicationSchema.safeParse({...((settings.data.setting_value??{}) as Record<string,unknown>),logo_media_id:settings.data.logo_media_id,favicon_media_id:settings.data.favicon_media_id}):null;
+  const branding=configuration?.success?configuration.data:null;
   const ids = [
     ...new Set([
       ...articles.data.flatMap((a) =>
         [a.featured_media_id, a.social_media_id].filter((id): id is string => Boolean(id)),
       ),
       ...(references.data ?? []).map((a) => a.media_asset_id),
+      ...[branding?.logo_media_id,branding?.favicon_media_id].filter((id):id is string=>Boolean(id)),
     ]),
   ];
   const media = ids.length
@@ -117,7 +121,7 @@ export async function readPublication(
   }
   const rows: Article[] = articles.data.flatMap((a) => {
     const category = categories.data.find((c) => c.id === a.category_id);
-    if (!category || !isCategorySlug(category.slug) || !a.published_at) return [];
+    if (!category || !a.published_at) return [];
     const author = authors.data.find((x) => x.id === a.author_id);
     const image = media.data?.find((x) => x.id === a.featured_media_id);
     const content = a.content as { blocks?: unknown[] };
@@ -169,6 +173,8 @@ export async function readPublication(
   }
   return {
     articles: rows,
+    categories: categories.data,
+    settings:branding?{...branding,logo_url:delivery.get(branding.logo_media_id??"")??"",favicon_url:delivery.get(branding.favicon_media_id??"")??""}:null,
     breaking: breaking.data.filter(
       (x) => !x.expires_at || new Date(x.expires_at).getTime() > Date.now(),
     ),

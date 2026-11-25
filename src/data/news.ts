@@ -75,7 +75,7 @@ export type Article = ArticleContent & {
   lang: Lang;
   translations?: Partial<Record<Lang, ArticleContent>>;
   category: CategorySlug;
-  tags: CategorySlug[];
+  tags: string[];
   image: string;
   imageAlt: string;
   imageCaption?: string;
@@ -554,7 +554,7 @@ export const getTrending = (limit = 6, source?: Article[]) =>
     .filter((x) => !x.isVideo)
     .sort((x, y) => y.views - x.views)
     .slice(0, limit);
-export const getByCategory = (slug: CategorySlug, limit?: number, source?: Article[]) => {
+export const getByCategory = (slug: string, limit?: number, source?: Article[]) => {
   const list = sorted(source).filter((x) => !x.isVideo && x.tags.includes(slug));
   return limit ? list.slice(0, limit) : list;
 };
@@ -570,8 +570,8 @@ export const searchArticles = (q: string, source?: Article[]) => {
       x.excerpt,
       x.location,
       x.author,
-      categories[x.category].label.hi,
-      categories[x.category].label.en,
+      isCategorySlug(x.category)?categories[x.category].label.hi:x.category,
+      isCategorySlug(x.category)?categories[x.category].label.en:x.category,
     ].some((f) => f.toLowerCase().includes(term)),
   );
 };
