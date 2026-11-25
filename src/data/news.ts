@@ -570,8 +570,8 @@ export const searchArticles = (q: string, source?: Article[]) => {
       x.excerpt,
       x.location,
       x.author,
-      isCategorySlug(x.category)?categories[x.category].label.hi:x.category,
-      isCategorySlug(x.category)?categories[x.category].label.en:x.category,
+      isCategorySlug(x.category) ? categories[x.category].label.hi : x.category,
+      isCategorySlug(x.category) ? categories[x.category].label.en : x.category,
     ].some((f) => f.toLowerCase().includes(term)),
   );
 };

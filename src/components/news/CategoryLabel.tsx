@@ -14,8 +14,14 @@ export function CategoryLabel({
   className?: string;
 }) {
   const { lang } = useLang();
-  const category=usePublication().categories.find(c=>c.slug===slug);
-  const label=category?(lang==="hi"?category.name_hi:category.name_en):isCategorySlug(slug)?categories[slug].label[lang]:slug;
+  const category = usePublication().categories.find((c) => c.slug === slug);
+  const label = category
+    ? lang === "hi"
+      ? category.name_hi
+      : category.name_en
+    : isCategorySlug(slug)
+      ? categories[slug].label[lang]
+      : slug;
   return (
     <Link
       to="/category/$slug"

@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { categories, type CategorySlug } from "@/data/news";
 import { useLang } from "@/lib/i18n";
-import { useQuery } from '@tanstack/react-query';
-import { publicationOptions } from '@/data/publication';
+import { useQuery } from "@tanstack/react-query";
+import { publicationOptions } from "@/data/publication";
 
 const sectionSlugs: CategorySlug[] = [
   "national",
@@ -17,7 +17,7 @@ const citySlugs: CategorySlug[] = ["uttar-pradesh", "lucknow", "kanpur"];
 
 export function Footer() {
   const { t, lang } = useLang();
-  const settings=useQuery(publicationOptions).data?.settings;
+  const settings = useQuery(publicationOptions).data?.settings;
   const col = (title: string, slugs: CategorySlug[]) => (
     <div>
       <h3 className="mb-3 border-b border-navy-foreground/20 pb-2 font-sans text-xs font-bold uppercase tracking-widest text-navy-foreground/60">
@@ -43,17 +43,35 @@ export function Footer() {
       <div className="container-news grid gap-10 py-12 md:grid-cols-4">
         <div className="md:col-span-2">
           <Link to="/" className="font-display text-3xl font-bold">
-            {settings?.name_hi??t("brandHi")}
+            {settings?.name_hi ?? t("brandHi")}
           </Link>
           <p className="mt-1 font-serif text-xs font-bold tracking-[0.35em] text-navy-foreground/70">
-            {settings?.name_en??t("brandEn")}
+            {settings?.name_en ?? t("brandEn")}
           </p>
-          <p className="mt-4 font-serif italic">{settings?.tagline??t("tagline")}</p>
-          <p className="mt-3 max-w-md text-sm text-navy-foreground/70">{settings?.footer||t("footerAbout")}</p>
-          {settings?.contact_email&&<a className="mt-3 block text-sm" href={`mailto:${settings.contact_email}`}>{settings.contact_email}</a>}
-          {settings?.contact_phone&&<p className="mt-2 text-sm">{settings.contact_phone}</p>}
-          {settings?.address&&<p className="mt-2 text-sm">{settings.address}</p>}
-          <div className="mt-4 flex flex-wrap gap-4">{Object.entries(settings?.social_links??{}).map(([name,url])=><a key={name} href={url} rel="noopener noreferrer" target="_blank" className="text-sm capitalize hover:underline">{name}</a>)}</div>
+          <p className="mt-4 font-serif italic">{settings?.tagline ?? t("tagline")}</p>
+          <p className="mt-3 max-w-md text-sm text-navy-foreground/70">
+            {settings?.footer || t("footerAbout")}
+          </p>
+          {settings?.contact_email && (
+            <a className="mt-3 block text-sm" href={`mailto:${settings.contact_email}`}>
+              {settings.contact_email}
+            </a>
+          )}
+          {settings?.contact_phone && <p className="mt-2 text-sm">{settings.contact_phone}</p>}
+          {settings?.address && <p className="mt-2 text-sm">{settings.address}</p>}
+          <div className="mt-4 flex flex-wrap gap-4">
+            {Object.entries(settings?.social_links ?? {}).map(([name, url]) => (
+              <a
+                key={name}
+                href={url}
+                rel="noopener noreferrer"
+                target="_blank"
+                className="text-sm capitalize hover:underline"
+              >
+                {name}
+              </a>
+            ))}
+          </div>
         </div>
         {col(t("sections"), sectionSlugs)}
         {col(t("cities"), citySlugs)}

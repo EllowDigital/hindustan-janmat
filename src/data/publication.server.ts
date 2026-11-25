@@ -45,7 +45,11 @@ export async function readPublication(
       .lte("starts_at", new Date().toISOString())
       .order("display_order")
       .limit(20),
-    db.from("site_settings").select("setting_value,logo_media_id,favicon_media_id").eq("setting_key","publication").maybeSingle(),
+    db
+      .from("site_settings")
+      .select("setting_value,logo_media_id,favicon_media_id")
+      .eq("setting_key", "publication")
+      .maybeSingle(),
   ]);
   if (articles.error || categories.error || authors.error || breaking.error || settings.error)
     throw new Error("Published news could not be loaded.");
@@ -58,15 +62,23 @@ export async function readPublication(
         .limit(1000)
     : { data: [], error: null };
   if (references.error) throw new Error("Article media unavailable.");
-  const configuration=settings.data?publicationSchema.safeParse({...((settings.data.setting_value??{}) as Record<string,unknown>),logo_media_id:settings.data.logo_media_id,favicon_media_id:settings.data.favicon_media_id}):null;
-  const branding=configuration?.success?configuration.data:null;
+  const configuration = settings.data
+    ? publicationSchema.safeParse({
+        ...((settings.data.setting_value ?? {}) as Record<string, unknown>),
+        logo_media_id: settings.data.logo_media_id,
+        favicon_media_id: settings.data.favicon_media_id,
+      })
+    : null;
+  const branding = configuration?.success ? configuration.data : null;
   const ids = [
     ...new Set([
       ...articles.data.flatMap((a) =>
         [a.featured_media_id, a.social_media_id].filter((id): id is string => Boolean(id)),
       ),
       ...(references.data ?? []).map((a) => a.media_asset_id),
-      ...[branding?.logo_media_id,branding?.favicon_media_id].filter((id):id is string=>Boolean(id)),
+      ...[branding?.logo_media_id, branding?.favicon_media_id].filter((id): id is string =>
+        Boolean(id),
+      ),
     ]),
   ];
   const media = ids.length
@@ -174,7 +186,13 @@ export async function readPublication(
   return {
     articles: rows,
     categories: categories.data,
-    settings:branding?{...branding,logo_url:delivery.get(branding.logo_media_id??"")??"",favicon_url:delivery.get(branding.favicon_media_id??"")??""}:null,
+    settings: branding
+      ? {
+          ...branding,
+          logo_url: delivery.get(branding.logo_media_id ?? "") ?? "",
+          favicon_url: delivery.get(branding.favicon_media_id ?? "") ?? "",
+        }
+      : null,
     breaking: breaking.data.filter(
       (x) => !x.expires_at || new Date(x.expires_at).getTime() > Date.now(),
     ),

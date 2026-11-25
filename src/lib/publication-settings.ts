@@ -2,7 +2,14 @@ import { z } from "zod";
 export const publicationSchema = z.object({
   logo_media_id: z.string().uuid().nullable().default(null),
   favicon_media_id: z.string().uuid().nullable().default(null),
-  social_links: z.record(z.string().url().refine(value=>value.startsWith('https://'))).default({}),
+  social_links: z
+    .record(
+      z
+        .string()
+        .url()
+        .refine((value) => value.startsWith("https://")),
+    )
+    .default({}),
   name_hi: z.string().min(1).max(200),
   name_en: z.string().min(1).max(200),
   tagline: z.string().max(300),

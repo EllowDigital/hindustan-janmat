@@ -15,17 +15,23 @@ export const getSettings = createServerFn({ method: "GET" })
       .maybeSingle();
     if (error) throw new Error("Settings unavailable.");
     return publicationSchema.parse(
-      data?.setting_value ? {...(data.setting_value as Record<string,unknown>),logo_media_id:data.logo_media_id,favicon_media_id:data.favicon_media_id} : {
-        name_hi: "हिन्दुस्तान जनमत",
-        name_en: "HINDUSTAN JANMAT",
-        tagline: "Your News. Your Voice. Your Nation.",
-        contact_email: "",
-        contact_phone: "",
-        address: "",
-        default_language: "hi",
-        seo_description: "",
-        footer: "",
-      },
+      data?.setting_value
+        ? {
+            ...(data.setting_value as Record<string, unknown>),
+            logo_media_id: data.logo_media_id,
+            favicon_media_id: data.favicon_media_id,
+          }
+        : {
+            name_hi: "हिन्दुस्तान जनमत",
+            name_en: "HINDUSTAN JANMAT",
+            tagline: "Your News. Your Voice. Your Nation.",
+            contact_email: "",
+            contact_phone: "",
+            address: "",
+            default_language: "hi",
+            seo_description: "",
+            footer: "",
+          },
     );
   });
 export const saveSettings = createServerFn({ method: "POST" })
@@ -33,10 +39,13 @@ export const saveSettings = createServerFn({ method: "POST" })
   .inputValidator(publicationSchema)
   .handler(async ({ context, data }) => {
     await requireStaff(context.supabase, context.userId, true);
-    const {logo_media_id,favicon_media_id,...settings}=data;
+    const { logo_media_id, favicon_media_id, ...settings } = data;
     const { error } = await context.supabase
       .from("site_settings")
-      .upsert({ setting_key: "publication", setting_value: settings,logo_media_id,favicon_media_id }, { onConflict: "setting_key" });
+      .upsert(
+        { setting_key: "publication", setting_value: settings, logo_media_id, favicon_media_id },
+        { onConflict: "setting_key" },
+      );
     if (error) throw new Error("Settings could not be saved.");
     return { ok: true };
   });
