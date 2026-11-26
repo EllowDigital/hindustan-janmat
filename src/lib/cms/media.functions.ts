@@ -135,7 +135,7 @@ export const listMedia = createServerFn({ method: "GET" })
     const { data: rows, error, count } = await query;
     if (error) throw new Error("Media could not be loaded.");
     const ids = (rows ?? []).map((a) => a.id);
-    const [body, featured, social, authors, profiles] = ids.length
+    const [body, featured, social, authors, profiles, logos, favicons] = ids.length
       ? await Promise.all([
           context.supabase
             .from("article_media")
@@ -162,9 +162,11 @@ export const listMedia = createServerFn({ method: "GET" })
             .select("avatar_media_id")
             .in("avatar_media_id", ids)
             .limit(1000),
+          context.supabase.from('site_settings').select('logo_media_id').in('logo_media_id',ids).limit(100),
+          context.supabase.from('site_settings').select('favicon_media_id').in('favicon_media_id',ids).limit(100),
         ])
       : [];
-    if ([body, featured, social, authors, profiles].some((result) => result?.error))
+    if ([body, featured, social, authors, profiles,logos,favicons].some((result) => result?.error))
       throw new Error("Media usage could not be checked.");
     const used = new Set([
       ...(body?.data ?? []).map((a) => a.media_asset_id),
@@ -172,6 +174,8 @@ export const listMedia = createServerFn({ method: "GET" })
       ...(social?.data ?? []).map((a) => a.social_media_id),
       ...(authors?.data ?? []).map((a) => a.avatar_media_id),
       ...(profiles?.data ?? []).map((a) => a.avatar_media_id),
+      ...(logos?.data??[]).map(a=>a.logo_media_id),
+      ...(favicons?.data??[]).map(a=>a.favicon_media_id),
     ]);
     return {
       rows: await Promise.all(

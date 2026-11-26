@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
-import type { CategorySlug } from "@/data/news";
 import { useLang } from "@/lib/i18n";
 
 export function SectionHeader({
@@ -8,7 +7,7 @@ export function SectionHeader({
   slug,
 }: {
   title: string;
-  slug?: CategorySlug | "latest" | undefined;
+  slug?: string | undefined;
 }) {
   const { t } = useLang();
   return (

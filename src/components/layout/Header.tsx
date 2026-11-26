@@ -171,6 +171,7 @@ export function Header() {
           to="/"
           className="flex flex-1 flex-col items-center text-center lg:items-start lg:text-left"
         >
+          {settings?.logo_url&&<img src={settings.logo_url} alt={settings.name_en} className="mb-2 h-12 w-auto max-w-40 object-contain"/>}
           <span className="font-display text-3xl font-bold leading-none text-primary sm:text-4xl md:text-5xl">
             {settings?.name_hi ?? t("brandHi")}
           </span>

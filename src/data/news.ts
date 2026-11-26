@@ -74,7 +74,7 @@ export type Article = ArticleContent & {
   slug: string;
   lang: Lang;
   translations?: Partial<Record<Lang, ArticleContent>>;
-  category: CategorySlug;
+  category: string;
   tags: string[];
   image: string;
   imageAlt: string;

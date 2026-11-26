@@ -44,3 +44,7 @@ use the editor.
 - Article body content is structured Tiptap JSON with normalized media IDs, never untrusted HTML; this supports safe rendering and asset-usage protection.
 - Scheduled publication uses one bounded hourly PostgreSQL-only job; this avoids external callbacks and paid scheduling dependencies.
 - Public query loaders use an anonymous server-function DTO and the news helper boundary, with request-scoped data passed to helpers; this avoids global SSR content state and private-data reads.
+- Cloudinary uploads use signed authenticated presets with provider-side size/duration guards and atomic metadata finalization; signed transformed delivery URLs preserve private originals and optimize publication media.
+- Public category DTOs retain database slugs rather than filtering to navigation constants; newly created active sections must remain readable.
+- Publication branding uses foreign-key media references and reference-protected deletion; settings JSON must not become an untracked media store.
+- Analytics aggregate date ranges inside PostgreSQL, while public counts and contact writes use bounded hourly buckets; limits are approximate and must not be represented as anti-bot guarantees.
