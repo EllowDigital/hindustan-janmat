@@ -1,6 +1,8 @@
 # Phase 2 and Phase 3
 
-- [ ] Renew Phase 2/3 audit; complete atomic media finalization, provider upload enforcement, media selection/inspection, translation workflow and publication-safe delivery, then verify and refresh the completion report.
+- [x] Renew audit; implement atomic finalization, provider enforcement, media pickers/metadata, translation drafts, structured public rendering, contact form, aggregate analytics and branding; verify 32 assertions, public contact readback and 21 responsive page checks; update report.
+- [ ] Complete authenticated media/editorial/role-matrix verification — blocked by external Supabase session minting being unavailable.
+- [ ] Finish public pagination/search/trending, author/gallery/video workflows, author photos, replacement and full SEO defaults — implementation remains unfinished; see report.
 
 - [x] Add owner-email-restricted, serialized first-admin invitation and private password setup; verify unauthorized setup and missing-link rejection on desktop/mobile (14 tests passed).
 - [x] Configure FIRST_ADMIN_EMAIL, send the approved testing Super Admin invitation, and verify active profile, trusted role and completed bootstrap.
@@ -21,6 +23,6 @@
 - [ ] Integrate public pages through content helpers; production empty states, no fake news fallback.
 - [ ] Verify role matrix, provider flows, CMS publishing, public visibility and mobile layouts; deliver detailed report.
 
-External verification dependency: the explicitly approved first testing Super Admin is active and its invitation was accepted by Supabase. Inbox receipt, private password completion, hosted Auth redirect configuration, Cloudinary upload presets and deployment adapters need verification before production readiness can be claimed.
+External verification dependency: the explicitly approved first testing Super Admin is active and its invitation was accepted by Supabase. Inbox receipt, private password completion, hosted Auth redirect configuration, deployment adapters and full authenticated Cloudinary/CMS workflows need verification before production readiness can be claimed.
 
 Scheduling is deliberately paused. Remaining unchecked work is not complete; see the status report for implementation gaps and external verification dependencies.
