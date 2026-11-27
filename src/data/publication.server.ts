@@ -34,9 +34,22 @@ export async function readPublication(
   const from = ((filter.page ?? 1) - 1) * pageSize;
   let categoryId: string | null = null;
   if (filter.category && filter.category !== "latest") {
-    const found = await db.from("categories").select("id").eq("slug", filter.category).eq("is_active", true).maybeSingle();
+    const found = await db
+      .from("categories")
+      .select("id")
+      .eq("slug", filter.category)
+      .eq("is_active", true)
+      .maybeSingle();
     if (found.error) throw new Error("Published news could not be loaded.");
-    if (!found.data) return { articles: [], categories: [], settings: null, breaking: [], truncated: false, total: 0 };
+    if (!found.data)
+      return {
+        articles: [],
+        categories: [],
+        settings: null,
+        breaking: [],
+        truncated: false,
+        total: 0,
+      };
     categoryId = found.data.id;
   }
   let articleQuery = db
@@ -54,8 +67,14 @@ export async function readPublication(
   if (filter.group) articleQuery = articleQuery.eq("translation_group_id", filter.group);
   if (categoryId) articleQuery = articleQuery.eq("category_id", categoryId);
   if (filter.q) {
-    const term = filter.q.replace(/[%_,()*\\]/g, " ").trim().slice(0, 120);
-    if (term) articleQuery = articleQuery.or(`title.ilike.%${term}%,excerpt.ilike.%${term}%,subtitle.ilike.%${term}%`);
+    const term = filter.q
+      .replace(/[%_,()*\\]/g, " ")
+      .trim()
+      .slice(0, 120);
+    if (term)
+      articleQuery = articleQuery.or(
+        `title.ilike.%${term}%,excerpt.ilike.%${term}%,subtitle.ilike.%${term}%`,
+      );
   }
   const [articles, categories, authors, breaking, settings] = await Promise.all([
     articleQuery,
