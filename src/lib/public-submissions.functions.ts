@@ -18,6 +18,7 @@ export const submitContact = createServerFn({ method: "POST" })
       _message: data.message,
     });
     if (error) throw new Error("Message could not be sent. Please wait before trying again.");
+    await supabaseAdmin.rpc("record_public_activity", { _slot: slot, _activity: "contact_submitted" });
     return { ok: true };
   });
 export const recordArticleView = createServerFn({ method: "POST" })
@@ -31,3 +32,10 @@ export const recordArticleView = createServerFn({ method: "POST" })
     });
     return { ok: !error };
   });
+
+export const recordSearch = createServerFn({ method: "POST" }).handler(async () => {
+  const slot = await publicRequestSlot();
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { error } = await supabaseAdmin.rpc("record_public_activity", { _slot: slot, _activity: "reader_search" });
+  return { ok: !error };
+});

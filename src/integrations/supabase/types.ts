@@ -490,6 +490,24 @@ export type Database = {
         }
         Relationships: []
       }
+      daily_activity_counts: {
+        Row: {
+          activity: string
+          activity_date: string
+          event_count: number
+        }
+        Insert: {
+          activity: string
+          activity_date?: string
+          event_count?: number
+        }
+        Update: {
+          activity?: string
+          activity_date?: string
+          event_count?: number
+        }
+        Relationships: []
+      }
       media_assets: {
         Row: {
           alt_text_en: string | null
@@ -835,6 +853,10 @@ export type Database = {
         Returns: undefined
       }
       create_article_translation: { Args: { _source: string }; Returns: string }
+      editorial_activity: {
+        Args: { _from: string; _to: string }
+        Returns: Json
+      }
       editorial_analytics: {
         Args: { _from: string; _to: string }
         Returns: Json
@@ -858,6 +880,10 @@ export type Database = {
         Returns: undefined
       }
       publish_due_articles: { Args: never; Returns: number }
+      record_public_activity: {
+        Args: { _activity: string; _slot: number }
+        Returns: boolean
+      }
       record_public_view: {
         Args: { _article: string; _slot: number }
         Returns: undefined

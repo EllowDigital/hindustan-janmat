@@ -5,7 +5,15 @@ import { publicationSchema } from "@/lib/publication-settings";
 import { mediaDeliveryUrl } from "@/lib/cms/cloudinary.server";
 import type { ArticleNode } from "@/lib/cms/content";
 export async function readPublication(
-  filter: { slug?: string; lang?: "hi" | "en"; group?: string } = {},
+  filter: {
+    slug?: string;
+    lang?: "hi" | "en";
+    group?: string;
+    q?: string;
+    category?: string;
+    page?: number;
+    pageSize?: number;
+  } = {},
 ) {
   const url = process.env["SUPABASE_URL"];
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"] ?? process.env["SUPABASE_ANON_KEY"];
@@ -22,18 +30,33 @@ export async function readPublication(
       },
     },
   });
+  const pageSize = filter.pageSize ?? 100;
+  const from = ((filter.page ?? 1) - 1) * pageSize;
+  let categoryId: string | null = null;
+  if (filter.category && filter.category !== "latest") {
+    const found = await db.from("categories").select("id").eq("slug", filter.category).eq("is_active", true).maybeSingle();
+    if (found.error) throw new Error("Published news could not be loaded.");
+    if (!found.data) return { articles: [], categories: [], settings: null, breaking: [], truncated: false, total: 0 };
+    categoryId = found.data.id;
+  }
   let articleQuery = db
     .from("articles")
     .select(
       "id,slug,language,title,subtitle,excerpt,content,category_id,author_id,featured_media_id,social_media_id,translation_group_id,published_at,is_featured,is_breaking,seo_title,seo_description",
+      { count: "exact" },
     )
     .eq("status", "published")
     .lte("published_at", new Date().toISOString())
     .order("published_at", { ascending: false })
-    .limit(100);
+    .range(from, from + pageSize - 1);
   if (filter.slug) articleQuery = articleQuery.eq("slug", filter.slug);
   if (filter.lang) articleQuery = articleQuery.eq("language", filter.lang);
   if (filter.group) articleQuery = articleQuery.eq("translation_group_id", filter.group);
+  if (categoryId) articleQuery = articleQuery.eq("category_id", categoryId);
+  if (filter.q) {
+    const term = filter.q.replace(/[%_,()*\\]/g, " ").trim().slice(0, 120);
+    if (term) articleQuery = articleQuery.or(`title.ilike.%${term}%,excerpt.ilike.%${term}%,subtitle.ilike.%${term}%`);
+  }
   const [articles, categories, authors, breaking, settings] = await Promise.all([
     articleQuery,
     db.from("categories").select("id,slug,name_hi,name_en").eq("is_active", true).limit(200),
@@ -196,6 +219,7 @@ export async function readPublication(
     breaking: breaking.data.filter(
       (x) => !x.expires_at || new Date(x.expires_at).getTime() > Date.now(),
     ),
-    truncated: articles.data.length === 100,
+    truncated: (articles.count ?? 0) > from + articles.data.length,
+    total: articles.count ?? articles.data.length,
   };
 }
