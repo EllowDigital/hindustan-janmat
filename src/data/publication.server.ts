@@ -61,21 +61,13 @@ export async function readPublication(
     .eq("status", "published")
     .lte("published_at", new Date().toISOString())
     .order("published_at", { ascending: false })
+    .order("id", { ascending: false })
     .range(from, from + pageSize - 1);
   if (filter.slug) articleQuery = articleQuery.eq("slug", filter.slug);
   if (filter.lang) articleQuery = articleQuery.eq("language", filter.lang);
   if (filter.group) articleQuery = articleQuery.eq("translation_group_id", filter.group);
   if (categoryId) articleQuery = articleQuery.eq("category_id", categoryId);
-  if (filter.q) {
-    const term = filter.q
-      .replace(/[%_,()*\\]/g, " ")
-      .trim()
-      .slice(0, 120);
-    if (term)
-      articleQuery = articleQuery.or(
-        `title.ilike.%${term}%,excerpt.ilike.%${term}%,subtitle.ilike.%${term}%`,
-      );
-  }
+  if (filter.q?.trim()) articleQuery = articleQuery.textSearch("search_vector", filter.q.trim(), {config:"simple",type:"plain"});
   const [articles, categories, authors, breaking, settings] = await Promise.all([
     articleQuery,
     db.from("categories").select("id,slug,name_hi,name_en").eq("is_active", true).limit(200),

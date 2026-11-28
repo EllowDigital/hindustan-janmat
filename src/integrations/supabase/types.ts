@@ -169,6 +169,7 @@ export type Database = {
           language: string
           published_at: string | null
           scheduled_at: string | null
+          search_vector: unknown
           seo_description: string | null
           seo_title: string | null
           slug: string
@@ -195,6 +196,7 @@ export type Database = {
           language: string
           published_at?: string | null
           scheduled_at?: string | null
+          search_vector?: unknown
           seo_description?: string | null
           seo_title?: string | null
           slug: string
@@ -221,6 +223,7 @@ export type Database = {
           language?: string
           published_at?: string | null
           scheduled_at?: string | null
+          search_vector?: unknown
           seo_description?: string | null
           seo_title?: string | null
           slug?: string

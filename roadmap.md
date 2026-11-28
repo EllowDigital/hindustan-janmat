@@ -1,5 +1,7 @@
 # Phase 2 and Phase 3
 
+- [ ] Repair and verify Cloudinary presets; add aggregate editorial/contact/search analytics; paginate public sections and full-site search; add bilingual AI SEO suggestions and verify available flows.
+
 - [x] Renew audit; implement atomic finalization, provider enforcement, media pickers/metadata, translation drafts, structured public rendering, contact form, aggregate analytics and branding; verify 32 assertions, public contact readback and 21 responsive page checks; update report.
 - [ ] Complete authenticated media/editorial/role-matrix verification — blocked by external Supabase session minting being unavailable.
 - [ ] Finish public pagination/search/trending, author/gallery/video workflows, author photos, replacement and full SEO defaults — implementation remains unfinished; see report.

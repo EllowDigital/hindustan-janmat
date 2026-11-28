@@ -41,6 +41,7 @@ export function AnalyticsPage() {
         <p>Loading…</p>
       ) : (
         <>
+          <section className="mb-7 border-y border-border py-6"><h2 className="mb-4 text-xl">Newsroom and reader activity</h2>{([ ["article_created","Articles created"],["article_submitted","Submitted for review"],["article_published","Articles published"],["contact_submitted","Contact submissions"],["reader_search","Reader searches"] ] as const).map(([key,label])=><div key={key} className="flex justify-between gap-4 py-2"><span>{label}</span><strong>{stats.data?.activity.find(a=>a.activity===key)?.count??0}</strong></div>)}</section>
           <section className="border-y border-border py-6">
             <h2 className="text-xl mb-4">Daily article views</h2>
             {stats.data?.daily.length ? (

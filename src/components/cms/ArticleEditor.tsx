@@ -18,9 +18,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
+import { suggestSeo } from "@/lib/cms/seo-ai.functions";
+import { Sparkles } from "lucide-react";
+
 type Status = "draft" | "in_review" | "scheduled" | "published" | "archived";
 export function ArticleEditor({ articleId }: { articleId?: string }) {
   const navigate = useNavigate();
+  const generateSeo=useServerFn(suggestSeo);
+  const [seoPending,setSeoPending]=useState(false),[seoError,setSeoError]=useState(""),[suggestions,setSuggestions]=useState<Awaited<ReturnType<typeof suggestSeo>>|null>(null);
   const translate = useServerFn(createTranslation),
     mediaFn = useServerFn(editorialMedia);
   const optionsFn = useServerFn(articleOptions),
@@ -169,7 +174,7 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
           media: [],
         },
       });
-      const refreshed = await getFn({ data: { id: result.id } });
+                        const refreshed = await getFn({ data: { id: result.id } });
       setId(result.id);
       setVersion(refreshed.article.updated_at);
       setGroup(refreshed.article.translation_group_id);
@@ -351,6 +356,12 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
         />
         <div className="border-t border-border pt-5">
           <h2 className="mb-4 text-xl">Search and sharing</h2>
+          {mayPublish&&<div className="mb-5 space-y-3"><Button type="button" variant="outline" disabled={seoPending||(!title&&!excerpt)} onClick={async()=>{
+            setSeoPending(true);setSeoError("");setSuggestions(null);
+            function text(node:JSONContent):string{return node.text??(node.content??[]).map(text).join(" ");}
+            try{setSuggestions(await generateSeo({data:{title,excerpt,body:text(content).slice(0,20000)}}));}catch(error){setSeoError(error instanceof Error?error.message:"Suggestions unavailable.");}finally{setSeoPending(false);}
+          }}><Sparkles/>{seoPending?"Generating…":"Generate Hindi & English SEO"}</Button>{seoError&&<p role="alert" className="text-sm text-destructive">{seoError}</p>}{suggestions&&<div className="grid gap-5 sm:grid-cols-2">{(["hi","en"] as const).map(l=><section key={l} className="space-y-2 border-l border-border pl-4"><h3 className="font-semibold">{l==="hi"?"हिन्दी":"English"}</h3><p lang={l}>{suggestions[l].title}</p><p lang={l} className="text-sm text-muted-foreground">{suggestions[l].description}</p><Button type="button" variant="outline" disabled={language!==l} onClick={()=>{setSeoTitle(suggestions[l].title);setSeoDescription(suggestions[l].description);setDirty(true);}}>Apply {l==="hi"?"Hindi":"English"}</Button></section>)}</div>}</div>}
+
           <MediaPicker
             label="Social sharing image"
             value={socialMedia}

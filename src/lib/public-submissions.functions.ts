@@ -18,10 +18,6 @@ export const submitContact = createServerFn({ method: "POST" })
       _message: data.message,
     });
     if (error) throw new Error("Message could not be sent. Please wait before trying again.");
-    await supabaseAdmin.rpc("record_public_activity", {
-      _slot: slot,
-      _activity: "contact_submitted",
-    });
     return { ok: true };
   });
 export const recordArticleView = createServerFn({ method: "POST" })

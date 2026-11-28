@@ -45,6 +45,7 @@ function Contact() {
     try {
       await send({ data: { ...value, startedAt } });
       setSent(true);
+      
       setValue({ name: "", email: "", subject: "", message: "", website: "" });
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Please try again.");
