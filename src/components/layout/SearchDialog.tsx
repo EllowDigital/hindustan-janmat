@@ -21,17 +21,24 @@ export function SearchDialog({
   const { t, lang } = useLang();
   const [q, setQ] = useState("");
   const navigate = useNavigate();
-  const [query,setQuery]=useState("");
-  const record=useServerFn(recordSearch);
-  useEffect(()=>{const timer=setTimeout(()=>setQuery(q.trim().slice(0,120)),300);return()=>clearTimeout(timer);},[q]);
-  const publication = useQuery({queryKey:["search-suggestions",query],queryFn:()=>listPublished({data:{q:query,page:1}}),enabled:open&&Boolean(query)});
-  const results=(publication.data?.articles??[]).slice(0,5);
+  const [query, setQuery] = useState("");
+  const record = useServerFn(recordSearch);
+  useEffect(() => {
+    const timer = setTimeout(() => setQuery(q.trim().slice(0, 120)), 300);
+    return () => clearTimeout(timer);
+  }, [q]);
+  const publication = useQuery({
+    queryKey: ["search-suggestions", query],
+    queryFn: () => listPublished({ data: { q: query, page: 1 } }),
+    enabled: open && Boolean(query),
+  });
+  const results = (publication.data?.articles ?? []).slice(0, 5);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!q.trim()) return;
-    void record().catch(()=>{});
-    
+    void record().catch(() => {});
+
     onOpenChange(false);
     navigate({ to: "/search", search: { q: q.trim() } });
   };

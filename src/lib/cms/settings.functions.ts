@@ -65,9 +65,12 @@ export const analyticsData = createServerFn({ method: "GET" })
       _to: data.to,
     });
     if (error) throw new Error("Analytics could not be loaded.");
-    const {data:activity,error:activityError}=await context.supabase.rpc("editorial_activity",{_from:data.from,_to:data.to});
-    if(activityError)throw new Error("Activity analytics could not be loaded.");
-    const totals=z.array(z.object({activity:z.string(),count:z.number()})).parse(activity);
+    const { data: activity, error: activityError } = await context.supabase.rpc(
+      "editorial_activity",
+      { _from: data.from, _to: data.to },
+    );
+    if (activityError) throw new Error("Activity analytics could not be loaded.");
+    const totals = z.array(z.object({ activity: z.string(), count: z.number() })).parse(activity);
     const parsed = z
       .object({
         daily: z.array(z.object({ date: z.string(), views: z.number() })),
@@ -85,5 +88,5 @@ export const analyticsData = createServerFn({ method: "GET" })
         publication: z.array(z.object({ date: z.string(), articles: z.number() })),
       })
       .parse(report);
-    return {...parsed,activity:totals};
+    return { ...parsed, activity: totals };
   });

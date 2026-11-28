@@ -59,7 +59,14 @@ export const listRecords = createServerFn({ method: "GET" })
     }
     const { data: rows, error, count } = await query;
     if (error) throw new Error("Records could not be loaded.");
-    const safeRows=(rows??[]).map(row=>{if("search_vector" in row){const {search_vector,...dto}=row;void search_vector;return dto;}return row;});
+    const safeRows = (rows ?? []).map((row) => {
+      if ("search_vector" in row) {
+        const { search_vector, ...dto } = row;
+        void search_vector;
+        return dto;
+      }
+      return row;
+    });
     return { rows: safeRows, count: count ?? 0 };
   });
 const common = {

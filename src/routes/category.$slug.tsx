@@ -8,17 +8,21 @@ import { publicationOptions, usePublication } from "@/data/publication";
 
 import { listPublished } from "@/data/search.functions";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft,ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export const Route = createFileRoute("/category/$slug")({
-  validateSearch:(s:Record<string,unknown>):{page?:number}=>({page:Number(s["page"])||1}),
-  loaderDeps:({search})=>({page:search.page??1}),
-  loader: async ({ params, context,deps }) => {
+  validateSearch: (s: Record<string, unknown>): { page?: number } => ({
+    page: Number(s["page"]) || 1,
+  }),
+  loaderDeps: ({ search }) => ({ page: search.page ?? 1 }),
+  loader: async ({ params, context, deps }) => {
     const publication = await context.queryClient.ensureQueryData(publicationOptions);
     const category = publication.categories.find((c) => c.slug === params.slug);
     if (params.slug !== "latest" && !isCategorySlug(params.slug) && !category) throw notFound();
-    const result=await listPublished({data:{category:params.slug,page:Math.max(1,Math.floor(deps.page))}});
-    return { slug: params.slug, category,...result };
+    const result = await listPublished({
+      data: { category: params.slug, page: Math.max(1, Math.floor(deps.page)) },
+    });
+    return { slug: params.slug, category, ...result };
   },
   head: ({ params, loaderData }) => {
     const label =
@@ -44,9 +48,9 @@ export const Route = createFileRoute("/category/$slug")({
 });
 
 function CategoryPage() {
-  const { slug, category,articles:list,total,pageSize } = Route.useLoaderData();
-  const {page=1}=Route.useSearch();
-  const navigate=useNavigate();
+  const { slug, category, articles: list, total, pageSize } = Route.useLoaderData();
+  const { page = 1 } = Route.useSearch();
+  const navigate = useNavigate();
   const { t, lang } = useLang();
   const { articles } = usePublication();
 
@@ -86,9 +90,37 @@ function CategoryPage() {
         </div>
       )}
       <nav aria-label="News pages" className="mt-8 flex items-center justify-between gap-4">
-        <Button variant="outline" disabled={page<=1} onClick={()=>navigate({to:"/category/$slug",params:{slug},search:{page:Math.max(1,Math.floor(page))-1}})}><ChevronLeft/>{lang==="hi"?"पिछला":"Previous"}</Button>
-        <span className="text-sm">{Math.max(1,Math.floor(page))} / {Math.max(1,Math.ceil(total/pageSize))}</span>
-        <Button variant="outline" disabled={page*pageSize>=total} onClick={()=>navigate({to:"/category/$slug",params:{slug},search:{page:Math.max(1,Math.floor(page))+1}})}>{lang==="hi"?"अगला":"Next"}<ChevronRight/></Button>
+        <Button
+          variant="outline"
+          disabled={page <= 1}
+          onClick={() =>
+            navigate({
+              to: "/category/$slug",
+              params: { slug },
+              search: { page: Math.max(1, Math.floor(page)) - 1 },
+            })
+          }
+        >
+          <ChevronLeft />
+          {lang === "hi" ? "पिछला" : "Previous"}
+        </Button>
+        <span className="text-sm">
+          {Math.max(1, Math.floor(page))} / {Math.max(1, Math.ceil(total / pageSize))}
+        </span>
+        <Button
+          variant="outline"
+          disabled={page * pageSize >= total}
+          onClick={() =>
+            navigate({
+              to: "/category/$slug",
+              params: { slug },
+              search: { page: Math.max(1, Math.floor(page)) + 1 },
+            })
+          }
+        >
+          {lang === "hi" ? "अगला" : "Next"}
+          <ChevronRight />
+        </Button>
       </nav>
     </div>
   );

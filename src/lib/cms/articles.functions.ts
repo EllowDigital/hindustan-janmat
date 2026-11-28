@@ -53,9 +53,13 @@ export const getEditorialArticle = createServerFn({ method: "GET" })
       .neq("id", article.id)
       .limit(2);
     if (translationError) throw new Error("Translation status unavailable.");
-    const {search_vector,...dto}=article;
+    const { search_vector, ...dto } = article;
     void search_vector;
-    return { article:dto, tags: tags?.map((t) => t.tag_id) ?? [], translations: translations ?? [] };
+    return {
+      article: dto,
+      tags: tags?.map((t) => t.tag_id) ?? [],
+      translations: translations ?? [],
+    };
   });
 const schema = z.object({
   id: z.string().uuid().nullable(),

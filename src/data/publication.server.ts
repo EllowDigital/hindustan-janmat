@@ -67,7 +67,11 @@ export async function readPublication(
   if (filter.lang) articleQuery = articleQuery.eq("language", filter.lang);
   if (filter.group) articleQuery = articleQuery.eq("translation_group_id", filter.group);
   if (categoryId) articleQuery = articleQuery.eq("category_id", categoryId);
-  if (filter.q?.trim()) articleQuery = articleQuery.textSearch("search_vector", filter.q.trim(), {config:"simple",type:"plain"});
+  if (filter.q?.trim())
+    articleQuery = articleQuery.textSearch("search_vector", filter.q.trim(), {
+      config: "simple",
+      type: "plain",
+    });
   const [articles, categories, authors, breaking, settings] = await Promise.all([
     articleQuery,
     db.from("categories").select("id,slug,name_hi,name_en").eq("is_active", true).limit(200),
