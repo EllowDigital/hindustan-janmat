@@ -7,11 +7,19 @@ import { TrendingList } from "@/components/news/TrendingList";
 import { formatDate, getBySlug, getByCategory, getContent, getTrending } from "@/data/news";
 import { useLang } from "@/lib/i18n";
 import { publicationOptions, usePublication } from "@/data/publication";
+import { getPublishedArticle } from "@/data/publication.functions";
+import { ArticleBody } from "@/components/news/ArticleBody";
+import { useEffect } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { recordArticleView } from "@/lib/public-submissions.functions";
 
 export const Route = createFileRoute("/article/$slug")({
-  loader: async ({ params, context }) => {
-    const publication = await context.queryClient.ensureQueryData(publicationOptions);
-    const article = getBySlug(params.slug, publication.articles);
+  validateSearch: (search: Record<string, unknown>): { lang?: "hi" | "en" } =>
+    search["lang"] === "hi" || search["lang"] === "en" ? { lang: search["lang"] } : {},
+  loaderDeps: ({ search }) => search,
+  loader: async ({ params, context, deps }) => {
+    await context.queryClient.ensureQueryData(publicationOptions);
+    const article = await getPublishedArticle({ data: { slug: params.slug, ...deps } });
     if (!article) throw notFound();
     return { slug: article.slug, article };
   },
@@ -40,11 +48,20 @@ export const Route = createFileRoute("/article/$slug")({
 });
 
 function ArticlePage() {
-  const { slug } = Route.useLoaderData();
+  const { article: a } = Route.useLoaderData();
   const { t, lang } = useLang();
   const { articles } = usePublication();
-  const a = getBySlug(slug, articles);
-  if (!a) throw notFound();
+  const record = useServerFn(recordArticleView);
+  useEffect(() => {
+    const key = `hj-view-${a.id}-${new Date().toISOString().slice(0, 10)}`;
+    try {
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, "1");
+      void record({ data: { id: a.id } }).catch(() => {});
+    } catch {
+      /* Storage may be disabled; do not count repeatedly. */
+    }
+  }, [a.id, record]);
   const c = getContent(a, lang);
   const related = getByCategory(a.category, 8, articles)
     .filter((x) => x.id !== a.id)
@@ -70,28 +87,35 @@ function ArticlePage() {
             <span className="font-semibold text-foreground">{a.author}</span> · {a.location} ·{" "}
             {formatDate(a.publishedAt, lang)} · {a.readMins} {t("minRead")}
           </p>
-          <figure className="mt-6">
-            <div className="relative">
-              <img
-                src={a.image}
-                alt={a.imageAlt}
-                width={1200}
-                height={800}
-                className="aspect-[16/9] w-full object-cover"
-              />
-              {a.isVideo && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-navy/60 p-4 text-center text-navy-foreground">
-                  <PlayCircle className="h-14 w-14" />
-                  <p className="text-sm">{t("videoUnavailable")}</p>
-                </div>
-              )}
-            </div>
-            <figcaption className="mt-2 text-xs text-muted-foreground">{a.imageAlt}</figcaption>
-          </figure>
+          {a.image && (
+            <figure className="mt-6">
+              <div className="relative">
+                <img
+                  src={a.image}
+                  alt={a.imageAlt}
+                  width={1200}
+                  height={800}
+                  className="aspect-[16/9] w-full object-cover"
+                />
+                {a.isVideo && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-navy/60 p-4 text-center text-navy-foreground">
+                    <PlayCircle className="h-14 w-14" />
+                    <p className="text-sm">{t("videoUnavailable")}</p>
+                  </div>
+                )}
+              </div>
+              <figcaption className="mt-2 text-xs text-muted-foreground">
+                {a.imageCaption || a.imageAlt}
+                {a.imageCredit ? ` · ${a.imageCredit}` : ""}
+              </figcaption>
+            </figure>
+          )}
           <div lang={c.lang} className="mt-6 space-y-5 font-serif text-lg leading-relaxed">
-            {c.body.map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
+            {c.structuredBody ? (
+              <ArticleBody blocks={c.structuredBody} />
+            ) : (
+              c.body.map((p, i) => <p key={i}>{p}</p>)
+            )}
           </div>
 
           <Link

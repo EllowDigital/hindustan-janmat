@@ -4,6 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { requireStaff } from "./staff.server";
 import type { Json } from "@/integrations/supabase/types";
 import { validateContent } from "./content";
+import { mediaDeliveryUrl } from "./cloudinary.server";
 
 export const articleOptions = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -45,7 +46,20 @@ export const getEditorialArticle = createServerFn({ method: "GET" })
       .from("article_tags")
       .select("tag_id")
       .eq("article_id", data.id);
-    return { article, tags: tags?.map((t) => t.tag_id) ?? [] };
+    const { data: translations, error: translationError } = await context.supabase
+      .from("articles")
+      .select("id,language,status,title")
+      .eq("translation_group_id", article.translation_group_id)
+      .neq("id", article.id)
+      .limit(2);
+    if (translationError) throw new Error("Translation status unavailable.");
+    const { search_vector, ...dto } = article;
+    void search_vector;
+    return {
+      article: dto,
+      tags: tags?.map((t) => t.tag_id) ?? [],
+      translations: translations ?? [],
+    };
   });
 const schema = z.object({
   id: z.string().uuid().nullable(),
@@ -86,6 +100,38 @@ export const saveArticle = createServerFn({ method: "POST" })
     const { tags, media: ignoredMedia, ...article } = data;
     const media = validateContent(article.content.blocks);
     void ignoredMedia;
+    const referenced = [
+      ...new Set(
+        [...media, article.featured_media_id, article.social_media_id].filter((id): id is string =>
+          Boolean(id),
+        ),
+      ),
+    ];
+    const { data: assets, error: mediaError } = referenced.length
+      ? await context.supabase
+          .from("media_assets")
+          .select("id,secure_url,resource_type")
+          .in("id", referenced)
+          .eq("status", "ready")
+      : { data: [], error: null };
+    if (
+      mediaError ||
+      (assets ?? []).length !== referenced.length ||
+      assets?.some((a) => a.resource_type !== "image")
+    )
+      throw new Error("Choose ready images from the media library.");
+    function normalize(node: Record<string, unknown>): Record<string, unknown> {
+      const attrs = node["attrs"] as Record<string, unknown> | undefined;
+      const result = { ...node };
+      if (node["type"] === "image")
+        result["attrs"] = {
+          ...attrs,
+          src: assets?.find((a) => a.id === attrs?.["mediaId"])?.secure_url,
+        };
+      if (Array.isArray(node["content"])) result["content"] = node["content"].map(normalize);
+      return result;
+    }
+    article.content.blocks = article.content.blocks.map(normalize);
     const { data: id, error } = await context.supabase.rpc("save_editorial_article", {
       _article: article as unknown as Json,
       _tags: tags,
@@ -96,4 +142,32 @@ export const saveArticle = createServerFn({ method: "POST" })
         "Article could not be saved. Check permissions, unique slug and concurrent changes.",
       );
     return { id };
+  });
+
+export const createTranslation = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ id: z.string().uuid() }))
+  .handler(async ({ data, context }) => {
+    await requireStaff(context.supabase, context.userId);
+    const { data: id, error } = await context.supabase.rpc("create_article_translation", {
+      _source: data.id,
+    });
+    if (error || !id)
+      throw new Error("Translation draft could not be created. Check for an existing translation.");
+    return { id };
+  });
+
+export const editorialMedia = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ ids: z.array(z.string().uuid()).max(100) }))
+  .handler(async ({ data, context }) => {
+    await requireStaff(context.supabase, context.userId);
+    if (!data.ids.length) return [];
+    const { data: assets, error } = await context.supabase
+      .from("media_assets")
+      .select("id,secure_url,resource_type")
+      .in("id", data.ids)
+      .eq("status", "ready");
+    if (error) throw new Error("Article images unavailable.");
+    return Promise.all(assets.map(async (a) => ({ id: a.id, url: await mediaDeliveryUrl(a) })));
   });

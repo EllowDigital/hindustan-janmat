@@ -1,43 +1,60 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
   authorizeUpload,
   finalizeUpload,
-  mediaPreview,
+  listMedia,
   deleteMedia,
+  updateMediaMetadata,
 } from "@/lib/cms/media.functions";
-import { listRecords } from "@/lib/cms/records.functions";
+import type { MediaChoice } from "@/lib/cms/media";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Upload, Eye, ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
-export function MediaLibrary() {
-  const authorize = useServerFn(authorizeUpload);
-  const finalize = useServerFn(finalizeUpload);
-  const preview = useServerFn(mediaPreview);
-  const remove = useServerFn(deleteMedia);
-  const list = useServerFn(listRecords);
-  const [page, setPage] = useState(0);
-  const [q, setQ] = useState("");
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
-  const [url, setUrl] = useState("");
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Upload, Eye, ChevronLeft, ChevronRight, Trash2, Copy, Pencil, Check } from "lucide-react";
+import { toast } from "sonner";
+
+type Asset = Awaited<ReturnType<typeof listMedia>>["rows"][number];
+export function MediaLibrary({
+  onSelect,
+  imagesOnly = false,
+}: {
+  onSelect?: (asset: MediaChoice) => void;
+  imagesOnly?: boolean;
+}) {
+  const authorize = useServerFn(authorizeUpload),
+    finalize = useServerFn(finalizeUpload),
+    list = useServerFn(listMedia),
+    remove = useServerFn(deleteMedia),
+    update = useServerFn(updateMediaMetadata);
+  const input = useRef<HTMLInputElement>(null);
+  const [page, setPage] = useState(0),
+    [q, setQ] = useState(""),
+    [type, setType] = useState<"all" | "image" | "video">(imagesOnly ? "image" : "all");
+  const [pending, setPending] = useState(false),
+    [error, setError] = useState(""),
+    [selected, setSelected] = useState<Asset | null>(null),
+    [editing, setEditing] = useState<Asset | null>(null);
   const assets = useQuery({
-    queryKey: ["cms-media", page, q],
-    queryFn: () => list({ data: { table: "media_assets", page, q } }),
+    queryKey: ["cms-media", page, q, type],
+    queryFn: () => list({ data: { page, q, type } }),
     retry: false,
   });
   async function upload(file: File) {
     setPending(true);
     setError("");
     try {
-      const type = file.type.startsWith("video/") ? "video" : "image";
+      if (!file.type.startsWith("image/") && !file.type.startsWith("video/"))
+        throw new Error("Choose an image or video.");
+      const kind = file.type.startsWith("video/") ? "video" : "image";
       const authorization = await authorize({
         data: {
-          type,
+          type: kind,
           bytes: file.size,
-          purpose: type === "video" ? "articles/videos" : "articles/images",
+          purpose: kind === "video" ? "articles/videos" : "articles/images",
         },
       });
       const body = new FormData();
@@ -47,155 +64,319 @@ export function MediaLibrary() {
       body.set("api_key", authorization.apiKey);
       body.set("signature_algorithm", "sha256");
       const response = await fetch(
-        `https://api.cloudinary.com/v1_1/${authorization.cloud}/${type}/upload`,
+        `https://api.cloudinary.com/v1_1/${authorization.cloud}/${kind}/upload`,
         { method: "POST", body },
       );
       if (!response.ok)
         throw new Error(
-          "Cloudinary rejected this upload. Check format and account upload settings.",
+          "Upload rejected. Images must be under 10 MB; videos under 50 MB and 120 seconds.",
         );
       await finalize({ data: { requestId: authorization.requestId } });
       await assets.refetch();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Upload failed.");
+      toast.success("Media uploaded.");
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Upload failed.");
+    } finally {
+      setPending(false);
+    }
+  }
+  async function saveMetadata() {
+    if (!editing) return;
+    setPending(true);
+    setError("");
+    try {
+      await update({
+        data: {
+          id: editing.id,
+          alt_text_hi: editing.alt_text_hi ?? "",
+          alt_text_en: editing.alt_text_en ?? "",
+          caption_hi: editing.caption_hi ?? "",
+          caption_en: editing.caption_en ?? "",
+          credit: editing.credit ?? "",
+        },
+      });
+      setEditing(null);
+      await assets.refetch();
+      toast.success("Media details saved.");
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Save failed.");
     } finally {
       setPending(false);
     }
   }
   return (
-    <main className="mx-auto max-w-6xl p-6 md:p-9">
-      <Link to="/admin" className="text-primary text-sm">
-        ← Newsroom
-      </Link>
-      <div className="my-6 flex flex-wrap justify-between gap-4">
-        <h1 className="text-3xl">Media library</h1>
-        <label className="flex items-center gap-2 cursor-pointer text-primary">
-          <Upload className="size-4" />
+    <div className={onSelect ? "space-y-5" : "mx-auto max-w-6xl p-5 md:p-9"}>
+      {!onSelect && (
+        <Link to="/admin" className="text-primary text-sm">
+          ← Newsroom
+        </Link>
+      )}
+      <div className="my-5 flex flex-wrap items-center justify-between gap-4">
+        {!onSelect && <h1 className="text-3xl">Media library</h1>}
+        <Button onClick={() => input.current?.click()} disabled={pending}>
+          <Upload />
           {pending ? "Uploading…" : "Upload media"}
-          <input
-            className="hidden"
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm,video/quicktime"
-            disabled={pending}
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) void upload(file);
-              e.target.value = "";
-            }}
-          />
-        </label>
+        </Button>
+        <input
+          ref={input}
+          type="file"
+          className="hidden"
+          aria-label="Upload media file"
+          accept={
+            imagesOnly
+              ? "image/jpeg,image/png,image/webp,image/avif"
+              : "image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm,video/quicktime"
+          }
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) void upload(file);
+            event.target.value = "";
+          }}
+        />
       </div>
-      <Input
-        className="max-w-sm mb-5"
-        placeholder="Search media"
-        aria-label="Search media"
-        value={q}
-        onChange={(e) => {
-          setQ(e.target.value);
-          setPage(0);
-        }}
-      />
+      <div className="flex flex-wrap gap-3">
+        <Input
+          className="max-w-sm"
+          aria-label="Search media"
+          placeholder="Search media"
+          value={q}
+          onChange={(event) => {
+            setQ(event.target.value);
+            setPage(0);
+          }}
+        />
+        {!imagesOnly && (
+          <Label className="flex items-center gap-2">
+            Type
+            <select
+              className="border border-border bg-background p-2"
+              value={type}
+              onChange={(event) => {
+                setType(event.target.value as typeof type);
+                setPage(0);
+              }}
+            >
+              <option value="all">All media</option>
+              <option value="image">Images</option>
+              <option value="video">Videos</option>
+            </select>
+          </Label>
+        )}
+      </div>
       {error && (
-        <p role="alert" className="text-destructive mb-5">
+        <p role="alert" className="text-destructive">
           {error}
         </p>
       )}
       {assets.error ? (
-        <p role="alert">Active staff access is required to view media.</p>
+        <p role="alert">Media could not be loaded. Check staff access.</p>
       ) : assets.isPending ? (
         <p>Loading media…</p>
       ) : assets.data?.rows.length ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {assets.data.rows.map((raw) => {
-            const asset = raw as unknown as {
-              id: string;
-              cloudinary_public_id: string;
-              resource_type: string;
-              bytes: number;
-              width: number;
-              height: number;
-              duration: number | null;
-            };
-            return (
-              <div className="border border-border bg-background rounded p-5" key={asset.id}>
-                <p className="break-all font-semibold text-sm">{asset.cloudinary_public_id}</p>
-                <p className="my-3 text-xs text-muted-foreground">
-                  {asset.resource_type} · {(asset.bytes / 1048576).toFixed(2)} MB · {asset.width} ×{" "}
-                  {asset.height}
-                  {asset.duration ? ` · ${asset.duration}s` : ""}
-                </p>
-                <Button
-                  variant="outline"
-                  onClick={async () => {
-                    try {
-                      const result = await preview({ data: { id: asset.id } });
-                      setUrl(result.url);
-                    } catch (e) {
-                      setError(e instanceof Error ? e.message : "Preview unavailable.");
-                    }
-                  }}
-                >
-                  <Eye />
-                  Preview
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Delete media"
-                  onClick={async () => {
-                    if (
-                      !window.confirm(
-                        "Permanently delete this Cloudinary asset? Referenced media cannot be deleted.",
-                      )
-                    )
-                      return;
-                    try {
-                      await remove({ data: { id: asset.id } });
-                      await assets.refetch();
-                      setUrl("");
-                    } catch (e) {
-                      setError(e instanceof Error ? e.message : "Deletion failed.");
-                    }
-                  }}
-                >
-                  <Trash2 />
-                </Button>
+          {assets.data.rows.map((asset) => (
+            <div
+              key={asset.id}
+              className="overflow-hidden rounded border border-border bg-background"
+            >
+              <div className="aspect-video bg-secondary">
+                {asset.resource_type === "image" ? (
+                  <img
+                    src={asset.url}
+                    alt={asset.alt_text_en ?? asset.alt_text_hi ?? ""}
+                    loading="lazy"
+                    className="h-full w-full object-contain"
+                  />
+                ) : (
+                  <video
+                    src={asset.url}
+                    controls
+                    preload="metadata"
+                    className="h-full w-full object-contain"
+                  />
+                )}
               </div>
-            );
-          })}
+              <div className="space-y-3 p-4">
+                <p className="break-all text-xs font-semibold">{asset.cloudinary_public_id}</p>
+                <p className="text-xs text-muted-foreground">
+                  {asset.format} · {(asset.bytes / 1048576).toFixed(2)} MB · {asset.width} ×{" "}
+                  {asset.height}
+                  {asset.duration ? ` · ${Number(asset.duration).toFixed(1)}s` : ""}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {asset.inUse ? "In use · deletion protected" : "No visible references"}
+                </p>
+                <div className="flex flex-wrap gap-1">
+                  {onSelect && (
+                    <Button size="sm" onClick={() => onSelect(asset)}>
+                      <Check />
+                      Select
+                    </Button>
+                  )}
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    title="Preview"
+                    aria-label="Preview media"
+                    onClick={() => setSelected(asset)}
+                  >
+                    <Eye />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    title="Copy URL"
+                    aria-label="Copy media URL"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(asset.url);
+                        toast.success("URL copied.");
+                      } catch {
+                        setError("Copy unavailable. Open the preview to copy the URL.");
+                      }
+                    }}
+                  >
+                    <Copy />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    title="Edit details"
+                    aria-label="Edit media details"
+                    onClick={() => setEditing(asset)}
+                  >
+                    <Pencil />
+                  </Button>
+                  {!onSelect && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      title="Delete"
+                      aria-label="Delete media"
+                      disabled={asset.inUse || pending}
+                      onClick={async () => {
+                        if (
+                          !window.confirm(
+                            "Permanently delete this asset? All article and profile references are protected.",
+                          )
+                        )
+                          return;
+                        try {
+                          await remove({ data: { id: asset.id } });
+                          await assets.refetch();
+                          toast.success("Media deleted.");
+                        } catch (failure) {
+                          setError(failure instanceof Error ? failure.message : "Deletion failed.");
+                        }
+                      }}
+                    >
+                      <Trash2 />
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       ) : (
-        <div className="border-y border-border py-16 text-center text-muted-foreground">
-          No media uploaded yet.
-        </div>
+        <p className="border-y border-border py-12 text-center text-muted-foreground">
+          No media found.
+        </p>
       )}
-      {url && (
-        <div className="mt-6">
-          <a href={url} target="_blank" rel="noreferrer" className="text-primary underline">
-            Open secure media preview
-          </a>
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-xs text-muted-foreground">
+          {assets.data?.count ?? 0} assets · Page {page + 1}
+        </span>
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label="Previous page"
+            disabled={!page}
+            onClick={() => setPage(page - 1)}
+          >
+            <ChevronLeft />
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label="Next page"
+            disabled={(page + 1) * 20 >= (assets.data?.count ?? 0)}
+            onClick={() => setPage(page + 1)}
+          >
+            <ChevronRight />
+          </Button>
         </div>
-      )}
-      <div className="mt-6 flex justify-end gap-2">
-        <Button
-          variant="outline"
-          size="icon"
-          aria-label="Previous page"
-          disabled={!page}
-          onClick={() => setPage(page - 1)}
-        >
-          <ChevronLeft />
-        </Button>
-        <Button
-          variant="outline"
-          size="icon"
-          aria-label="Next page"
-          disabled={(page + 1) * 20 >= (assets.data?.count ?? 0)}
-          onClick={() => setPage(page + 1)}
-        >
-          <ChevronRight />
-        </Button>
       </div>
-    </main>
+      <Dialog
+        open={Boolean(selected)}
+        onOpenChange={(open) => {
+          if (!open) setSelected(null);
+        }}
+      >
+        <DialogContent className="max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>Media preview</DialogTitle>
+          </DialogHeader>
+          {selected &&
+            (selected.resource_type === "image" ? (
+              <img
+                className="max-h-[65vh] w-full object-contain"
+                src={selected.url}
+                alt={selected.alt_text_en ?? selected.alt_text_hi ?? ""}
+              />
+            ) : (
+              <video
+                className="max-h-[65vh] w-full"
+                src={selected.url}
+                controls
+                preload="metadata"
+              />
+            ))}
+          {selected?.credit && <p className="text-xs text-muted-foreground">{selected.credit}</p>}
+        </DialogContent>
+      </Dialog>
+      <Dialog
+        open={Boolean(editing)}
+        onOpenChange={(open) => {
+          if (!open) setEditing(null);
+        }}
+      >
+        <DialogContent className="max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Media details</DialogTitle>
+          </DialogHeader>
+          {(["alt_text_hi", "alt_text_en", "caption_hi", "caption_en", "credit"] as const).map(
+            (field) => (
+              <Label key={field} className="space-y-2">
+                {
+                  {
+                    alt_text_hi: "Alt text · Hindi",
+                    alt_text_en: "Alt text · English",
+                    caption_hi: "Caption · Hindi",
+                    caption_en: "Caption · English",
+                    credit: "Credit",
+                  }[field]
+                }
+                <Input
+                  value={editing?.[field] ?? ""}
+                  onChange={(event) => {
+                    if (editing) setEditing({ ...editing, [field]: event.target.value });
+                  }}
+                />
+              </Label>
+            ),
+          )}
+          {error && (
+            <p role="alert" className="text-destructive">
+              {error}
+            </p>
+          )}
+          <Button disabled={pending} onClick={saveMetadata}>
+            Save details
+          </Button>
+        </DialogContent>
+      </Dialog>
+    </div>
   );
 }

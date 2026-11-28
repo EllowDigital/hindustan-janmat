@@ -163,6 +163,7 @@ export type Database = {
           language: string;
           published_at: string | null;
           scheduled_at: string | null;
+          search_vector: unknown;
           seo_description: string | null;
           seo_title: string | null;
           slug: string;
@@ -189,6 +190,7 @@ export type Database = {
           language: string;
           published_at?: string | null;
           scheduled_at?: string | null;
+          search_vector?: unknown;
           seo_description?: string | null;
           seo_title?: string | null;
           slug: string;
@@ -215,6 +217,7 @@ export type Database = {
           language?: string;
           published_at?: string | null;
           scheduled_at?: string | null;
+          search_vector?: unknown;
           seo_description?: string | null;
           seo_title?: string | null;
           slug?: string;
@@ -484,6 +487,24 @@ export type Database = {
         };
         Relationships: [];
       };
+      daily_activity_counts: {
+        Row: {
+          activity: string;
+          activity_date: string;
+          event_count: number;
+        };
+        Insert: {
+          activity: string;
+          activity_date?: string;
+          event_count?: number;
+        };
+        Update: {
+          activity?: string;
+          activity_date?: string;
+          event_count?: number;
+        };
+        Relationships: [];
+      };
       media_assets: {
         Row: {
           alt_text_en: string | null;
@@ -659,26 +680,101 @@ export type Database = {
           },
         ];
       };
+      public_request_buckets: {
+        Row: {
+          created_at: string;
+          operation: string;
+          request_count: number;
+          slot: number;
+          updated_at: string;
+          window_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          operation: string;
+          request_count?: number;
+          slot: number;
+          updated_at?: string;
+          window_at: string;
+        };
+        Update: {
+          created_at?: string;
+          operation?: string;
+          request_count?: number;
+          slot?: number;
+          updated_at?: string;
+          window_at?: string;
+        };
+        Relationships: [];
+      };
       site_settings: {
         Row: {
           created_at: string;
+          favicon_media_id: string | null;
           id: string;
+          logo_media_id: string | null;
           setting_key: string;
           setting_value: Json;
           updated_at: string;
         };
         Insert: {
           created_at?: string;
+          favicon_media_id?: string | null;
           id?: string;
+          logo_media_id?: string | null;
           setting_key: string;
           setting_value?: Json;
           updated_at?: string;
         };
         Update: {
           created_at?: string;
+          favicon_media_id?: string | null;
           id?: string;
+          logo_media_id?: string | null;
           setting_key?: string;
           setting_value?: Json;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "site_settings_favicon_media_id_fkey";
+            columns: ["favicon_media_id"];
+            isOneToOne: false;
+            referencedRelation: "media_assets";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "site_settings_logo_media_id_fkey";
+            columns: ["logo_media_id"];
+            isOneToOne: false;
+            referencedRelation: "media_assets";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      staff_bootstrap: {
+        Row: {
+          claim_id: string | null;
+          claimed_at: string | null;
+          completed_user_id: string | null;
+          created_at: string;
+          id: boolean;
+          updated_at: string;
+        };
+        Insert: {
+          claim_id?: string | null;
+          claimed_at?: string | null;
+          completed_user_id?: string | null;
+          created_at?: string;
+          id?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          claim_id?: string | null;
+          claimed_at?: string | null;
+          completed_user_id?: string | null;
+          created_at?: string;
+          id?: boolean;
           updated_at?: string;
         };
         Relationships: [];
@@ -742,8 +838,31 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      allow_public_request: {
+        Args: { _operation: string; _slot: number };
+        Returns: boolean;
+      };
       begin_media_deletion: { Args: { _id: string }; Returns: undefined };
       can_edit_article: { Args: { _article_id: string }; Returns: boolean };
+      claim_staff_bootstrap: { Args: never; Returns: string };
+      complete_staff_bootstrap: {
+        Args: { _claim: string; _email: string; _user: string };
+        Returns: undefined;
+      };
+      create_article_translation: { Args: { _source: string }; Returns: string };
+      editorial_activity: {
+        Args: { _from: string; _to: string };
+        Returns: Json;
+      };
+      editorial_analytics: {
+        Args: { _from: string; _to: string };
+        Returns: Json;
+      };
+      editorial_total_views: { Args: never; Returns: number };
+      finalize_news_upload: {
+        Args: { _actor: string; _asset: Json; _request: string };
+        Returns: string;
+      };
       increment_article_view: {
         Args: { _article_id: string };
         Returns: undefined;
@@ -758,9 +877,31 @@ export type Database = {
         Returns: undefined;
       };
       publish_due_articles: { Args: never; Returns: number };
+      record_public_activity: {
+        Args: { _activity: string; _slot: number };
+        Returns: boolean;
+      };
+      record_public_view: {
+        Args: { _article: string; _slot: number };
+        Returns: undefined;
+      };
       save_editorial_article: {
         Args: { _article: Json; _media: string[]; _tags: string[] };
         Returns: string;
+      };
+      submit_public_contact: {
+        Args: {
+          _email: string;
+          _message: string;
+          _name: string;
+          _slot: number;
+          _subject: string;
+        };
+        Returns: undefined;
+      };
+      validate_editorial_nodes: {
+        Args: { _depth?: number; _nodes: Json };
+        Returns: string[];
       };
     };
     Enums: {

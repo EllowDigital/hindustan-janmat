@@ -2,8 +2,15 @@ import { useEffect, useState } from "react";
 import type { JSONContent } from "@tiptap/react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { articleOptions, saveArticle, getEditorialArticle } from "@/lib/cms/articles.functions";
+import { Link, useNavigate } from "@tanstack/react-router";
+import {
+  articleOptions,
+  saveArticle,
+  getEditorialArticle,
+  createTranslation,
+  editorialMedia,
+} from "@/lib/cms/articles.functions";
+import { MediaPicker } from "./MediaPicker";
 import { getStaffAccess } from "@/lib/cms/access.functions";
 import { RichEditor } from "./RichEditor";
 import { Button } from "@/components/ui/button";
@@ -11,8 +18,18 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
+import { suggestSeo } from "@/lib/cms/seo-ai.functions";
+import { Sparkles } from "lucide-react";
+
 type Status = "draft" | "in_review" | "scheduled" | "published" | "archived";
 export function ArticleEditor({ articleId }: { articleId?: string }) {
+  const navigate = useNavigate();
+  const generateSeo = useServerFn(suggestSeo);
+  const [seoPending, setSeoPending] = useState(false),
+    [seoError, setSeoError] = useState(""),
+    [suggestions, setSuggestions] = useState<Awaited<ReturnType<typeof suggestSeo>> | null>(null);
+  const translate = useServerFn(createTranslation),
+    mediaFn = useServerFn(editorialMedia);
   const optionsFn = useServerFn(articleOptions),
     saveFn = useServerFn(saveArticle),
     getFn = useServerFn(getEditorialArticle),
@@ -53,6 +70,20 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
     [group, setGroup] = useState<string | null>(null),
     [publishedAt, setPublishedAt] = useState<string | null>(null),
     [status, setStatus] = useState<Status>("draft");
+  const [featuredMedia, setFeaturedMedia] = useState<string | null>(null),
+    [socialMedia, setSocialMedia] = useState<string | null>(null),
+    [featuredUrl, setFeaturedUrl] = useState(""),
+    [dirty, setDirty] = useState(false);
+  useEffect(() => {
+    const warn = (event: BeforeUnloadEvent) => {
+      if (dirty) {
+        event.preventDefault();
+        event.returnValue = "";
+      }
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
   useEffect(() => {
     if (!loaded.data) return;
     const a = loaded.data.article;
@@ -72,10 +103,40 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
     setBreaking(a.is_breaking);
     setPublishedAt(a.published_at);
     setStatus(a.status);
+    setFeaturedMedia(a.featured_media_id);
+    setSocialMedia(a.social_media_id);
+    setDirty(false);
     setTags(loaded.data.tags);
     const body = a.content as { blocks?: JSONContent[] };
     setContent({ type: "doc", content: body.blocks ?? [] });
-    if (a.scheduled_at) setSchedule(a.scheduled_at.slice(0, 16));
+    if (a.scheduled_at) {
+      const date = new Date(a.scheduled_at);
+      date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+      setSchedule(date.toISOString().slice(0, 16));
+    }
+    const mediaIds = validateImageIds(body.blocks ?? []);
+    if (a.featured_media_id) mediaIds.push(a.featured_media_id);
+    if (mediaIds.length)
+      void mediaFn({ data: { ids: [...new Set(mediaIds)] } })
+        .then((assets) => {
+          setFeaturedUrl(assets.find((x) => x.id === a.featured_media_id)?.url ?? "");
+          const replace = (node: JSONContent): JSONContent => ({
+            ...node,
+            ...(node.type === "image"
+              ? {
+                  attrs: {
+                    ...node.attrs,
+                    src:
+                      assets.find((x) => x.id === node.attrs?.["mediaId"])?.url ??
+                      node.attrs?.["src"],
+                  },
+                }
+              : {}),
+            ...(node.content ? { content: node.content.map(replace) } : {}),
+          });
+          setContent({ type: "doc", content: (body.blocks ?? []).map(replace) });
+        })
+        .catch(() => setMessage("Some images could not be loaded."));
   }, [loaded.data]);
   async function save(next: Status) {
     if (
@@ -101,8 +162,8 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
           content: { version: 1, blocks: (content.content ?? []) as Record<string, unknown>[] },
           category_id: category,
           author_id: author || null,
-          featured_media_id: loaded.data?.article.featured_media_id ?? null,
-          social_media_id: loaded.data?.article.social_media_id ?? null,
+          featured_media_id: featuredMedia,
+          social_media_id: socialMedia,
           status: next,
           is_featured: featured,
           is_breaking: breaking,
@@ -121,6 +182,7 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
       setGroup(refreshed.article.translation_group_id);
       setPublishedAt(refreshed.article.published_at);
       setStatus(refreshed.article.status);
+      setDirty(false);
       setMessage("Article saved.");
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Save failed.");
@@ -152,7 +214,44 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
           </Link>
         </Button>
       )}
-      <div className="space-y-5">
+      <div className="space-y-5" onChange={() => setDirty(true)}>
+        {id && (
+          <section className="border-y border-border py-4">
+            <h2 className="mb-3 text-lg">Language versions</h2>
+            {loaded.data?.translations.map((tr) => (
+              <Link
+                key={tr.id}
+                to="/admin/articles/$id/edit"
+                params={{ id: tr.id }}
+                className="mr-4 text-sm text-primary"
+              >
+                {tr.language === "hi" ? "हिन्दी" : "English"} · {tr.status.replace("_", " ")}
+              </Link>
+            ))}
+            {!loaded.data?.translations.length && (
+              <Button
+                variant="outline"
+                disabled={pending || dirty}
+                onClick={async () => {
+                  if (!id) return;
+                  setPending(true);
+                  try {
+                    const result = await translate({ data: { id } });
+                    await navigate({ to: "/admin/articles/$id/edit", params: { id: result.id } });
+                  } catch (failure) {
+                    setMessage(
+                      failure instanceof Error ? failure.message : "Translation unavailable.",
+                    );
+                  } finally {
+                    setPending(false);
+                  }
+                }}
+              >
+                Create {language === "hi" ? "English" : "Hindi"} translation draft
+              </Button>
+            )}
+          </section>
+        )}
         <Label className="block">
           Article language
           <select
@@ -234,9 +333,106 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
             </Label>
           ))}
         </div>
-        <RichEditor value={content} onChange={setContent} />
+        <MediaPicker
+          label="Featured image"
+          value={featuredMedia}
+          onChange={(asset) => {
+            setFeaturedMedia(asset?.id ?? null);
+            setFeaturedUrl(asset?.url ?? "");
+            setDirty(true);
+          }}
+        />
+        {featuredUrl && (
+          <img
+            src={featuredUrl}
+            alt="Selected featured image"
+            className="max-h-64 w-full object-contain"
+          />
+        )}
+        <RichEditor
+          value={content}
+          onChange={(value) => {
+            setContent(value);
+            setDirty(true);
+          }}
+        />
         <div className="border-t border-border pt-5">
           <h2 className="mb-4 text-xl">Search and sharing</h2>
+          {mayPublish && (
+            <div className="mb-5 space-y-3">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={seoPending || (!title && !excerpt)}
+                onClick={async () => {
+                  setSeoPending(true);
+                  setSeoError("");
+                  setSuggestions(null);
+                  function text(node: JSONContent): string {
+                    return node.text ?? (node.content ?? []).map(text).join(" ");
+                  }
+                  try {
+                    setSuggestions(
+                      await generateSeo({
+                        data: { title, excerpt, body: text(content).slice(0, 20000) },
+                      }),
+                    );
+                  } catch (error) {
+                    setSeoError(
+                      error instanceof Error ? error.message : "Suggestions unavailable.",
+                    );
+                  } finally {
+                    setSeoPending(false);
+                  }
+                }}
+              >
+                <Sparkles />
+                {seoPending ? "Generating…" : "Generate Hindi & English SEO"}
+              </Button>
+              {seoError && (
+                <p role="alert" className="text-sm text-destructive">
+                  {seoError}
+                </p>
+              )}
+              {suggestions && (
+                <div className="grid gap-5 sm:grid-cols-2">
+                  {(["hi", "en"] as const).map((l) => (
+                    <section key={l} className="space-y-2 border-l border-border pl-4">
+                      <h3 className="font-semibold">{l === "hi" ? "हिन्दी" : "English"}</h3>
+                      <p lang={l}>{suggestions[l].title}</p>
+                      <p lang={l} className="text-sm text-muted-foreground">
+                        {suggestions[l].description}
+                      </p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={language !== l}
+                        onClick={() => {
+                          setSeoTitle(suggestions[l].title);
+                          setSeoDescription(suggestions[l].description);
+                          setDirty(true);
+                        }}
+                      >
+                        Apply {l === "hi" ? "Hindi" : "English"}
+                      </Button>
+                    </section>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          <MediaPicker
+            label="Social sharing image"
+            value={socialMedia}
+            onChange={(asset) => {
+              setSocialMedia(asset?.id ?? null);
+              setDirty(true);
+            }}
+          />
+          <p className="my-3 break-all text-sm text-muted-foreground">
+            /article/{slug || "…"}?lang={language}
+          </p>
           <Label htmlFor="seo-title">SEO title</Label>
           <Input
             id="seo-title"
@@ -319,4 +515,13 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
       </div>
     </main>
   );
+}
+
+function validateImageIds(nodes: JSONContent[]): string[] {
+  return nodes.flatMap((node) => [
+    ...(node.type === "image" && typeof node.attrs?.["mediaId"] === "string"
+      ? [node.attrs["mediaId"]]
+      : []),
+    ...validateImageIds(node.content ?? []),
+  ]);
 }

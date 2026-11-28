@@ -2,10 +2,13 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { getContent, searchArticles } from "@/data/news";
+import { getContent } from "@/data/news";
 import { useLang } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
-import { publicationOptions } from "@/data/publication";
+import { listPublished } from "@/data/search.functions";
+import { useEffect } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { recordSearch } from "@/lib/public-submissions.functions";
 import { Button } from "@/components/ui/button";
 
 export function SearchDialog({
@@ -18,12 +21,24 @@ export function SearchDialog({
   const { t, lang } = useLang();
   const [q, setQ] = useState("");
   const navigate = useNavigate();
-  const publication = useQuery({ ...publicationOptions, enabled: open });
-  const results = searchArticles(q, publication.data?.articles ?? []).slice(0, 5);
+  const [query, setQuery] = useState("");
+  const record = useServerFn(recordSearch);
+  useEffect(() => {
+    const timer = setTimeout(() => setQuery(q.trim().slice(0, 120)), 300);
+    return () => clearTimeout(timer);
+  }, [q]);
+  const publication = useQuery({
+    queryKey: ["search-suggestions", query],
+    queryFn: () => listPublished({ data: { q: query, page: 1 } }),
+    enabled: open && Boolean(query),
+  });
+  const results = (publication.data?.articles ?? []).slice(0, 5);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!q.trim()) return;
+    void record().catch(() => {});
+
     onOpenChange(false);
     navigate({ to: "/search", search: { q: q.trim() } });
   };

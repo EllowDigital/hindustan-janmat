@@ -1,15 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
-import type { CategorySlug } from "@/data/news";
 import { useLang } from "@/lib/i18n";
 
-export function SectionHeader({
-  title,
-  slug,
-}: {
-  title: string;
-  slug?: CategorySlug | "latest" | undefined;
-}) {
+export function SectionHeader({ title, slug }: { title: string; slug?: string | undefined }) {
   const { t } = useLang();
   return (
     <div className="section-rule mb-5 flex items-baseline justify-between gap-4">

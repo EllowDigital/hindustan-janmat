@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { categories, type CategorySlug } from "@/data/news";
+import { categories, isCategorySlug } from "@/data/news";
 import { useLang } from "@/lib/i18n";
+import { usePublication } from "@/data/publication";
 import { cn } from "@/lib/utils";
 
 export function CategoryLabel({
@@ -8,11 +9,19 @@ export function CategoryLabel({
   variant = "text",
   className,
 }: {
-  slug: CategorySlug;
+  slug: string;
   variant?: "text" | "solid";
   className?: string;
 }) {
   const { lang } = useLang();
+  const category = usePublication().categories.find((c) => c.slug === slug);
+  const label = category
+    ? lang === "hi"
+      ? category.name_hi
+      : category.name_en
+    : isCategorySlug(slug)
+      ? categories[slug].label[lang]
+      : slug;
   return (
     <Link
       to="/category/$slug"
@@ -24,7 +33,7 @@ export function CategoryLabel({
         className,
       )}
     >
-      {categories[slug].label[lang]}
+      {label}
     </Link>
   );
 }

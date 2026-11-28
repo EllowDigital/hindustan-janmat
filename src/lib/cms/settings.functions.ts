@@ -2,39 +2,36 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { requireStaff } from "./staff.server";
-export const publicationSchema = z.object({
-  name_hi: z.string().min(1).max(200),
-  name_en: z.string().min(1).max(200),
-  tagline: z.string().max(300),
-  contact_email: z.union([z.string().email(), z.literal("")]),
-  contact_phone: z.string().max(50),
-  address: z.string().max(1000),
-  default_language: z.enum(["hi", "en"]),
-  seo_description: z.string().max(500),
-  footer: z.string().max(2000),
-});
+import { publicationSchema } from "../publication-settings";
+export { publicationSchema } from "../publication-settings";
 export const getSettings = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await requireStaff(context.supabase, context.userId, true);
     const { data, error } = await context.supabase
       .from("site_settings")
-      .select("setting_value")
+      .select("setting_value,logo_media_id,favicon_media_id")
       .eq("setting_key", "publication")
       .maybeSingle();
     if (error) throw new Error("Settings unavailable.");
     return publicationSchema.parse(
-      data?.setting_value ?? {
-        name_hi: "हिन्दुस्तान जनमत",
-        name_en: "HINDUSTAN JANMAT",
-        tagline: "Your News. Your Voice. Your Nation.",
-        contact_email: "",
-        contact_phone: "",
-        address: "",
-        default_language: "hi",
-        seo_description: "",
-        footer: "",
-      },
+      data?.setting_value
+        ? {
+            ...(data.setting_value as Record<string, unknown>),
+            logo_media_id: data.logo_media_id,
+            favicon_media_id: data.favicon_media_id,
+          }
+        : {
+            name_hi: "हिन्दुस्तान जनमत",
+            name_en: "HINDUSTAN JANMAT",
+            tagline: "Your News. Your Voice. Your Nation.",
+            contact_email: "",
+            contact_phone: "",
+            address: "",
+            default_language: "hi",
+            seo_description: "",
+            footer: "",
+          },
     );
   });
 export const saveSettings = createServerFn({ method: "POST" })
@@ -42,9 +39,13 @@ export const saveSettings = createServerFn({ method: "POST" })
   .inputValidator(publicationSchema)
   .handler(async ({ context, data }) => {
     await requireStaff(context.supabase, context.userId, true);
+    const { logo_media_id, favicon_media_id, ...settings } = data;
     const { error } = await context.supabase
       .from("site_settings")
-      .upsert({ setting_key: "publication", setting_value: data }, { onConflict: "setting_key" });
+      .upsert(
+        { setting_key: "publication", setting_value: settings, logo_media_id, favicon_media_id },
+        { onConflict: "setting_key" },
+      );
     if (error) throw new Error("Settings could not be saved.");
     return { ok: true };
   });
@@ -59,31 +60,33 @@ export const analyticsData = createServerFn({ method: "GET" })
       data.to < data.from
     )
       throw new Error("Choose a date range of up to 90 days.");
-    const { data: rows, error } = await context.supabase
-      .from("article_view_stats")
-      .select("article_id,view_date,view_count")
-      .gte("view_date", data.from)
-      .lte("view_date", data.to)
-      .order("view_date", { ascending: false })
-      .limit(1000);
+    const { data: report, error } = await context.supabase.rpc("editorial_analytics", {
+      _from: data.from,
+      _to: data.to,
+    });
     if (error) throw new Error("Analytics could not be loaded.");
-    const daily: Record<string, number> = {};
-    const totals: Record<string, number> = {};
-    for (const row of rows) {
-      daily[row.view_date] = (daily[row.view_date] ?? 0) + row.view_count;
-      totals[row.article_id] = (totals[row.article_id] ?? 0) + row.view_count;
-    }
-    const ids = Object.keys(totals)
-      .sort((a, b) => (totals[b] ?? 0) - (totals[a] ?? 0))
-      .slice(0, 20);
-    const articles = ids.length
-      ? await context.supabase.from("articles").select("id,title,category_id").in("id", ids)
-      : { data: [], error: null };
-    return {
-      daily: Object.entries(daily).map(([date, views]) => ({ date, views })),
-      top: (articles.data ?? [])
-        .map((a) => ({ ...a, views: totals[a.id] ?? 0 }))
-        .sort((a, b) => b.views - a.views),
-      truncated: rows.length === 1000,
-    };
+    const { data: activity, error: activityError } = await context.supabase.rpc(
+      "editorial_activity",
+      { _from: data.from, _to: data.to },
+    );
+    if (activityError) throw new Error("Activity analytics could not be loaded.");
+    const totals = z.array(z.object({ activity: z.string(), count: z.number() })).parse(activity);
+    const parsed = z
+      .object({
+        daily: z.array(z.object({ date: z.string(), views: z.number() })),
+        top: z.array(
+          z.object({
+            id: z.string(),
+            title: z.string(),
+            category_id: z.string(),
+            views: z.number(),
+          }),
+        ),
+        categories: z.array(
+          z.object({ id: z.string(), name_hi: z.string(), name_en: z.string(), views: z.number() }),
+        ),
+        publication: z.array(z.object({ date: z.string(), articles: z.number() })),
+      })
+      .parse(report);
+    return { ...parsed, activity: totals };
   });

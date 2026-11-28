@@ -1,24 +1,38 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 import { NewsCard } from "@/components/news/NewsCard";
 import { SectionHeader } from "@/components/news/SectionHeader";
 import { TrendingList } from "@/components/news/TrendingList";
-import { categories, getByCategory, getLatest, getTrending, isCategorySlug } from "@/data/news";
+import { categories, getTrending, isCategorySlug } from "@/data/news";
 import { useLang } from "@/lib/i18n";
 import { publicationOptions, usePublication } from "@/data/publication";
 
+import { listPublished } from "@/data/search.functions";
+import { Button } from "@/components/ui/button";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+
 export const Route = createFileRoute("/category/$slug")({
-  loader: async ({ params, context }) => {
-    await context.queryClient.ensureQueryData(publicationOptions);
-    if (params.slug !== "latest" && !isCategorySlug(params.slug)) throw notFound();
-    return { slug: params.slug };
+  validateSearch: (s: Record<string, unknown>): { page?: number } => ({
+    page: Number(s["page"]) || 1,
+  }),
+  loaderDeps: ({ search }) => ({ page: search.page ?? 1 }),
+  loader: async ({ params, context, deps }) => {
+    const publication = await context.queryClient.ensureQueryData(publicationOptions);
+    const category = publication.categories.find((c) => c.slug === params.slug);
+    if (params.slug !== "latest" && !isCategorySlug(params.slug) && !category) throw notFound();
+    const result = await listPublished({
+      data: { category: params.slug, page: Math.max(1, Math.floor(deps.page)) },
+    });
+    return { slug: params.slug, category, ...result };
   },
-  head: ({ params }) => {
+  head: ({ params, loaderData }) => {
     const label =
       params.slug === "latest"
         ? "ताज़ा ख़बरें | Latest"
-        : isCategorySlug(params.slug)
-          ? `${categories[params.slug].label.hi} | ${categories[params.slug].label.en}`
-          : "Section";
+        : loaderData?.category
+          ? `${loaderData.category.name_hi} | ${loaderData.category.name_en}`
+          : isCategorySlug(params.slug)
+            ? `${categories[params.slug].label.hi} | ${categories[params.slug].label.en}`
+            : "Section";
     return {
       meta: [
         { property: "og:type", content: "website" },
@@ -34,24 +48,29 @@ export const Route = createFileRoute("/category/$slug")({
 });
 
 function CategoryPage() {
-  const { slug } = Route.useLoaderData();
+  const { slug, category, articles: list, total, pageSize } = Route.useLoaderData();
+  const { page = 1 } = Route.useSearch();
+  const navigate = useNavigate();
   const { t, lang } = useLang();
   const { articles } = usePublication();
-  const list =
-    slug === "latest"
-      ? getLatest(50, articles)
-      : isCategorySlug(slug)
-        ? getByCategory(slug, 50, articles)
-        : [];
+
   const title =
-    slug === "latest" ? t("latest") : isCategorySlug(slug) ? categories[slug].label[lang] : "";
+    slug === "latest"
+      ? t("latest")
+      : category
+        ? lang === "hi"
+          ? category.name_hi
+          : category.name_en
+        : isCategorySlug(slug)
+          ? categories[slug].label[lang]
+          : slug;
   const [lead, ...rest] = list;
 
   return (
     <div className="container-news py-8">
       <SectionHeader title={title} />
       <p className="-mt-3 mb-6 text-sm text-muted-foreground">
-        {list.length} {t("stories")}
+        {total} {t("stories")}
       </p>
       {!lead ? (
         <p className="py-16 text-center text-muted-foreground">{t("categoryEmpty")}</p>
@@ -70,6 +89,39 @@ function CategoryPage() {
           </div>
         </div>
       )}
+      <nav aria-label="News pages" className="mt-8 flex items-center justify-between gap-4">
+        <Button
+          variant="outline"
+          disabled={page <= 1}
+          onClick={() =>
+            navigate({
+              to: "/category/$slug",
+              params: { slug },
+              search: { page: Math.max(1, Math.floor(page)) - 1 },
+            })
+          }
+        >
+          <ChevronLeft />
+          {lang === "hi" ? "पिछला" : "Previous"}
+        </Button>
+        <span className="text-sm">
+          {Math.max(1, Math.floor(page))} / {Math.max(1, Math.ceil(total / pageSize))}
+        </span>
+        <Button
+          variant="outline"
+          disabled={page * pageSize >= total}
+          onClick={() =>
+            navigate({
+              to: "/category/$slug",
+              params: { slug },
+              search: { page: Math.max(1, Math.floor(page)) + 1 },
+            })
+          }
+        >
+          {lang === "hi" ? "अगला" : "Next"}
+          <ChevronRight />
+        </Button>
+      </nav>
     </div>
   );
 }

@@ -1,4 +1,11 @@
 import { z } from "zod";
+export type ArticleNode = {
+  type: string;
+  text?: string;
+  attrs?: Record<string, string | number | boolean | null>;
+  marks?: { type: string; attrs?: Record<string, string | number | boolean | null> }[];
+  content?: ArticleNode[];
+};
 const nodeTypes = [
   "paragraph",
   "heading",

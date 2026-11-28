@@ -20,7 +20,11 @@ export function NewsCard({
 }) {
   const { lang } = useLang();
   const c = getContent(article, lang);
-  const link = { to: "/article/$slug" as const, params: { slug: article.slug } };
+  const link = {
+    to: "/article/$slug" as const,
+    params: { slug: article.slug },
+    search: { lang: article.lang },
+  };
 
   if (variant === "list") {
     return (

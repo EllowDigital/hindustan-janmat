@@ -3,16 +3,26 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { NewsCard } from "@/components/news/NewsCard";
 import { SectionHeader } from "@/components/news/SectionHeader";
-import { searchArticles } from "@/data/news";
+import { listPublished } from "@/data/search.functions";
+import { useServerFn } from "@tanstack/react-start";
+import { recordSearch } from "@/lib/public-submissions.functions";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useLang } from "@/lib/i18n";
-import { publicationOptions, usePublication } from "@/data/publication";
+import { publicationOptions } from "@/data/publication";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/search")({
-  validateSearch: (s: Record<string, unknown>): { q?: string | undefined } => ({
-    q: typeof s["q"] === "string" ? s["q"] : undefined,
+  validateSearch: (s: Record<string, unknown>): { q?: string; page?: number } => ({
+    q: typeof s["q"] === "string" ? s["q"] : "",
+    page: Number(s["page"]) || 1,
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(publicationOptions),
+  loaderDeps: ({ search }) => ({ q: search.q ?? "", page: search.page ?? 1 }),
+  loader: async ({ context, deps }) => {
+    await context.queryClient.ensureQueryData(publicationOptions);
+    return listPublished({
+      data: { q: deps.q.slice(0, 120), page: Math.max(1, Math.floor(deps.page)) },
+    });
+  },
   head: () => ({
     meta: [
       { property: "og:type", content: "website" },
@@ -27,16 +37,20 @@ export const Route = createFileRoute("/search")({
 });
 
 function SearchPage() {
-  const { q = "" } = Route.useSearch();
-  const { t } = useLang();
+  const { q = "", page = 1 } = Route.useSearch();
+  const { t, lang } = useLang();
+  const result = Route.useLoaderData();
+  const record = useServerFn(recordSearch);
   const navigate = useNavigate();
   const [value, setValue] = useState(q);
   useEffect(() => setValue(q), [q]);
-  const { articles } = usePublication();
-  const results = searchArticles(q, articles);
+  const results = result.articles;
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    navigate({ to: "/search", search: { q: value.trim() || undefined } });
+    if (value.trim()) {
+      void record().catch(() => {});
+    }
+    navigate({ to: "/search", search: { q: value.trim().slice(0, 120), page: 1 } });
   };
   return (
     <div className="container-news py-8">
@@ -55,11 +69,44 @@ function SearchPage() {
         </Button>
       </form>
       {q && results.length === 0 && <p className="text-muted-foreground">{t("noResults")}</p>}
+      {q && (
+        <p className="mb-5 text-sm text-muted-foreground">
+          {result.total} {t("stories")}
+        </p>
+      )}
       <div className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
         {results.map((a) => (
           <NewsCard key={a.id} article={a} variant="compact" showExcerpt />
         ))}
       </div>
+      <nav
+        aria-label="Search result pages"
+        className="mt-8 flex items-center justify-between gap-4"
+      >
+        <Button
+          variant="outline"
+          disabled={page <= 1}
+          onClick={() =>
+            navigate({ to: "/search", search: { q, page: Math.max(1, Math.floor(page)) - 1 } })
+          }
+        >
+          <ChevronLeft />
+          {lang === "hi" ? "पिछला" : "Previous"}
+        </Button>
+        <span className="text-sm">
+          {Math.max(1, Math.floor(page))} / {Math.max(1, Math.ceil(result.total / result.pageSize))}
+        </span>
+        <Button
+          variant="outline"
+          disabled={page * result.pageSize >= result.total}
+          onClick={() =>
+            navigate({ to: "/search", search: { q, page: Math.max(1, Math.floor(page)) + 1 } })
+          }
+        >
+          {lang === "hi" ? "अगला" : "Next"}
+          <ChevronRight />
+        </Button>
+      </nav>
     </div>
   );
 }

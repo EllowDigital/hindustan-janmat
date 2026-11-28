@@ -33,6 +33,8 @@ use the editor.
 
 ## Project rules
 
+- First-admin setup accepts only the server-configured owner email and uses service-only serialized database claims; this prevents public self-promotion and concurrent bootstrap races. Passwords are set solely through Supabase email invitations, never returned by setup.
+
 - News content lives only in `src/data/news.ts` behind query helpers (getLatest, getByCategory…); components never import raw arrays — so the data layer can be swapped for a database later.
 - Interface language (`src/lib/i18n.tsx` + `src/lib/translations.ts`, persisted in localStorage) is separate from article content language (`Article.lang` / `translations`, resolved via `getContent`) — UI chrome and article text change independently.
 - Language preference is read in useEffect, never during render — avoids SSR hydration mismatches.
@@ -42,3 +44,7 @@ use the editor.
 - Article body content is structured Tiptap JSON with normalized media IDs, never untrusted HTML; this supports safe rendering and asset-usage protection.
 - Scheduled publication uses one bounded hourly PostgreSQL-only job; this avoids external callbacks and paid scheduling dependencies.
 - Public query loaders use an anonymous server-function DTO and the news helper boundary, with request-scoped data passed to helpers; this avoids global SSR content state and private-data reads.
+- Cloudinary uploads use signed authenticated presets with provider-side size/duration guards and atomic metadata finalization; signed transformed delivery URLs preserve private originals and optimize publication media.
+- Public category DTOs retain database slugs rather than filtering to navigation constants; newly created active sections must remain readable.
+- Publication branding uses foreign-key media references and reference-protected deletion; settings JSON must not become an untracked media store.
+- Analytics aggregate date ranges inside PostgreSQL, while public counts and contact writes use bounded hourly buckets; limits are approximate and must not be represented as anti-bot guarantees.

@@ -1,5 +1,15 @@
 # Phase 2 and Phase 3
 
+- [ ] Repair and verify Cloudinary presets; add aggregate editorial/contact/search analytics; paginate public sections and full-site search; add bilingual AI SEO suggestions and verify available flows.
+
+- [x] Renew audit; implement atomic finalization, provider enforcement, media pickers/metadata, translation drafts, structured public rendering, contact form, aggregate analytics and branding; verify 32 assertions, public contact readback and 21 responsive page checks; update report.
+- [ ] Complete authenticated media/editorial/role-matrix verification — blocked by external Supabase session minting being unavailable.
+- [ ] Finish public pagination/search/trending, author/gallery/video workflows, author photos, replacement and full SEO defaults — implementation remains unfinished; see report.
+
+- [x] Add owner-email-restricted, serialized first-admin invitation and private password setup; verify unauthorized setup and missing-link rejection on desktop/mobile (14 tests passed).
+- [x] Configure FIRST_ADMIN_EMAIL, send the approved testing Super Admin invitation, and verify active profile, trusted role and completed bootstrap.
+- [ ] Verify invitation inbox receipt, private password completion and authenticated CMS sign-in — waits on the owner opening their private email link.
+
 - [x] Audit existing routes, shared layout, content helpers, connection, live tables, privileges and provider limits.
 - [x] Confirm staff profiles are required; retain existing profile and separate trusted-role tables.
 - [x] Confirm all 16 live tables have RLS; private contacts/audits and direct role/activation restrictions exist.
@@ -15,6 +25,6 @@
 - [ ] Integrate public pages through content helpers; production empty states, no fake news fallback.
 - [ ] Verify role matrix, provider flows, CMS publishing, public visibility and mobile layouts; deliver detailed report.
 
-External verification dependency: no staff accounts currently exist. The first super-admin must be an explicitly approved account. Hosted Auth configuration, Cloudinary upload presets and deployment adapters need verification before production readiness can be claimed.
+External verification dependency: the explicitly approved first testing Super Admin is active and its invitation was accepted by Supabase. Inbox receipt, private password completion, hosted Auth redirect configuration, deployment adapters and full authenticated Cloudinary/CMS workflows need verification before production readiness can be claimed.
 
 Scheduling is deliberately paused. Remaining unchecked work is not complete; see the status report for implementation gaps and external verification dependencies.

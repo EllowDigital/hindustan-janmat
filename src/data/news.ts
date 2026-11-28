@@ -12,6 +12,7 @@ import kanpur from "@/assets/news-kanpur.jpg";
 import film from "@/assets/news-film.jpg";
 import tech from "@/assets/news-tech.jpg";
 import type { Lang, TranslationKey } from "@/lib/translations";
+import type { ArticleNode } from "@/lib/cms/content";
 
 export type CategorySlug =
   | "national"
@@ -59,7 +60,12 @@ export const navItems: NavItem[] = [
  * Article content language is independent of interface language.
  * `translations` is reserved for future bilingual records.
  */
-export type ArticleContent = { title: string; excerpt: string; body: string[] };
+export type ArticleContent = {
+  title: string;
+  excerpt: string;
+  body: string[];
+  structuredBody?: ArticleNode[];
+};
 export type Article = ArticleContent & {
   translationGroup?: string;
   seoTitle?: string;
@@ -68,10 +74,12 @@ export type Article = ArticleContent & {
   slug: string;
   lang: Lang;
   translations?: Partial<Record<Lang, ArticleContent>>;
-  category: CategorySlug;
-  tags: CategorySlug[];
+  category: string;
+  tags: string[];
   image: string;
   imageAlt: string;
+  imageCaption?: string;
+  imageCredit?: string;
   author: string;
   location: string;
   publishedAt: string; // ISO
@@ -89,7 +97,13 @@ export function getContent(a: Article, preferred: Lang): ArticleContent & { lang
   const tr = a.translations?.[preferred];
   return tr
     ? { ...tr, lang: preferred }
-    : { title: a.title, excerpt: a.excerpt, body: a.body, lang: a.lang };
+    : {
+        title: a.title,
+        excerpt: a.excerpt,
+        body: a.body,
+        ...(a.structuredBody ? { structuredBody: a.structuredBody } : {}),
+        lang: a.lang,
+      };
 }
 
 const body = (lead: string): string[] => [
@@ -540,12 +554,12 @@ export const getTrending = (limit = 6, source?: Article[]) =>
     .filter((x) => !x.isVideo)
     .sort((x, y) => y.views - x.views)
     .slice(0, limit);
-export const getByCategory = (slug: CategorySlug, limit?: number, source?: Article[]) => {
+export const getByCategory = (slug: string, limit?: number, source?: Article[]) => {
   const list = sorted(source).filter((x) => !x.isVideo && x.tags.includes(slug));
   return limit ? list.slice(0, limit) : list;
 };
-export const getBySlug = (slug: string, source?: Article[]) =>
-  sorted(source).find((x) => x.slug === slug);
+export const getBySlug = (slug: string, source?: Article[], language?: Lang) =>
+  sorted(source).find((x) => x.slug === slug && (!language || x.lang === language));
 export const isCategorySlug = (s: string): s is CategorySlug => s in categories;
 export const searchArticles = (q: string, source?: Article[]) => {
   const term = q.trim().toLowerCase();
@@ -556,8 +570,8 @@ export const searchArticles = (q: string, source?: Article[]) => {
       x.excerpt,
       x.location,
       x.author,
-      categories[x.category].label.hi,
-      categories[x.category].label.en,
+      isCategorySlug(x.category) ? categories[x.category].label.hi : x.category,
+      isCategorySlug(x.category) ? categories[x.category].label.en : x.category,
     ].some((f) => f.toLowerCase().includes(term)),
   );
 };

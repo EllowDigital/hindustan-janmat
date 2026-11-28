@@ -7,6 +7,8 @@ import { useLang } from "@/lib/i18n";
 import type { Lang } from "@/lib/translations";
 import { cn } from "@/lib/utils";
 import { SearchDialog } from "./SearchDialog";
+import { useQuery } from "@tanstack/react-query";
+import { publicationOptions } from "@/data/publication";
 
 function LanguageSwitcher({ className }: { className?: string }) {
   const { lang, setLang, t } = useLang();
@@ -64,7 +66,8 @@ export function NavLinks({
   className?: string;
   itemClassName?: string;
 }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const publication = useQuery(publicationOptions).data;
   return (
     <ul className={className}>
       {navItems.map((item) => (
@@ -92,12 +95,42 @@ export function NavLinks({
           )}
         </li>
       ))}
+      {publication?.categories
+        .filter((c) => !navItems.some((item) => item.slug === c.slug))
+        .map((c) => (
+          <li key={c.id}>
+            <Link
+              to="/category/$slug"
+              params={{ slug: c.slug }}
+              onClick={onNavigate}
+              className={itemClassName}
+              activeProps={{ "data-active": "true" }}
+            >
+              {lang === "hi" ? c.name_hi : c.name_en}
+            </Link>
+          </li>
+        ))}
     </ul>
   );
 }
 
 export function Header() {
-  const { t } = useLang();
+  const { t, setLang } = useLang();
+  const settings = useQuery(publicationOptions).data?.settings;
+  useEffect(() => {
+    if (settings?.default_language && !localStorage.getItem("hj-ui-lang"))
+      setLang(settings.default_language);
+  }, [settings?.default_language, setLang]);
+  useEffect(() => {
+    if (!settings?.favicon_url) return;
+    const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (!icon) return;
+    const previous = icon.href;
+    icon.href = settings.favicon_url;
+    return () => {
+      icon.href = previous;
+    };
+  }, [settings?.favicon_url]);
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -138,16 +171,23 @@ export function Header() {
           to="/"
           className="flex flex-1 flex-col items-center text-center lg:items-start lg:text-left"
         >
+          {settings?.logo_url && (
+            <img
+              src={settings.logo_url}
+              alt={settings.name_en}
+              className="mb-2 h-12 w-auto max-w-40 object-contain"
+            />
+          )}
           <span className="font-display text-3xl font-bold leading-none text-primary sm:text-4xl md:text-5xl">
-            {t("brandHi")}
+            {settings?.name_hi ?? t("brandHi")}
           </span>
           <span className="mt-1.5 font-serif text-xs font-bold tracking-[0.35em] text-navy sm:text-sm">
-            {t("brandEn")}
+            {settings?.name_en ?? t("brandEn")}
           </span>
         </Link>
 
         <p className="hidden max-w-xs border-l-2 border-primary pl-4 font-serif text-base italic text-muted-foreground lg:block">
-          {t("tagline")}
+          {settings?.tagline ?? t("tagline")}
         </p>
 
         <button
