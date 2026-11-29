@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, redirect } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { NewsCard } from "@/components/news/NewsCard";
 import { SectionHeader } from "@/components/news/SectionHeader";

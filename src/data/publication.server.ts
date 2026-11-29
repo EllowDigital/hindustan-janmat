@@ -72,7 +72,7 @@ export async function readPublication(
       config: "simple",
       type: "plain",
     });
-  const [articles, categories, authors, breaking, settings] = await Promise.all([
+  const [initialArticles, categories, authors, breaking, settings] = await Promise.all([
     articleQuery,
     db.from("categories").select("id,slug,name_hi,name_en").eq("is_active", true).limit(200),
     db.from("authors").select("id,name_hi,name_en").eq("is_active", true).limit(200),
@@ -89,6 +89,12 @@ export async function readPublication(
       .eq("setting_key", "publication")
       .maybeSingle(),
   ]);
+  let articles = initialArticles;
+  if (initialArticles.error?.code === 'PGRST103') {
+    const first = await articleQuery.range(0, 0);
+    if (first.error) throw new Error('Published news could not be loaded.');
+    articles = { ...first, data: [] };
+  }
   if (articles.error || categories.error || authors.error || breaking.error || settings.error)
     throw new Error("Published news could not be loaded.");
   const articleIds = articles.data.map((a) => a.id);

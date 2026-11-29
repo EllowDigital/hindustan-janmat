@@ -1,10 +1,11 @@
 # Phase 2 and Phase 3
 
-- [ ] Repair and verify Cloudinary presets; add aggregate editorial/contact/search analytics; paginate public sections and full-site search; add bilingual AI SEO suggestions and verify available flows.
+- [x] Restore and verify both Cloudinary presets; add daily aggregate editorial/contact/search counters, indexed full-site search and 12-story pagination, editor-controlled bilingual AI SEO; 42 tests passed, real published search verified and AI generation checked.
+- [ ] Verify signed-in SEO apply/save, analytics screen and CMS upload — blocked by externally managed Supabase session minting being unavailable.
 
 - [x] Renew audit; implement atomic finalization, provider enforcement, media pickers/metadata, translation drafts, structured public rendering, contact form, aggregate analytics and branding; verify 32 assertions, public contact readback and 21 responsive page checks; update report.
 - [ ] Complete authenticated media/editorial/role-matrix verification — blocked by external Supabase session minting being unavailable.
-- [ ] Finish public pagination/search/trending, author/gallery/video workflows, author photos, replacement and full SEO defaults — implementation remains unfinished; see report.
+- [ ] Finish readership-based trending, author/gallery/video workflows, author photos, replacement and full SEO defaults — implementation remains unfinished; see report.
 
 - [x] Add owner-email-restricted, serialized first-admin invitation and private password setup; verify unauthorized setup and missing-link rejection on desktop/mobile (14 tests passed).
 - [x] Configure FIRST_ADMIN_EMAIL, send the approved testing Super Admin invitation, and verify active profile, trusted role and completed bootstrap.
