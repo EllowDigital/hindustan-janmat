@@ -66,11 +66,18 @@ function ArticlePage() {
   const translatedSlug = a.lang !== lang ? a.translations?.[lang]?.slug : undefined;
   useEffect(() => {
     if (translatedSlug)
-      void navigate({ to: "/article/$slug", params: { slug: translatedSlug }, search: { lang }, replace: true });
+      void navigate({
+        to: "/article/$slug",
+        params: { slug: translatedSlug },
+        search: { lang },
+        replace: true,
+      });
   }, [translatedSlug, lang, navigate]);
   const c = getContent(a, a.lang);
   const related = getByCategory(a.category, 8, articles)
-    .filter((x) => x.id !== a.id && (!a.translationGroup || x.translationGroup !== a.translationGroup))
+    .filter(
+      (x) => x.id !== a.id && (!a.translationGroup || x.translationGroup !== a.translationGroup),
+    )
     .slice(0, 3);
 
   if (a.lang !== lang)

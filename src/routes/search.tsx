@@ -13,13 +13,20 @@ import { LocationFilter } from "@/components/news/LocationFilter";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/search")({
-  validateSearch: (s: Record<string, unknown>): { q?: string; page?: number; state?: string; city?: string } => ({
+  validateSearch: (
+    s: Record<string, unknown>,
+  ): { q?: string; page?: number; state?: string; city?: string } => ({
     ...(typeof s["state"] === "string" && s["state"] ? { state: s["state"].slice(0, 80) } : {}),
     ...(typeof s["city"] === "string" && s["city"] ? { city: s["city"].slice(0, 80) } : {}),
     q: typeof s["q"] === "string" ? s["q"] : "",
     page: Number(s["page"]) || 1,
   }),
-  loaderDeps: ({ search }) => ({ q: search.q ?? "", page: search.page ?? 1, state: search.state, city: search.city }),
+  loaderDeps: ({ search }) => ({
+    q: search.q ?? "",
+    page: search.page ?? 1,
+    state: search.state,
+    city: search.city,
+  }),
   loader: async ({ context, deps }) => {
     await context.queryClient.ensureQueryData(publicationOptions(storedLang()));
     return listPublished({
@@ -67,7 +74,15 @@ function SearchPage() {
     if (value.trim()) {
       void record().catch(() => {});
     }
-    navigate({ to: "/search", search: { q: value.trim().slice(0, 120), page: 1, state: state || undefined, city: city || undefined } });
+    navigate({
+      to: "/search",
+      search: {
+        q: value.trim().slice(0, 120),
+        page: 1,
+        state: state || undefined,
+        city: city || undefined,
+      },
+    });
   };
   return (
     <div className="container-news py-8">
@@ -95,7 +110,9 @@ function SearchPage() {
           })
         }
       />
-      {(q || state) && results.length === 0 && <p className="text-muted-foreground">{t("noResults")}</p>}
+      {(q || state) && results.length === 0 && (
+        <p className="text-muted-foreground">{t("noResults")}</p>
+      )}
       {(q || state) && (
         <p className="mb-5 text-sm text-muted-foreground">
           {result.total} {t("stories")}
@@ -114,7 +131,15 @@ function SearchPage() {
           variant="outline"
           disabled={page <= 1}
           onClick={() =>
-            navigate({ to: "/search", search: { q, state: state || undefined, city: city || undefined, page: Math.max(1, Math.floor(page)) - 1 } })
+            navigate({
+              to: "/search",
+              search: {
+                q,
+                state: state || undefined,
+                city: city || undefined,
+                page: Math.max(1, Math.floor(page)) - 1,
+              },
+            })
           }
         >
           <ChevronLeft />
@@ -127,7 +152,15 @@ function SearchPage() {
           variant="outline"
           disabled={page * result.pageSize >= result.total}
           onClick={() =>
-            navigate({ to: "/search", search: { q, state: state || undefined, city: city || undefined, page: Math.max(1, Math.floor(page)) + 1 } })
+            navigate({
+              to: "/search",
+              search: {
+                q,
+                state: state || undefined,
+                city: city || undefined,
+                page: Math.max(1, Math.floor(page)) + 1,
+              },
+            })
           }
         >
           {lang === "hi" ? "अगला" : "Next"}

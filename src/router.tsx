@@ -12,8 +12,12 @@ export const getRouter = () => {
     scrollRestoration: true,
     // Lets Query own freshness; set caching defaults on the QueryClient, not the router.
     defaultPreloadStaleTime: 0,
-    dehydrate: () => ({ queryState: JSON.stringify(dehydrate(queryClient,{shouldDehydrateMutation:()=>false})) }),
-    hydrate: (state) => { hydrate(queryClient, JSON.parse(state.queryState)); },
+    dehydrate: () => ({
+      queryState: JSON.stringify(dehydrate(queryClient, { shouldDehydrateMutation: () => false })),
+    }),
+    hydrate: (state) => {
+      hydrate(queryClient, JSON.parse(state.queryState));
+    },
   });
 
   return router;

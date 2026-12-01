@@ -12,7 +12,9 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export const Route = createFileRoute("/category/$slug")({
-  validateSearch: (s: Record<string, unknown>): { page?: number; state?: string; city?: string } => ({
+  validateSearch: (
+    s: Record<string, unknown>,
+  ): { page?: number; state?: string; city?: string } => ({
     ...(typeof s["state"] === "string" && s["state"] ? { state: s["state"].slice(0, 80) } : {}),
     ...(typeof s["city"] === "string" && s["city"] ? { city: s["city"].slice(0, 80) } : {}),
     page: Number(s["page"]) || 1,
@@ -59,7 +61,11 @@ export const Route = createFileRoute("/category/$slug")({
 function CategoryPage() {
   const { slug, category, ...initial } = Route.useLoaderData();
   const { page = 1, state = "", city = "" } = Route.useSearch();
-  const { articles: list, total, pageSize } = usePublishedList(
+  const {
+    articles: list,
+    total,
+    pageSize,
+  } = usePublishedList(
     {
       category: slug,
       page: Math.max(1, Math.floor(page)),
@@ -97,7 +103,11 @@ function CategoryPage() {
           navigate({
             to: "/category/$slug",
             params: { slug },
-            search: { page: 1, ...(next.state ? { state: next.state } : {}), ...(next.city ? { city: next.city } : {}) },
+            search: {
+              page: 1,
+              ...(next.state ? { state: next.state } : {}),
+              ...(next.city ? { city: next.city } : {}),
+            },
           })
         }
       />
@@ -126,7 +136,11 @@ function CategoryPage() {
             navigate({
               to: "/category/$slug",
               params: { slug },
-              search: { state: state || undefined, city: city || undefined, page: Math.max(1, Math.floor(page)) - 1 },
+              search: {
+                state: state || undefined,
+                city: city || undefined,
+                page: Math.max(1, Math.floor(page)) - 1,
+              },
             })
           }
         >
@@ -143,7 +157,11 @@ function CategoryPage() {
             navigate({
               to: "/category/$slug",
               params: { slug },
-              search: { state: state || undefined, city: city || undefined, page: Math.max(1, Math.floor(page)) + 1 },
+              search: {
+                state: state || undefined,
+                city: city || undefined,
+                page: Math.max(1, Math.floor(page)) + 1,
+              },
             })
           }
         >

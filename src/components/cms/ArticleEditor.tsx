@@ -328,7 +328,9 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
               >
                 <option value="">Choose state</option>
                 {indianStates.map((s) => (
-                  <option key={s} value={s}>{s}</option>
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
                 ))}
               </select>
             </Label>
@@ -347,7 +349,9 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
                 >
                   <option value="">Choose city</option>
                   {upCities.map((c) => (
-                    <option key={c} value={c}>{c}</option>
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
                   ))}
                 </select>
               ) : (

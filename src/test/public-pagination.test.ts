@@ -44,7 +44,7 @@ vi.mock("@supabase/supabase-js", () => ({
         },
         then: (resolve: (value: unknown) => unknown) =>
           resolve({
-            error: table==='articles'&&fixture.from>=110?{code:'PGRST103'}:null,
+            error: table === "articles" && fixture.from >= 110 ? { code: "PGRST103" } : null,
             data:
               table === "articles"
                 ? fixture.records.slice(fixture.from, fixture.to + 1)
@@ -81,8 +81,8 @@ describe("Complete published-news pagination", () => {
     expect(fixture.term).toBe("library");
     expect(fixture.from).toBe(12);
   });
-  it('handles a database out-of-range response without losing the total',async()=>{
-    const page=await readPublication({page:100,pageSize:12});
+  it("handles a database out-of-range response without losing the total", async () => {
+    const page = await readPublication({ page: 100, pageSize: 12 });
     expect(page.articles).toEqual([]);
     expect(page.total).toBe(110);
   });

@@ -25,7 +25,9 @@ export function LocationFilter({
         >
           <option value="">{hi ? "सभी राज्य" : "All states"}</option>
           {indianStates.map((s) => (
-            <option key={s} value={s}>{s}</option>
+            <option key={s} value={s}>
+              {s}
+            </option>
           ))}
         </select>
       </label>
@@ -33,10 +35,16 @@ export function LocationFilter({
         <label className="grid gap-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           {hi ? "शहर" : "City"}
           {state === UP ? (
-            <select className={field} value={city} onChange={(e) => onChange({ state, city: e.target.value })}>
+            <select
+              className={field}
+              value={city}
+              onChange={(e) => onChange({ state, city: e.target.value })}
+            >
               <option value="">{hi ? "सभी शहर" : "All cities"}</option>
               {upCities.map((c) => (
-                <option key={c} value={c}>{c}</option>
+                <option key={c} value={c}>
+                  {c}
+                </option>
               ))}
             </select>
           ) : (
@@ -49,7 +57,8 @@ export function LocationFilter({
                 if (e.key === "Enter") onChange({ state, city: e.currentTarget.value.trim() });
               }}
               onBlur={(e) => {
-                if (e.currentTarget.value.trim() !== city) onChange({ state, city: e.currentTarget.value.trim() });
+                if (e.currentTarget.value.trim() !== city)
+                  onChange({ state, city: e.currentTarget.value.trim() });
               }}
             />
           )}

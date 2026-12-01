@@ -94,9 +94,9 @@ export async function readPublication(
       .maybeSingle(),
   ]);
   let articles = initialArticles;
-  if (initialArticles.error?.code === 'PGRST103') {
+  if (initialArticles.error?.code === "PGRST103") {
     const first = await articleQuery.range(0, 0);
-    if (first.error) throw new Error('Published news could not be loaded.');
+    if (first.error) throw new Error("Published news could not be loaded.");
     articles = { ...first, data: [] };
   }
   if (articles.error || categories.error || authors.error || breaking.error || settings.error)
