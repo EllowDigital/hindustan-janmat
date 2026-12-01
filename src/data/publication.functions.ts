@@ -1,9 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { readPublication } from "./publication.server";
-export const getPublication = createServerFn({ method: "GET" }).handler(async () =>
-  readPublication(),
-);
+export const getPublication = createServerFn({ method: "GET" })
+  .inputValidator(z.object({ lang: z.enum(["hi", "en"]).default("hi") }))
+  .handler(async ({ data }) => readPublication({ lang: data.lang }));
 export const getPublishedArticle = createServerFn({ method: "GET" })
   .inputValidator(
     z.object({ slug: z.string().min(1).max(300), lang: z.enum(["hi", "en"]).optional() }),

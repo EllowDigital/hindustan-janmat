@@ -9,6 +9,8 @@ export async function readPublication(
     slug?: string;
     lang?: "hi" | "en";
     group?: string;
+    state?: string;
+    city?: string;
     q?: string;
     category?: string;
     page?: number;
@@ -55,7 +57,7 @@ export async function readPublication(
   let articleQuery = db
     .from("articles")
     .select(
-      "id,slug,language,title,subtitle,excerpt,content,category_id,author_id,featured_media_id,social_media_id,translation_group_id,published_at,is_featured,is_breaking,seo_title,seo_description",
+      "id,slug,language,title,subtitle,excerpt,content,category_id,author_id,featured_media_id,social_media_id,translation_group_id,location_state,location_city,published_at,is_featured,is_breaking,seo_title,seo_description",
       { count: "exact" },
     )
     .eq("status", "published")
@@ -66,6 +68,8 @@ export async function readPublication(
   if (filter.slug) articleQuery = articleQuery.eq("slug", filter.slug);
   if (filter.lang) articleQuery = articleQuery.eq("language", filter.lang);
   if (filter.group) articleQuery = articleQuery.eq("translation_group_id", filter.group);
+  if (filter.state) articleQuery = articleQuery.eq("location_state", filter.state);
+  if (filter.city) articleQuery = articleQuery.eq("location_city", filter.city);
   if (categoryId) articleQuery = articleQuery.eq("category_id", categoryId);
   if (filter.q?.trim())
     articleQuery = articleQuery.textSearch("search_vector", filter.q.trim(), {
@@ -197,7 +201,7 @@ export async function readPublication(
       imageCredit: image?.credit ?? "",
       imageAlt: (a.language === "hi" ? image?.alt_text_hi : image?.alt_text_en) ?? "",
       author: (a.language === "hi" ? author?.name_hi : author?.name_en) ?? "",
-      location: "",
+      location: [a.location_city, a.location_state].filter(Boolean).join(", "),
       publishedAt: a.published_at,
       readMins: Math.max(1, Math.ceil(body.join(" ").length / 1000)),
       isFeatured: a.is_featured,
@@ -220,6 +224,7 @@ export async function readPublication(
     if (opposite)
       a.translations = {
         [opposite.lang]: {
+          slug: opposite.slug,
           title: opposite.title,
           excerpt: opposite.excerpt,
           body: opposite.body,

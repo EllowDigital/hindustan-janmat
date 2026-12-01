@@ -20,6 +20,7 @@ import { Textarea } from "@/components/ui/textarea";
 
 import { suggestSeo } from "@/lib/cms/seo-ai.functions";
 import { Sparkles } from "lucide-react";
+import { indianStates, upCities, UP, type LocationScope } from "@/data/locations";
 
 type Status = "draft" | "in_review" | "scheduled" | "published" | "archived";
 export function ArticleEditor({ articleId }: { articleId?: string }) {
@@ -52,6 +53,9 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
     [slug, setSlug] = useState(""),
     [excerpt, setExcerpt] = useState(""),
     [category, setCategory] = useState(""),
+    [scope, setScope] = useState<LocationScope>("none"),
+    [locState, setLocState] = useState(""),
+    [locCity, setLocCity] = useState(""),
     [author, setAuthor] = useState(""),
     [seoTitle, setSeoTitle] = useState(""),
     [seoDescription, setSeoDescription] = useState(""),
@@ -96,6 +100,9 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
     setSlug(a.slug);
     setExcerpt(a.excerpt ?? "");
     setCategory(a.category_id);
+    setScope((a.location_scope as LocationScope) ?? "none");
+    setLocState(a.location_state ?? "");
+    setLocCity(a.location_city ?? "");
     setAuthor(a.author_id ?? "");
     setSeoTitle(a.seo_title ?? "");
     setSeoDescription(a.seo_description ?? "");
@@ -161,6 +168,9 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
           excerpt,
           content: { version: 1, blocks: (content.content ?? []) as Record<string, unknown>[] },
           category_id: category,
+          location_scope: scope,
+          location_state: scope === "none" ? null : locState || null,
+          location_city: scope === "city" ? locCity.trim() || null : null,
           author_id: author || null,
           featured_media_id: featuredMedia,
           social_media_id: socialMedia,
@@ -287,6 +297,74 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
             className="mt-2"
           />
         </div>
+        <fieldset className="grid gap-4 border border-border p-4 md:grid-cols-3">
+          <legend className="px-1 text-sm font-semibold">News location</legend>
+          <Label>
+            Location type
+            <select
+              value={scope}
+              onChange={(e) => {
+                setScope(e.target.value as LocationScope);
+                setDirty(true);
+              }}
+              className="mt-2 w-full border border-border bg-background p-2"
+            >
+              <option value="none">No specific location</option>
+              <option value="state">State-level news</option>
+              <option value="city">City-level news</option>
+            </select>
+          </Label>
+          {scope !== "none" && (
+            <Label>
+              State
+              <select
+                value={locState}
+                onChange={(e) => {
+                  setLocState(e.target.value);
+                  setLocCity("");
+                  setDirty(true);
+                }}
+                className="mt-2 w-full border border-border bg-background p-2"
+              >
+                <option value="">Choose state</option>
+                {indianStates.map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+            </Label>
+          )}
+          {scope === "city" && (
+            <Label>
+              City
+              {locState === UP ? (
+                <select
+                  value={locCity}
+                  onChange={(e) => {
+                    setLocCity(e.target.value);
+                    setDirty(true);
+                  }}
+                  className="mt-2 w-full border border-border bg-background p-2"
+                >
+                  <option value="">Choose city</option>
+                  {upCities.map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
+              ) : (
+                <Input
+                  value={locCity}
+                  maxLength={80}
+                  placeholder="City name"
+                  onChange={(e) => {
+                    setLocCity(e.target.value);
+                    setDirty(true);
+                  }}
+                  className="mt-2"
+                />
+              )}
+            </Label>
+          )}
+        </fieldset>
         <div className="grid gap-4 md:grid-cols-2">
           <Label>
             Category

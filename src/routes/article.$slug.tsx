@@ -1,11 +1,11 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { PlayCircle } from "lucide-react";
 import { CategoryLabel } from "@/components/news/CategoryLabel";
 import { NewsCard } from "@/components/news/NewsCard";
 import { SectionHeader } from "@/components/news/SectionHeader";
 import { TrendingList } from "@/components/news/TrendingList";
 import { formatDate, getBySlug, getByCategory, getContent, getTrending } from "@/data/news";
-import { useLang } from "@/lib/i18n";
+import { storedLang, useLang } from "@/lib/i18n";
 import { publicationOptions, usePublication } from "@/data/publication";
 import { getPublishedArticle } from "@/data/publication.functions";
 import { ArticleBody } from "@/components/news/ArticleBody";
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/article/$slug")({
     search["lang"] === "hi" || search["lang"] === "en" ? { lang: search["lang"] } : {},
   loaderDeps: ({ search }) => search,
   loader: async ({ params, context, deps }) => {
-    await context.queryClient.ensureQueryData(publicationOptions);
+    await context.queryClient.ensureQueryData(publicationOptions(storedLang()));
     const article = await getPublishedArticle({ data: { slug: params.slug, ...deps } });
     if (!article) throw notFound();
     return { slug: article.slug, article };
@@ -62,11 +62,36 @@ function ArticlePage() {
       /* Storage may be disabled; do not count repeatedly. */
     }
   }, [a.id, record]);
-  const c = getContent(a, lang);
+  const navigate = useNavigate();
+  const translatedSlug = a.lang !== lang ? a.translations?.[lang]?.slug : undefined;
+  useEffect(() => {
+    if (translatedSlug)
+      void navigate({ to: "/article/$slug", params: { slug: translatedSlug }, search: { lang }, replace: true });
+  }, [translatedSlug, lang, navigate]);
+  const c = getContent(a, a.lang);
   const related = getByCategory(a.category, 8, articles)
-    .filter((x) => x.id !== a.id)
+    .filter((x) => x.id !== a.id && (!a.translationGroup || x.translationGroup !== a.translationGroup))
     .slice(0, 3);
 
+  if (a.lang !== lang)
+    return (
+      <div className="container-news py-16 text-center">
+        <p className="text-lg">
+          {translatedSlug
+            ? lang === "hi"
+              ? "हिन्दी संस्करण खुल रहा है…"
+              : "Opening the English version…"
+            : lang === "hi"
+              ? "यह ख़बर अभी हिन्दी में उपलब्ध नहीं है।"
+              : "This story is not available in English yet."}
+        </p>
+        {!translatedSlug && (
+          <Link to="/" className="mt-4 inline-block font-semibold text-primary underline">
+            {t("nav_home")}
+          </Link>
+        )}
+      </div>
+    );
   return (
     <div className="container-news py-8">
       <div className="grid gap-10 lg:grid-cols-12">

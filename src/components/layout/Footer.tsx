@@ -17,7 +17,7 @@ const citySlugs: CategorySlug[] = ["uttar-pradesh", "lucknow", "kanpur"];
 
 export function Footer() {
   const { t, lang } = useLang();
-  const settings = useQuery(publicationOptions).data?.settings;
+  const settings = useQuery(publicationOptions(lang)).data?.settings;
   const col = (title: string, slugs: CategorySlug[]) => (
     <div>
       <h3 className="mb-3 border-b border-navy-foreground/20 pb-2 font-sans text-xs font-bold uppercase tracking-widest text-navy-foreground/60">

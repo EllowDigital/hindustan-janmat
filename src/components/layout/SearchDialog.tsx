@@ -28,8 +28,8 @@ export function SearchDialog({
     return () => clearTimeout(timer);
   }, [q]);
   const publication = useQuery({
-    queryKey: ["search-suggestions", query],
-    queryFn: () => listPublished({ data: { q: query, page: 1 } }),
+    queryKey: ["search-suggestions", lang, query],
+    queryFn: () => listPublished({ data: { q: query, page: 1, lang } }),
     enabled: open && Boolean(query),
   });
   const results = (publication.data?.articles ?? []).slice(0, 5);

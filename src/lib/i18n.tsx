@@ -3,6 +3,13 @@ import { dictionary, type Lang, type TranslationKey } from "./translations";
 
 const STORAGE_KEY = "hj-ui-lang";
 
+/** Saved language for client-side loaders; the server always renders Hindi first. */
+export function storedLang(): Lang {
+  if (typeof window === "undefined") return "hi";
+  const saved = window.localStorage.getItem(STORAGE_KEY);
+  return saved === "en" ? "en" : "hi";
+}
+
 type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: (k: TranslationKey) => string };
 
 const LanguageContext = createContext<Ctx | null>(null);

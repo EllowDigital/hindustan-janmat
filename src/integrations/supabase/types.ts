@@ -167,6 +167,9 @@ export type Database = {
           is_breaking: boolean
           is_featured: boolean
           language: string
+          location_city: string | null
+          location_scope: string
+          location_state: string | null
           published_at: string | null
           scheduled_at: string | null
           search_vector: unknown
@@ -194,6 +197,9 @@ export type Database = {
           is_breaking?: boolean
           is_featured?: boolean
           language: string
+          location_city?: string | null
+          location_scope?: string
+          location_state?: string | null
           published_at?: string | null
           scheduled_at?: string | null
           search_vector?: unknown
@@ -221,6 +227,9 @@ export type Database = {
           is_breaking?: boolean
           is_featured?: boolean
           language?: string
+          location_city?: string | null
+          location_scope?: string
+          location_state?: string | null
           published_at?: string | null
           scheduled_at?: string | null
           search_vector?: unknown

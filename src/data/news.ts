@@ -61,6 +61,7 @@ export const navItems: NavItem[] = [
  * `translations` is reserved for future bilingual records.
  */
 export type ArticleContent = {
+  slug?: string;
   title: string;
   excerpt: string;
   body: string[];
