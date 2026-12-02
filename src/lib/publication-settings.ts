@@ -4,6 +4,7 @@ export const publicationSchema = z.object({
   favicon_media_id: z.string().uuid().nullable().default(null),
   social_links: z
     .record(
+      z.string(),
       z
         .string()
         .url()

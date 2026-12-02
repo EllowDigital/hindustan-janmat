@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/search")({
   validateSearch: (
     s: Record<string, unknown>,
-  ): { q?: string; page?: number; state?: string; city?: string } => ({
+  ): { q?: string; page?: number; state?: string | undefined; city?: string | undefined } => ({
     ...(typeof s["state"] === "string" && s["state"] ? { state: s["state"].slice(0, 80) } : {}),
     ...(typeof s["city"] === "string" && s["city"] ? { city: s["city"].slice(0, 80) } : {}),
     q: typeof s["q"] === "string" ? s["q"] : "",

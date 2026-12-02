@@ -120,7 +120,7 @@ export const saveRecord = createServerFn({ method: "POST" })
   .inputValidator(
     z.object({
       table: z.enum(["categories", "tags", "authors", "breaking_news"]),
-      record: z.record(z.unknown()),
+      record: z.record(z.string(), z.unknown()),
     }),
   )
   .handler(async ({ data, context }) => {

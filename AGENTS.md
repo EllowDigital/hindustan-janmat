@@ -52,3 +52,5 @@ use the editor.
 - Public section/search queries paginate before DTO rendering and search an indexed simple-language article vector; out-of-range requests return empty rows safely.
 - AI SEO generation runs in an editor-authorized server function through AI Gateway, with bilingual schema validation and explicit per-language application rather than automatic article writes.
 - Router dehydration transfers successful query data as JSON without mutations; server-rendered publication settings must match the browser's initial cache to prevent hydration mismatches.
+- Public article lists are fetched per interface language (query keys include lang) and never fall back to the other translation; this prevents duplicate bilingual stories.
+- Article location is location_scope/location_state/location_city on articles with column grants for public reads; state/UP-city lists live in src/data/locations.ts.

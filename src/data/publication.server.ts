@@ -238,6 +238,7 @@ export async function readPublication(
     settings: branding
       ? {
           ...branding,
+          social_links: branding.social_links as Record<string, string>,
           logo_url: delivery.get(branding.logo_media_id ?? "") ?? "",
           favicon_url: delivery.get(branding.favicon_media_id ?? "") ?? "",
         }

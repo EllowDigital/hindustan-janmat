@@ -14,7 +14,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 export const Route = createFileRoute("/category/$slug")({
   validateSearch: (
     s: Record<string, unknown>,
-  ): { page?: number; state?: string; city?: string } => ({
+  ): { page?: number; state?: string | undefined; city?: string | undefined } => ({
     ...(typeof s["state"] === "string" && s["state"] ? { state: s["state"].slice(0, 80) } : {}),
     ...(typeof s["city"] === "string" && s["city"] ? { city: s["city"].slice(0, 80) } : {}),
     page: Number(s["page"]) || 1,
