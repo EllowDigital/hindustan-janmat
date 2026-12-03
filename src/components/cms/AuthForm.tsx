@@ -25,7 +25,9 @@ export function AuthForm({ mode }: { mode: "login" | "forgot" | "reset" }) {
     void supabase.auth.getSession().then(({ data }) => {
       if (!active || !data.session) return;
       void checkAccess()
-        .then(() => active && navigate({ to: "/admin", replace: true }))
+        .then(() => {
+          if (active) void navigate({ to: "/admin", replace: true });
+        })
         .catch(() => undefined);
     });
     return () => {
