@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, redirect } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { NewsCard } from "@/components/news/NewsCard";
 import { SectionHeader } from "@/components/news/SectionHeader";
@@ -7,20 +7,36 @@ import { listPublished } from "@/data/search.functions";
 import { useServerFn } from "@tanstack/react-start";
 import { recordSearch } from "@/lib/public-submissions.functions";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useLang } from "@/lib/i18n";
-import { publicationOptions } from "@/data/publication";
+import { storedLang, useLang } from "@/lib/i18n";
+import { publicationOptions, usePublishedList } from "@/data/publication";
+import { LocationFilter } from "@/components/news/LocationFilter";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/search")({
-  validateSearch: (s: Record<string, unknown>): { q?: string; page?: number } => ({
+  validateSearch: (
+    s: Record<string, unknown>,
+  ): { q?: string; page?: number; state?: string | undefined; city?: string | undefined } => ({
+    ...(typeof s["state"] === "string" && s["state"] ? { state: s["state"].slice(0, 80) } : {}),
+    ...(typeof s["city"] === "string" && s["city"] ? { city: s["city"].slice(0, 80) } : {}),
     q: typeof s["q"] === "string" ? s["q"] : "",
     page: Number(s["page"]) || 1,
   }),
-  loaderDeps: ({ search }) => ({ q: search.q ?? "", page: search.page ?? 1 }),
+  loaderDeps: ({ search }) => ({
+    q: search.q ?? "",
+    page: search.page ?? 1,
+    state: search.state,
+    city: search.city,
+  }),
   loader: async ({ context, deps }) => {
-    await context.queryClient.ensureQueryData(publicationOptions);
+    await context.queryClient.ensureQueryData(publicationOptions(storedLang()));
     return listPublished({
-      data: { q: deps.q.slice(0, 120), page: Math.max(1, Math.floor(deps.page)) },
+      data: {
+        q: deps.q.slice(0, 120),
+        page: Math.max(1, Math.floor(deps.page)),
+        lang: storedLang(),
+        ...(deps.state ? { state: deps.state } : {}),
+        ...(deps.state && deps.city ? { city: deps.city } : {}),
+      },
     });
   },
   head: () => ({
@@ -37,9 +53,17 @@ export const Route = createFileRoute("/search")({
 });
 
 function SearchPage() {
-  const { q = "", page = 1 } = Route.useSearch();
+  const { q = "", page = 1, state = "", city = "" } = Route.useSearch();
   const { t, lang } = useLang();
-  const result = Route.useLoaderData();
+  const result = usePublishedList(
+    {
+      q: q.slice(0, 120),
+      page: Math.max(1, Math.floor(page)),
+      ...(state ? { state } : {}),
+      ...(state && city ? { city } : {}),
+    },
+    Route.useLoaderData(),
+  );
   const record = useServerFn(recordSearch);
   const navigate = useNavigate();
   const [value, setValue] = useState(q);
@@ -50,7 +74,15 @@ function SearchPage() {
     if (value.trim()) {
       void record().catch(() => {});
     }
-    navigate({ to: "/search", search: { q: value.trim().slice(0, 120), page: 1 } });
+    navigate({
+      to: "/search",
+      search: {
+        q: value.trim().slice(0, 120),
+        page: 1,
+        state: state || undefined,
+        city: city || undefined,
+      },
+    });
   };
   return (
     <div className="container-news py-8">
@@ -68,8 +100,20 @@ function SearchPage() {
           {t("search")}
         </Button>
       </form>
-      {q && results.length === 0 && <p className="text-muted-foreground">{t("noResults")}</p>}
-      {q && (
+      <LocationFilter
+        state={state}
+        city={city}
+        onChange={(next) =>
+          navigate({
+            to: "/search",
+            search: { q, page: 1, state: next.state || undefined, city: next.city || undefined },
+          })
+        }
+      />
+      {(q || state) && results.length === 0 && (
+        <p className="text-muted-foreground">{t("noResults")}</p>
+      )}
+      {(q || state) && (
         <p className="mb-5 text-sm text-muted-foreground">
           {result.total} {t("stories")}
         </p>
@@ -87,7 +131,15 @@ function SearchPage() {
           variant="outline"
           disabled={page <= 1}
           onClick={() =>
-            navigate({ to: "/search", search: { q, page: Math.max(1, Math.floor(page)) - 1 } })
+            navigate({
+              to: "/search",
+              search: {
+                q,
+                state: state || undefined,
+                city: city || undefined,
+                page: Math.max(1, Math.floor(page)) - 1,
+              },
+            })
           }
         >
           <ChevronLeft />
@@ -100,7 +152,15 @@ function SearchPage() {
           variant="outline"
           disabled={page * result.pageSize >= result.total}
           onClick={() =>
-            navigate({ to: "/search", search: { q, page: Math.max(1, Math.floor(page)) + 1 } })
+            navigate({
+              to: "/search",
+              search: {
+                q,
+                state: state || undefined,
+                city: city || undefined,
+                page: Math.max(1, Math.floor(page)) + 1,
+              },
+            })
           }
         >
           {lang === "hi" ? "अगला" : "Next"}

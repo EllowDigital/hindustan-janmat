@@ -8,11 +8,11 @@ import { TrendingList } from "@/components/news/TrendingList";
 
 import { VideoCard } from "@/components/news/VideoCard";
 import { getByCategory, getFeatured, getLatest, getTrending, getVideos } from "@/data/news";
-import { useLang } from "@/lib/i18n";
+import { storedLang, useLang } from "@/lib/i18n";
 import { publicationOptions, usePublication } from "@/data/publication";
 
 export const Route = createFileRoute("/")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(publicationOptions),
+  loader: ({ context }) => context.queryClient.ensureQueryData(publicationOptions(storedLang())),
   head: () => ({
     meta: [
       { property: "og:type", content: "website" },

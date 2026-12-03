@@ -1,0 +1,1 @@
+GRANT SELECT (location_scope, location_state, location_city) ON public.articles TO anon, authenticated;

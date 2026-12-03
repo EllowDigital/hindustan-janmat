@@ -67,7 +67,7 @@ export function NavLinks({
   itemClassName?: string;
 }) {
   const { t, lang } = useLang();
-  const publication = useQuery(publicationOptions).data;
+  const publication = useQuery(publicationOptions(lang)).data;
   return (
     <ul className={className}>
       {navItems.map((item) => (
@@ -115,8 +115,8 @@ export function NavLinks({
 }
 
 export function Header() {
-  const { t, setLang } = useLang();
-  const settings = useQuery(publicationOptions).data?.settings;
+  const { t, lang, setLang } = useLang();
+  const settings = useQuery(publicationOptions(lang)).data?.settings;
   useEffect(() => {
     if (settings?.default_language && !localStorage.getItem("hj-ui-lang"))
       setLang(settings.default_language);

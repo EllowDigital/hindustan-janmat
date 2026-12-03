@@ -19,6 +19,22 @@ export function AuthForm({ mode }: { mode: "login" | "forgot" | "reset" }) {
   const navigate = useNavigate();
   const checkAccess = useServerFn(getStaffAccess);
   useEffect(() => {
+    if (mode !== "login") return;
+    let active = true;
+    // Keep staff signed in: an existing session goes straight to the CMS until they log out.
+    void supabase.auth.getSession().then(({ data }) => {
+      if (!active || !data.session) return;
+      void checkAccess()
+        .then(() => {
+          if (active) void navigate({ to: "/admin", replace: true });
+        })
+        .catch(() => undefined);
+    });
+    return () => {
+      active = false;
+    };
+  }, [mode, checkAccess, navigate]);
+  useEffect(() => {
     if (mode !== "reset") return;
     const type = new URLSearchParams(window.location.hash.slice(1)).get("type");
     let active = true;
@@ -91,8 +107,7 @@ export function AuthForm({ mode }: { mode: "login" | "forgot" | "reset" }) {
     <div className="min-h-screen bg-secondary flex flex-col">
       <header className="border-b border-border bg-background px-6 py-5">
         <Link to="/" className="font-serif text-xl font-bold text-primary">
-          हिन्दुस्तान जनमत{" "}
-          <span className="font-sans text-xs text-muted-foreground">EDITORIAL</span>
+          हिन्दुस्तान जनमत <span className="font-sans text-xs text-muted-foreground">EDITORIAL</span>
         </Link>
       </header>
       <main className="flex flex-1 items-start justify-center px-5 pt-16 md:pt-24">

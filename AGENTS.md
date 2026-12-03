@@ -48,3 +48,9 @@ use the editor.
 - Public category DTOs retain database slugs rather than filtering to navigation constants; newly created active sections must remain readable.
 - Publication branding uses foreign-key media references and reference-protected deletion; settings JSON must not become an untracked media store.
 - Analytics aggregate date ranges inside PostgreSQL, while public counts and contact writes use bounded hourly buckets; limits are approximate and must not be represented as anti-bot guarantees.
+- Editorial/contact activity uses database triggers and daily aggregate counters only; reader search counters never store search text or visitor identities.
+- Public section/search queries paginate before DTO rendering and search an indexed simple-language article vector; out-of-range requests return empty rows safely.
+- AI SEO generation runs in an editor-authorized server function through AI Gateway, with bilingual schema validation and explicit per-language application rather than automatic article writes.
+- Router dehydration transfers successful query data as JSON without mutations; server-rendered publication settings must match the browser's initial cache to prevent hydration mismatches.
+- Public article lists are fetched per interface language (query keys include lang) and never fall back to the other translation; this prevents duplicate bilingual stories.
+- Article location is location_scope/location_state/location_city on articles with column grants for public reads; state/UP-city lists live in src/data/locations.ts.

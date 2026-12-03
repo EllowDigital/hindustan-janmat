@@ -1,26 +1,37 @@
-import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, notFound, useNavigate, redirect } from "@tanstack/react-router";
 import { NewsCard } from "@/components/news/NewsCard";
 import { SectionHeader } from "@/components/news/SectionHeader";
 import { TrendingList } from "@/components/news/TrendingList";
 import { categories, getTrending, isCategorySlug } from "@/data/news";
-import { useLang } from "@/lib/i18n";
-import { publicationOptions, usePublication } from "@/data/publication";
+import { storedLang, useLang } from "@/lib/i18n";
+import { publicationOptions, usePublication, usePublishedList } from "@/data/publication";
+import { LocationFilter } from "@/components/news/LocationFilter";
 
 import { listPublished } from "@/data/search.functions";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export const Route = createFileRoute("/category/$slug")({
-  validateSearch: (s: Record<string, unknown>): { page?: number } => ({
+  validateSearch: (
+    s: Record<string, unknown>,
+  ): { page?: number; state?: string | undefined; city?: string | undefined } => ({
+    ...(typeof s["state"] === "string" && s["state"] ? { state: s["state"].slice(0, 80) } : {}),
+    ...(typeof s["city"] === "string" && s["city"] ? { city: s["city"].slice(0, 80) } : {}),
     page: Number(s["page"]) || 1,
   }),
-  loaderDeps: ({ search }) => ({ page: search.page ?? 1 }),
+  loaderDeps: ({ search }) => ({ page: search.page ?? 1, state: search.state, city: search.city }),
   loader: async ({ params, context, deps }) => {
-    const publication = await context.queryClient.ensureQueryData(publicationOptions);
+    const publication = await context.queryClient.ensureQueryData(publicationOptions(storedLang()));
     const category = publication.categories.find((c) => c.slug === params.slug);
     if (params.slug !== "latest" && !isCategorySlug(params.slug) && !category) throw notFound();
     const result = await listPublished({
-      data: { category: params.slug, page: Math.max(1, Math.floor(deps.page)) },
+      data: {
+        category: params.slug,
+        page: Math.max(1, Math.floor(deps.page)),
+        lang: storedLang(),
+        ...(deps.state ? { state: deps.state } : {}),
+        ...(deps.state && deps.city ? { city: deps.city } : {}),
+      },
     });
     return { slug: params.slug, category, ...result };
   },
@@ -48,8 +59,21 @@ export const Route = createFileRoute("/category/$slug")({
 });
 
 function CategoryPage() {
-  const { slug, category, articles: list, total, pageSize } = Route.useLoaderData();
-  const { page = 1 } = Route.useSearch();
+  const { slug, category, ...initial } = Route.useLoaderData();
+  const { page = 1, state = "", city = "" } = Route.useSearch();
+  const {
+    articles: list,
+    total,
+    pageSize,
+  } = usePublishedList(
+    {
+      category: slug,
+      page: Math.max(1, Math.floor(page)),
+      ...(state ? { state } : {}),
+      ...(state && city ? { city } : {}),
+    },
+    initial,
+  );
   const navigate = useNavigate();
   const { t, lang } = useLang();
   const { articles } = usePublication();
@@ -72,6 +96,21 @@ function CategoryPage() {
       <p className="-mt-3 mb-6 text-sm text-muted-foreground">
         {total} {t("stories")}
       </p>
+      <LocationFilter
+        state={state}
+        city={city}
+        onChange={(next) =>
+          navigate({
+            to: "/category/$slug",
+            params: { slug },
+            search: {
+              page: 1,
+              ...(next.state ? { state: next.state } : {}),
+              ...(next.city ? { city: next.city } : {}),
+            },
+          })
+        }
+      />
       {!lead ? (
         <p className="py-16 text-center text-muted-foreground">{t("categoryEmpty")}</p>
       ) : (
@@ -97,7 +136,11 @@ function CategoryPage() {
             navigate({
               to: "/category/$slug",
               params: { slug },
-              search: { page: Math.max(1, Math.floor(page)) - 1 },
+              search: {
+                state: state || undefined,
+                city: city || undefined,
+                page: Math.max(1, Math.floor(page)) - 1,
+              },
             })
           }
         >
@@ -114,7 +157,11 @@ function CategoryPage() {
             navigate({
               to: "/category/$slug",
               params: { slug },
-              search: { page: Math.max(1, Math.floor(page)) + 1 },
+              search: {
+                state: state || undefined,
+                city: city || undefined,
+                page: Math.max(1, Math.floor(page)) + 1,
+              },
             })
           }
         >
