@@ -19,6 +19,20 @@ export function AuthForm({ mode }: { mode: "login" | "forgot" | "reset" }) {
   const navigate = useNavigate();
   const checkAccess = useServerFn(getStaffAccess);
   useEffect(() => {
+    if (mode !== "login") return;
+    let active = true;
+    // Keep staff signed in: an existing session goes straight to the CMS until they log out.
+    void supabase.auth.getSession().then(({ data }) => {
+      if (!active || !data.session) return;
+      void checkAccess()
+        .then(() => active && navigate({ to: "/admin", replace: true }))
+        .catch(() => undefined);
+    });
+    return () => {
+      active = false;
+    };
+  }, [mode, checkAccess, navigate]);
+  useEffect(() => {
     if (mode !== "reset") return;
     const type = new URLSearchParams(window.location.hash.slice(1)).get("type");
     let active = true;
