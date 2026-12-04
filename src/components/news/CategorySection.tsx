@@ -1,4 +1,4 @@
-import type { Article, CategorySlug } from "@/data/news";
+import type { Article } from "@/data/news";
 import { NewsCard } from "./NewsCard";
 import { SectionHeader } from "./SectionHeader";
 
@@ -9,11 +9,11 @@ export function CategorySection({
   articles,
 }: {
   title: string;
-  slug?: CategorySlug;
+  slug?: string;
   articles: Article[];
 }) {
-  if (articles.length === 0) return null;
-  const lead = articles[0]!;
+  const lead = articles[0];
+  if (!lead) return null;
   const rest = articles.slice(1);
   const grid = rest.slice(0, 2);
   const list = rest.slice(2, 6);

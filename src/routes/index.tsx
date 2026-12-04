@@ -31,16 +31,19 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { t } = useLang();
-  const { articles } = usePublication();
+  const { t, lang } = useLang();
+  const { articles, categories } = usePublication();
   const featured = getFeatured(articles);
   const lead = featured[0] ?? getLatest(1, articles)[0];
   const restFeatured = featured.slice(1);
   const featuredRow = restFeatured.slice(0, 4);
   const featuredIds = new Set(featured.map((a) => a.id));
-  const nonFeatured = getLatest(20, articles).filter((a) => !featuredIds.has(a.id));
+  const nonFeatured = getLatest(20, articles).filter(
+    (a) => !featuredIds.has(a.id) && a.id !== lead?.id,
+  );
   const heroSide = nonFeatured.slice(0, 5);
-  const latest = nonFeatured.slice(5, 13);
+  const latest = getLatest(8, articles);
+  const videos = getVideos(articles);
 
   return (
     <>
@@ -50,7 +53,7 @@ function Index() {
           <HeroNews lead={lead} side={heroSide} />
         ) : (
           <section className="border-y border-border py-20">
-            <h1 className="text-3xl">हिन्दुस्तान जनमत</h1>
+            <h1 className="text-3xl">{lang === "hi" ? "हिन्दुस्तान जनमत" : "HINDUSTAN JANMAT"}</h1>
             <p className="mt-4 text-muted-foreground">{t("categoryEmpty")}</p>
           </section>
         )}
@@ -66,95 +69,48 @@ function Index() {
           </section>
         )}
 
-        <div className="grid gap-10 lg:grid-cols-12">
-          <section className="lg:col-span-8">
-            <SectionHeader title={t("latest")} slug="latest" />
-            <div className="grid gap-x-6 gap-y-8 sm:grid-cols-2">
-              {latest.map((a) => (
-                <NewsCard key={a.id} article={a} variant="compact" />
+        {latest.length > 0 && (
+          <div className="grid gap-10 lg:grid-cols-12">
+            <section className="lg:col-span-8">
+              <SectionHeader title={t("latest")} slug="latest" />
+              <div className="grid gap-x-6 gap-y-8 sm:grid-cols-2">
+                {latest.map((a) => (
+                  <NewsCard key={a.id} article={a} variant="compact" />
+                ))}
+              </div>
+            </section>
+            <div className="lg:col-span-4">
+              <div className="lg:sticky lg:top-16">
+                <TrendingList articles={getTrending(6, articles)} />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {categories.map((category) => (
+          <CategorySection
+            key={category.slug}
+            title={lang === "hi" ? category.name_hi : category.name_en}
+            slug={category.slug}
+            articles={getByCategory(category.slug, 8, articles)}
+          />
+        ))}
+      </div>
+
+      {videos.length > 0 && (
+        <section className="bg-navy py-12">
+          <div className="container-news">
+            <h2 className="mb-6 flex items-center gap-2.5 border-t-[3px] border-primary pt-3 text-2xl font-bold text-navy-foreground">
+              {t("videos")}
+            </h2>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {videos.map((v) => (
+                <VideoCard key={v.id} article={v} />
               ))}
             </div>
-          </section>
-          <div className="lg:col-span-4">
-            <div className="lg:sticky lg:top-16">
-              <TrendingList articles={getTrending(6, articles)} />
-            </div>
           </div>
-        </div>
-
-        <CategorySection
-          title={t("national")}
-          slug="national"
-          articles={getByCategory("national", 8, articles)}
-        />
-        <CategorySection
-          title={t("uttarPradesh")}
-          slug="uttar-pradesh"
-          articles={getByCategory("uttar-pradesh", 8, articles)}
-        />
-        <CategorySection
-          title={t("politics")}
-          slug="politics"
-          articles={getByCategory("politics", 8, articles)}
-        />
-
-        <div className="grid gap-10 lg:grid-cols-2">
-          <MiniSection title={t("educationJobs")} slug="education" />
-          <MiniSection title={t("businessTech")} slug="business" extra="technology" />
-        </div>
-        <div className="grid gap-10 lg:grid-cols-2">
-          <MiniSection title={t("nav_sports")} slug="sports" />
-          <MiniSection title={t("nav_entertainment")} slug="entertainment" />
-        </div>
-      </div>
-
-      <section className="bg-navy py-12">
-        <div className="container-news">
-          <h2 className="mb-6 flex items-center gap-2.5 border-t-[3px] border-primary pt-3 text-2xl font-bold text-navy-foreground">
-            {t("videos")}
-          </h2>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {getVideos(articles).map((v) => (
-              <VideoCard key={v.id} article={v} />
-            ))}
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
     </>
-  );
-}
-
-function MiniSection({
-  title,
-  slug,
-  extra,
-}: {
-  title: string;
-  slug: "education" | "business" | "sports" | "entertainment";
-  extra?: "technology";
-}) {
-  const { articles } = usePublication();
-  const list = [
-    ...getByCategory(slug, 8, articles),
-    ...(extra ? getByCategory(extra, 8, articles) : []),
-  ]
-    .filter((a, i, arr) => arr.findIndex((x) => x.id === a.id) === i)
-    .sort((x, y) => y.publishedAt.localeCompare(x.publishedAt));
-  if (!list.length) return null;
-  const first = list[0];
-  if (!first) return null;
-  const rest = list.slice(1);
-  return (
-    <section>
-      <SectionHeader title={title} slug={slug} />
-      <div className="grid gap-6 sm:grid-cols-2">
-        <NewsCard article={first} showExcerpt />
-        <div>
-          {rest.slice(0, 4).map((a) => (
-            <NewsCard key={a.id} article={a} variant="list" />
-          ))}
-        </div>
-      </div>
-    </section>
   );
 }

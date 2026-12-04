@@ -29,3 +29,8 @@
 External verification dependency: the explicitly approved first testing Super Admin is active and its invitation was accepted by Supabase. Inbox receipt, private password completion, hosted Auth redirect configuration, deployment adapters and full authenticated Cloudinary/CMS workflows need verification before production readiness can be claimed.
 
 Scheduling is deliberately paused. Remaining unchecked work is not complete; see the status report for implementation gaps and external verification dependencies.
+
+## Real-news public pages
+- [x] Remove bundled sample reporting and gallery fallbacks; render homepage sections from active CMS categories and hide empty story panels.
+- [x] Verify public homepage, section and missing article on desktop/mobile; 10 publication tests passed.
+- [x] Use staff-written CMS articles only, as confirmed by the owner; keep pages empty until staff publish.

@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { Camera, ChevronLeft, ChevronRight } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { photoGallery } from "@/data/news";
+import { usePublication } from "@/data/publication";
 import { useLang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { SectionHeader } from "./SectionHeader";
 
-type Photo = (typeof photoGallery)[number];
+type Photo = { id: string; image: string; caption: { hi: string; en: string } };
 
 export function PhotoCard({
   photo,
@@ -42,11 +42,23 @@ export function PhotoCard({
 
 export function PhotoGallery() {
   const { t, lang } = useLang();
+  const photoGallery: Photo[] = usePublication()
+    .articles.filter((article) => Boolean(article.image) && !article.isVideo)
+    .slice(0, 5)
+    .map((article) => ({
+      id: article.id,
+      image: article.image,
+      caption: {
+        hi: article.imageCaption || article.title,
+        en: article.imageCaption || article.title,
+      },
+    }));
   const [open, setOpen] = useState<number | null>(null);
   const cur = open !== null ? photoGallery[open] : null;
   const step = (d: number) =>
     setOpen((i) => (i === null ? i : (i + d + photoGallery.length) % photoGallery.length));
 
+  if (!photoGallery.length) return null;
   return (
     <section>
       <SectionHeader title={t("photoGallery")} />

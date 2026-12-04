@@ -54,3 +54,5 @@ use the editor.
 - Router dehydration transfers successful query data as JSON without mutations; server-rendered publication settings must match the browser's initial cache to prevent hydration mismatches.
 - Public article lists are fetched per interface language (query keys include lang) and never fall back to the other translation; this prevents duplicate bilingual stories.
 - Article location is location_scope/location_state/location_city on articles with column grants for public reads; state/UP-city lists live in src/data/locations.ts.
+
+- Public query helpers have empty defaults and never bundle sample stories; homepage sections and galleries derive from published CMS records so empty databases cannot display invented reporting.
