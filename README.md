@@ -1,153 +1,56 @@
 # Hindustan Janmat
 
-# HINDUSTAN JANMAT — DAY 1: PREMIUM NEWS WEBSITE FOUNDATION
+Bilingual news publication and staff CMS built with React, TanStack Start, TypeScript, Tailwind CSS, external Supabase, and Cloudinary.
 
-Continue working on my existing Hindustan Janmat project.
-
-Act as a senior UI/UX designer and frontend engineer.
-
-Build the first version of a premium, professional Indian digital news publication.
-
-## BRAND IDENTITY
-
-हिन्दुस्तान जनमत | HINDUSTAN JANMAT
-
-Tagline: Your News. Your Voice. Your Nation.
-
-Brand design:
-
-- Deep editorial red as primary colour.
-- White background.
-- Dark charcoal and navy typography.
-- Premium newspaper-inspired editorial design.
-- Excellent Hindi and English typography.
-- Clean layouts and strong visual hierarchy.
-- Professional photography.
-- Subtle hover effects.
-- Fully responsive design.
-
-Avoid generic SaaS templates, excessive gradients, excessive rounded cards and unnecessary animations.
-
-## 1. DESIGN SYSTEM
-
-Establish reusable:
-
-- Brand colour palette.
-- Typography system.
-- Spacing system.
-- Buttons.
-- News cards.
-- Category labels.
-- Navigation components.
-- Responsive containers.
-- Image treatments.
-
-Use the existing React, TypeScript, Vite, Tailwind CSS and shadcn/ui stack.
-
-## 2. PROFESSIONAL HEADER
-
-Build a premium newspaper header containing:
-
-- Top information bar with current date.
-- Hindi and English brand names.
-- Publication tagline.
-- Search icon and functional search interface.
-- Hindi / English language switcher.
-- Navigation for Home, Latest, National, Politics, Uttar Pradesh, Lucknow, Kanpur, Business, Education, Sports and Entertainment.
-- Responsive mobile navigation.
-
-## 3. HOMEPAGE
-
-Build a complete visually polished homepage with:
-
-1. Breaking news ticker.
-2. Main hero news with large image and headline.
-3. Featured news section.
-4. Latest news grid.
-5. National news.
-6. Uttar Pradesh news.
-7. Politics section.
-8. Education and employment section.
-9. Business and technology.
-10. Sports and entertainment.
-11. Trending news ranking.
-12. Photo gallery.
-13. Video highlights.
-14. Professional footer.
-
-Use realistic sample Indian news content. Mark sample content as demonstration content and do not present it as verified live reporting.
-
-## 4. BILINGUAL INTERFACE
-
-Hindi is the default language.
-
-Provide an English language option.
-
-Implement a reusable translation dictionary for navigation, buttons and section headings.
-
-Language switching must actually work and persist during navigation and refresh using localStorage.
-
-Keep interface language separate from article content language.
-
-Prepare the frontend architecture for future bilingual article records.
-
-## 5. REUSABLE COMPONENTS
-
-Create reusable components for:
-
-- Header.
-- Navigation.
-- Breaking ticker.
-- Hero news.
-- News cards.
-- Category sections.
-- Trending list.
-- Photo cards.
-- Video cards.
-- Footer.
-
-Keep sample news data separate from the components so it can later be replaced with Supabase data.
-
-## 6. TECHNICAL RULES
-
-- Work within the existing project.
-- Do not recreate the project unnecessarily.
-- Do not connect Supabase yet.
-- Do not create admin dashboard yet.
-- Do not install paid dependencies.
-- Do not use paid APIs.
-- Avoid unnecessary packages.
-- Ensure mobile responsiveness.
-- Ensure navigation and language switching work.
-- Avoid broken buttons and placeholder links presented as functional features.
-
-## 7. COMPLETION
-
-Verify the homepage at desktop, tablet and mobile sizes.
-
-Fix TypeScript and build errors.
-
-Provide a summary of files created, features implemented and any remaining work.
-
-IMPORTANT: This is Day 1 only. Focus on exceptional visual quality and a strong reusable foundation. Do not start the backend or admin CMS.
-
-This project was built with [Lovable](https://lovable.dev).
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/77393685-6d09-45be-b44a-18a85d8b0dd8).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+Public pages show only staff-published stories. An empty content database deliberately produces empty news pages, not sample reporting.
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Use Bun and the committed `bun.lock` as the dependency source of truth:
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+bun install
+bun run dev
+bun run test -- --maxWorkers=2
 ```
+
+Other scripts: `bun run lint`, `bun run format`, `bun run build`, and `bun run preview`. The Lovable editor manages preview builds automatically.
+
+## Folder map
+
+| Location                     | Responsibility                                                                                      |
+| ---------------------------- | --------------------------------------------------------------------------------------------------- |
+| `src/routes/`                | Public pages, staff sign-in/recovery pages, and protected CMS route declarations                    |
+| `src/components/news/`       | Story lists, article rendering, section headers, and location filters                               |
+| `src/components/layout/`     | Public header, footer, and search dialog                                                            |
+| `src/components/cms/`        | Staff workspace, article editor, media library, and management screens                              |
+| `src/components/ui/`         | Shared controls used by the application                                                             |
+| `src/data/`                  | Public publication queries, news helpers, search, and location lists                                |
+| `src/lib/cms/`               | CMS validation, permissions, authorized server functions, and media/SEO operations                  |
+| `src/lib/`                   | Interface translations, publication settings, public submissions, and error handling                |
+| `src/integrations/supabase/` | Supabase clients, authentication middleware, and generated database types                           |
+| `src/generated/`             | Generated AI Gateway model declarations; do not hand-edit                                           |
+| `src/test/`                  | Regression tests and test setup                                                                     |
+| `public/`                    | Static favicon and crawler configuration                                                            |
+| `supabase/migrations/`       | Historical database changes; retain for audit, do not blindly replay against a replacement database |
+| `docs/`                      | Setup instructions, verification reports, and project structure guidance                            |
+| `.lovable/`                  | Platform configuration and project planning metadata                                                |
+
+`src/router.tsx`, `src/start.ts`, `src/server.ts`, and `src/routes/__root.tsx` are framework entry points. `src/routeTree.gen.ts` is generated from route files.
+
+## Connected services and secrets
+
+- External Supabase holds structured records and staff authentication.
+- Cloudinary holds publication images and videos; Supabase stores media references, never media binaries.
+- AI SEO suggestions use AI Gateway from authorized server handlers.
+- Configure private credentials through project Secrets. Never commit secret values or copy them into documentation.
+
+## Operations and remaining verification
+
+- [First-admin invitation setup](docs/first-admin-setup.md)
+- [Phase 2/3 implementation status and limitations](docs/phase-2-3-status.md)
+- [Search, analytics, Cloudinary, and AI SEO verification](docs/news-search-analytics-seo-status.md)
+- [Project structure and maintenance](docs/project-structure.md)
+- [Outstanding work](roadmap.md)
+
+These reports contain outstanding authenticated workflow checks and implementation gaps; folder cleanup does not establish production readiness.
