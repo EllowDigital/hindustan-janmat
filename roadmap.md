@@ -1,8 +1,8 @@
 # Project organization
 
-- [ ] Audit imports and remove unused template files and dependencies without changing publication or CMS behavior.
-- [ ] Replace the outdated project brief with current setup and folder documentation; exclude local caches from formatting.
-- [ ] Run regression tests and desktop/mobile public and sign-in checks.
+- [x] Audit imports and remove unused template files and dependencies without changing publication or CMS behavior.
+- [x] Replace the outdated project brief with current setup and folder documentation; exclude local caches from formatting.
+- [x] Run regression tests and desktop/mobile public and sign-in checks.
 
 # Phase 2 and Phase 3
 
