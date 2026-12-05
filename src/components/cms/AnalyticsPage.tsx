@@ -1,3 +1,4 @@
+import { TableSkeleton, FormSkeleton, GridSkeleton } from "@/components/loading/Loaders";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
@@ -14,12 +15,12 @@ export function AnalyticsPage() {
     retry: false,
   });
   return (
-    <main className="max-w-5xl mx-auto p-8">
+    <main className="max-w-5xl mx-auto w-full min-w-0 md:py-2">
       <Link to="/admin" className="text-primary">
         ← Newsroom
       </Link>
-      <h1 className="my-6 text-3xl">Readership analytics</h1>
-      <div className="mb-7 flex gap-4">
+      <h1 className="my-6 text-2xl sm:text-3xl">Readership analytics</h1>
+      <div className="mb-7 grid gap-3 sm:flex sm:gap-4">
         <Input
           aria-label="Start date"
           type="date"
@@ -38,7 +39,7 @@ export function AnalyticsPage() {
           Analytics unavailable. Check permissions and choose a range of up to 90 days.
         </p>
       ) : stats.isPending ? (
-        <p>Loading…</p>
+        <TableSkeleton rows={5} />
       ) : (
         <>
           <section className="mb-7 border-y border-border py-6">

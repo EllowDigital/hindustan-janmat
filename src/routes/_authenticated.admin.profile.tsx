@@ -15,8 +15,8 @@ function Profile() {
     [message, setMessage] = useState("");
   const save = useServerFn(updateProfile);
   return (
-    <main className="max-w-xl mx-auto p-8">
-      <h1 className="text-3xl mb-6">My profile</h1>
+    <main className="max-w-xl mx-auto w-full min-w-0 md:py-2">
+      <h1 className="mb-6 text-2xl sm:text-3xl">My profile</h1>
       <p className="mb-5 text-muted-foreground">
         {staff.profile.email} · {staff.role}
       </p>

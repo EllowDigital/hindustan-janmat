@@ -199,3 +199,29 @@
     animation: none;
   }
 }
+
+@keyframes loading-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+@utility loading-bar {
+  animation: loading-slide 1.1s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    width: 100%;
+  }
+}
+/* Splash hides itself even if scripts never run. */
+@keyframes splash-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@utility splash-fallback {
+  animation: splash-out 0.3s ease 2.5s forwards;
+}

@@ -1,3 +1,4 @@
+import { TableSkeleton, FormSkeleton, GridSkeleton } from "@/components/loading/Loaders";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -87,12 +88,12 @@ export function RecordsPage({ table, title }: { table: RecordTable; title: strin
     }
   }
   return (
-    <main className="mx-auto max-w-6xl p-5 md:p-9">
+    <main className="mx-auto max-w-6xl w-full min-w-0 md:py-2">
       <Link to="/admin" className="text-primary text-sm">
         ← Newsroom
       </Link>
       <div className="my-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl">{title}</h1>
+        <h1 className="text-2xl sm:text-3xl">{title}</h1>
         {editable && (
           <Button
             onClick={() =>
@@ -120,7 +121,7 @@ export function RecordsPage({ table, title }: { table: RecordTable; title: strin
           setQ(e.target.value);
           setPage(0);
         }}
-        className="mb-5 max-w-sm"
+        className="mb-5 w-full sm:max-w-sm"
       />
       {error && (
         <p role="alert" className="mb-4 text-destructive">
@@ -128,7 +129,7 @@ export function RecordsPage({ table, title }: { table: RecordTable; title: strin
         </p>
       )}
       {rows.isPending ? (
-        <p>Loading…</p>
+        <TableSkeleton />
       ) : rows.error ? (
         <div role="alert" className="py-10">
           <p>
@@ -141,21 +142,24 @@ export function RecordsPage({ table, title }: { table: RecordTable; title: strin
         </div>
       ) : rows.data?.rows.length ? (
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead>
+          <table className="w-full text-left text-sm max-md:block">
+            <thead className="max-md:hidden">
               <tr className="border-b border-border">
                 <th className="py-3">Record</th>
                 <th>Status / details</th>
                 <th className="text-right">Actions</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="max-md:block">
               {rows.data.rows.map((raw) => {
                 const row = raw as unknown as Record<string, unknown>;
                 const id = String(row["id"]);
                 return (
-                  <tr key={id} className="border-b border-border">
-                    <td className="max-w-lg py-4">
+                  <tr
+                    key={id}
+                    className="border-b border-border max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-x-3 max-md:py-3"
+                  >
+                    <td className="max-w-lg py-4 max-md:col-span-2 max-md:py-0 [overflow-wrap:anywhere]">
                       <p className="font-semibold">
                         {String(
                           row["title"] ??
@@ -180,7 +184,7 @@ export function RecordsPage({ table, title }: { table: RecordTable; title: strin
                         </details>
                       )}
                     </td>
-                    <td>
+                    <td className="max-md:self-center max-md:pt-2 max-md:text-xs max-md:text-muted-foreground">
                       {String(
                         row["status"] ??
                           row["language"] ??
@@ -190,7 +194,7 @@ export function RecordsPage({ table, title }: { table: RecordTable; title: strin
                       )}
                     </td>
                     <td>
-                      <div className="flex justify-end gap-2">
+                      <div className="flex flex-wrap justify-end gap-2 max-md:pt-2">
                         {table === "articles" && (
                           <Button variant="ghost" size="icon" asChild>
                             <Link

@@ -203,13 +203,13 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
   const mayPublish = access.data?.role && access.data.role !== "journalist";
   if (options.error || loaded.error)
     return (
-      <main className="p-10">
+      <main className="py-6">
         <h1>Article unavailable</h1>
         <p>Check staff permissions and the article link.</p>
       </main>
     );
   return (
-    <main className="mx-auto max-w-5xl p-6 md:p-10">
+    <main className="mx-auto max-w-5xl w-full min-w-0 md:py-2">
       <Link to="/admin/articles" className="text-primary text-sm">
         ← Articles
       </Link>

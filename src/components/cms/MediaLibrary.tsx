@@ -1,3 +1,4 @@
+import { TableSkeleton, FormSkeleton, GridSkeleton } from "@/components/loading/Loaders";
 import { useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
@@ -171,7 +172,7 @@ export function MediaLibrary({
       {assets.error ? (
         <p role="alert">Media could not be loaded. Check staff access.</p>
       ) : assets.isPending ? (
-        <p>Loading media…</p>
+        <GridSkeleton />
       ) : assets.data?.rows.length ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {assets.data.rows.map((asset) => (

@@ -29,6 +29,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { WorkspaceSkeleton } from "@/components/loading/Loaders";
 
 type To =
   | "/admin"
@@ -80,13 +81,7 @@ export function AdminWorkspace({ children }: { children?: ReactNode }) {
     await supabase.auth.signOut();
     await navigate({ to: "/admin/login", replace: true });
   }
-  if (access.isPending)
-    return (
-      <div className="p-10">
-        <Skeleton className="h-10 w-64" />
-        <Skeleton className="mt-6 h-64 w-full" />
-      </div>
-    );
+  if (access.isPending) return <WorkspaceSkeleton />;
   if (access.error)
     return (
       <div className="mx-auto max-w-lg p-8 pt-20 text-center">
@@ -228,7 +223,7 @@ export function AdminWorkspace({ children }: { children?: ReactNode }) {
         </div>
       )}
       <div className="min-w-0">
-        <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-border bg-background px-4 md:px-8">
+        <header className="sticky top-0 z-40 flex h-14 min-w-0 items-center justify-between gap-3 border-b border-border bg-background px-4 md:px-8">
           <div className="flex min-w-0 items-center gap-2">
             <Button
               variant="ghost"
@@ -254,7 +249,7 @@ export function AdminWorkspace({ children }: { children?: ReactNode }) {
             )}
           </div>
         </header>
-        <main className="mx-auto max-w-7xl p-4 md:p-8">
+        <main className="mx-auto max-w-7xl px-3 py-4 sm:p-6 lg:p-8">
           {children || (
             <>
               <div className="mb-6 border-b border-border pb-4">

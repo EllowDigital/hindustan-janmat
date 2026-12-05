@@ -1,3 +1,4 @@
+import { TableSkeleton, FormSkeleton, GridSkeleton } from "@/components/loading/Loaders";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
@@ -22,15 +23,15 @@ export function SettingsPage() {
     if (query.data) setValue(query.data);
   }, [query.data]);
   return (
-    <main className="max-w-3xl mx-auto p-8">
+    <main className="max-w-3xl mx-auto w-full min-w-0 md:py-2">
       <Link to="/admin" className="text-primary">
         ← Newsroom
       </Link>
-      <h1 className="my-6 text-3xl">Website settings</h1>
+      <h1 className="my-6 text-2xl sm:text-3xl">Website settings</h1>
       {query.error ? (
         <p role="alert">Administrator permission required.</p>
       ) : !value ? (
-        <p>Loading…</p>
+        <FormSkeleton fields={6} />
       ) : (
         <form
           className="space-y-5"
