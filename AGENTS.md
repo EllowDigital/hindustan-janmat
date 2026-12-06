@@ -33,6 +33,8 @@ use the editor.
 
 ## Project rules
 
+- Shared pending UI lives in `src/components/loading/Loaders.tsx`; public routes use news placeholders and staff layouts use workspace placeholders so loading matches each destination without weakening auth guards.
+
 - Keep route declarations in `src/routes`, presentation grouped under `src/components/{cms,news,layout,ui}`, public reads in `src/data`, and authorized CMS logic in `src/lib/cms`; this keeps routing and security boundaries explicit without duplicate feature folders.
 - Keep only used UI scaffolding and dependencies; preserve generated integrations, migration history, operational reports, and runtime diagnostics because they support safe maintenance and recovery.
 

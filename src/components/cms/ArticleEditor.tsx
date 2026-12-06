@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { FormSkeleton } from "@/components/loading/Loaders";
 
 import { suggestSeo } from "@/lib/cms/seo-ai.functions";
 import { Sparkles } from "lucide-react";
@@ -201,6 +202,8 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
     }
   }
   const mayPublish = access.data?.role && access.data.role !== "journalist";
+  if (options.isPending || access.isPending || (articleId && loaded.isPending))
+    return <FormSkeleton fields={7} />;
   if (options.error || loaded.error)
     return (
       <main className="py-6">

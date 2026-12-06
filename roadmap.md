@@ -1,3 +1,10 @@
+# CMS responsiveness and loading screens
+
+- [x] Add branded splash, navigation progress and public/staff loading placeholders.
+- [x] Reduce nested CMS spacing and stack record rows and date inputs on mobile.
+- [x] Verify splash dismissal and public/sign-in layouts at 411px, 768px and 1280px; 43 regression tests passed, no runtime errors, and no-JavaScript splash fallback checked.
+- [ ] Verify authenticated CMS layouts with real staff data — blocked by external Supabase session minting being unavailable.
+
 # Project organization
 
 - [x] Audit imports and remove unused template files and dependencies without changing publication or CMS behavior.
