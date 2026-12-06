@@ -39,42 +39,42 @@ bun run dev
 
 ## Developer commands
 
-| Command | Purpose |
-| :--- | :--- |
+| Command                          | Purpose          |
+| :------------------------------- | :--------------- |
 | `bun run test -- --maxWorkers=2` | Regression tests |
-| `bun run lint` | Lint checks |
-| `bun run format` | Format source |
-| `bun run build` | Production build |
-| `bun run preview` | Preview build |
+| `bun run lint`                   | Lint checks      |
+| `bun run format`                 | Format source    |
+| `bun run build`                  | Production build |
+| `bun run preview`                | Preview build    |
 
 Lovable manages editor preview builds automatically. Review [package.json](package.json) for current scripts.
 
 ## Architecture
 
-| Location | Responsibility |
-| :--- | :--- |
-| `src/routes/`, `src/router.tsx` | Public and protected routes, framework entry points |
-| `src/components/news/`, `src/components/layout/` | Public article, search and navigation UI |
-| `src/components/cms/`, `src/components/ui/` | Staff workspace and shared controls |
-| `src/data/`, `src/lib/` | Queries, translations, settings and submissions |
-| `src/lib/cms/` | Validation, authorization and server-side media/SEO |
-| `src/integrations/supabase/` | Auth, clients and database types |
-| `src/generated/`, `src/routeTree.gen.ts` | Generated declarations; do not hand-edit |
-| `src/test/`, `docs/` | Tests and technical guidance |
-| `public/`, `.lovable/` | Static assets and platform configuration |
-| `supabase/migrations/` | Historical changes; retain for audit, do not blindly replay |
+| Location                                         | Responsibility                                              |
+| :----------------------------------------------- | :---------------------------------------------------------- |
+| `src/routes/`, `src/router.tsx`                  | Public and protected routes, framework entry points         |
+| `src/components/news/`, `src/components/layout/` | Public article, search and navigation UI                    |
+| `src/components/cms/`, `src/components/ui/`      | Staff workspace and shared controls                         |
+| `src/data/`, `src/lib/`                          | Queries, translations, settings and submissions             |
+| `src/lib/cms/`                                   | Validation, authorization and server-side media/SEO         |
+| `src/integrations/supabase/`                     | Auth, clients and database types                            |
+| `src/generated/`, `src/routeTree.gen.ts`         | Generated declarations; do not hand-edit                    |
+| `src/test/`, `docs/`                             | Tests and technical guidance                                |
+| `public/`, `.lovable/`                           | Static assets and platform configuration                    |
+| `supabase/migrations/`                           | Historical changes; retain for audit, do not blindly replay |
 
 ## Configuration and operations
 
 Use project Secrets for private credentials. Supabase stores media references, not media binaries. Keep credentials out of Git and documentation; use non-production services and synthetic content when testing.
 
-| Guide | Purpose |
-| :--- | :--- |
-| [First-admin setup](docs/first-admin-setup.md) | Invitation and access setup |
-| [Phase 2/3 status](docs/phase-2-3-status.md) | Implementation limitations |
-| [Search, analytics, SEO and media](docs/news-search-analytics-seo-status.md) | Verification status |
-| [Project structure](docs/project-structure.md) | Maintenance guidance |
-| [Roadmap](roadmap.md) | Remaining work |
+| Guide                                                                        | Purpose                     |
+| :--------------------------------------------------------------------------- | :-------------------------- |
+| [First-admin setup](docs/first-admin-setup.md)                               | Invitation and access setup |
+| [Phase 2/3 status](docs/phase-2-3-status.md)                                 | Implementation limitations  |
+| [Search, analytics, SEO and media](docs/news-search-analytics-seo-status.md) | Verification status         |
+| [Project structure](docs/project-structure.md)                               | Maintenance guidance        |
+| [Roadmap](roadmap.md)                                                        | Remaining work              |
 
 Outstanding authenticated workflow checks and implementation gaps remain; documentation and folder cleanup do not establish production readiness.
 

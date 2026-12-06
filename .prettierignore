@@ -8,6 +8,7 @@ bun.lock
 routeTree.gen.ts
 src/generated
 src/integrations/supabase/types.ts
+src/integrations/supabase/previewAuthStorage.ts
 supabase/migrations
 .lovable
 .oj-cache
