@@ -2,7 +2,8 @@ import { TableSkeleton } from "@/components/loading/Loaders";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useDebouncedValue } from "./useDebouncedValue";
 import {
   listRecords,
   saveRecord,
@@ -14,7 +15,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Pencil, Trash2, Plus, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  Pencil,
+  Trash2,
+  Plus,
+  ChevronLeft,
+  ChevronRight,
+  Search,
+  Loader2,
+  RefreshCw,
+} from "lucide-react";
 
 type Editable = "categories" | "tags" | "authors" | "breaking_news";
 const fields: Record<Editable, string[]> = {
@@ -29,15 +39,25 @@ export function RecordsPage({ table, title }: { table: RecordTable; title: strin
   const remove = useServerFn(deleteRecord);
   const update = useServerFn(updateContact);
   const [q, setQ] = useState("");
+  const client = useQueryClient();
+  const search = useDebouncedValue(q);
   const [page, setPage] = useState(0);
   const [record, setRecord] = useState<Record<string, unknown> | null>(null);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const rows = useQuery({
-    queryKey: ["cms-records", table, page, q],
-    queryFn: () => list({ data: { table, page, q } }),
+    queryKey: ["cms-records", table, page, search],
+    queryFn: () => list({ data: { table, page, q: search } }),
+    placeholderData: (previous, query) => (query?.queryKey[1] === table ? previous : undefined),
     retry: false,
   });
+  async function refresh() {
+    await Promise.all([
+      client.invalidateQueries({ queryKey: ["cms-records", table] }),
+      client.invalidateQueries({ queryKey: ["cms-dashboard"] }),
+      client.invalidateQueries({ queryKey: ["article-options"] }),
+    ]);
+  }
   const editable =
     table === "categories" || table === "tags" || table === "authors" || table === "breaking_news"
       ? table
@@ -59,7 +79,7 @@ export function RecordsPage({ table, title }: { table: RecordTable; title: strin
       }
       await save({ data: { table: editable, record: payload } });
       setRecord(null);
-      await rows.refetch();
+      await refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not save.");
     } finally {
@@ -82,7 +102,7 @@ export function RecordsPage({ table, title }: { table: RecordTable; title: strin
           id,
         },
       });
-      await rows.refetch();
+      await refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not delete.");
     }
@@ -92,8 +112,8 @@ export function RecordsPage({ table, title }: { table: RecordTable; title: strin
       <Link to="/admin" className="text-primary text-sm">
         ← Newsroom
       </Link>
-      <div className="my-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl sm:text-3xl">{title}</h1>
+      <div className="my-6 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+        <h1 className="min-w-0 break-words text-2xl sm:text-3xl">{title}</h1>
         {editable && (
           <Button
             onClick={() =>
@@ -113,16 +133,35 @@ export function RecordsPage({ table, title }: { table: RecordTable; title: strin
           </Button>
         )}
       </div>
-      <Input
-        aria-label={`Search ${title}`}
-        placeholder="Search"
-        value={q}
-        onChange={(e) => {
-          setQ(e.target.value);
-          setPage(0);
-        }}
-        className="mb-5 w-full sm:max-w-sm"
-      />
+      <div className="mb-5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-y border-border py-3">
+        <div className="relative min-w-0 sm:max-w-sm">
+          <Search className="pointer-events-none absolute left-3 top-3 size-4 text-muted-foreground" />
+          <Input
+            aria-label={`Search ${title}`}
+            placeholder="Search"
+            value={q}
+            onChange={(e) => {
+              setQ(e.target.value);
+              setPage(0);
+            }}
+            className="w-full pl-9"
+          />
+        </div>
+        <Button
+          variant="ghost"
+          size="icon"
+          title="Refresh records"
+          aria-label="Refresh records"
+          disabled={rows.isFetching}
+          onClick={() => rows.refetch()}
+        >
+          {rows.isFetching ? (
+            <Loader2 className="animate-spin motion-reduce:animate-none" />
+          ) : (
+            <RefreshCw />
+          )}
+        </Button>
+      </div>
       {error && (
         <p role="alert" className="mb-4 text-destructive">
           {error}
@@ -136,12 +175,12 @@ export function RecordsPage({ table, title }: { table: RecordTable; title: strin
             Records could not be loaded. An active staff account with appropriate permissions is
             required.
           </p>
-          <Button asChild className="mt-4">
-            <Link to="/admin/login">Sign in</Link>
+          <Button variant="outline" className="mt-4" onClick={() => rows.refetch()}>
+            <RefreshCw /> Try again
           </Button>
         </div>
       ) : rows.data?.rows.length ? (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" aria-busy={rows.isFetching}>
           <table className="w-full text-left text-sm max-md:block">
             <thead className="max-md:hidden">
               <tr className="border-b border-border">
@@ -157,7 +196,7 @@ export function RecordsPage({ table, title }: { table: RecordTable; title: strin
                 return (
                   <tr
                     key={id}
-                    className="border-b border-border max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-x-3 max-md:py-3"
+                    className="border-b border-border hover:bg-accent/40 max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-x-3 max-md:py-3"
                   >
                     <td className="max-w-lg py-4 max-md:col-span-2 max-md:py-0 [overflow-wrap:anywhere]">
                       <p className="font-semibold">
@@ -223,7 +262,7 @@ export function RecordsPage({ table, title }: { table: RecordTable; title: strin
                               size="sm"
                               onClick={async () => {
                                 await update({ data: { id, status: "read" } });
-                                await rows.refetch();
+                                await refresh();
                               }}
                             >
                               Read
@@ -233,7 +272,7 @@ export function RecordsPage({ table, title }: { table: RecordTable; title: strin
                               size="sm"
                               onClick={async () => {
                                 await update({ data: { id, status: "resolved" } });
-                                await rows.refetch();
+                                await refresh();
                               }}
                             >
                               Resolve
@@ -279,7 +318,7 @@ export function RecordsPage({ table, title }: { table: RecordTable; title: strin
             variant="outline"
             size="icon"
             aria-label="Previous page"
-            disabled={page === 0}
+            disabled={page === 0 || rows.isFetching || q !== search}
             onClick={() => setPage(page - 1)}
           >
             <ChevronLeft />
@@ -288,7 +327,7 @@ export function RecordsPage({ table, title }: { table: RecordTable; title: strin
             variant="outline"
             size="icon"
             aria-label="Next page"
-            disabled={(page + 1) * 20 >= (rows.data?.count ?? 0)}
+            disabled={rows.isFetching || q !== search || (page + 1) * 20 >= (rows.data?.count ?? 0)}
             onClick={() => setPage(page + 1)}
           >
             <ChevronRight />

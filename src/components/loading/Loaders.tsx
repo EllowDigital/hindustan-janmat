@@ -153,18 +153,18 @@ export function GridSkeleton({ items = 6 }: { items?: number }) {
 export function WorkspaceSkeleton() {
   return (
     <div
-      className="min-h-screen bg-secondary md:grid md:grid-cols-[248px_1fr]"
+      className="min-h-dvh bg-secondary lg:grid lg:grid-cols-[232px_minmax(0,1fr)] xl:grid-cols-[248px_minmax(0,1fr)]"
       aria-busy="true"
       aria-label="Loading newsroom"
     >
-      <aside className="hidden space-y-3 border-r border-border bg-background p-5 md:block">
+      <aside className="hidden space-y-3 border-r border-border bg-background p-5 lg:block">
         <Skeleton className="mb-6 h-8 w-36" />
         {Array.from({ length: 9 }, (_, i) => (
           <Skeleton key={i} className="h-8 w-full" />
         ))}
       </aside>
       <div className="min-w-0">
-        <div className="flex h-14 items-center justify-between border-b border-border bg-background px-4 md:px-8">
+        <div className="flex h-16 items-center justify-between border-b border-border bg-background px-4 md:px-8">
           <Skeleton className="h-5 w-32" />
           <Skeleton className="h-8 w-24" />
         </div>

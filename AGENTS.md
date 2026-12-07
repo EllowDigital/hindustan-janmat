@@ -33,6 +33,8 @@ use the editor.
 
 ## Project rules
 
+- Keep one mounted staff workspace across child routes; seed the UI access query only after the live guard succeeds. Use short CMS read caches, mutation invalidation and debounced list searches to reduce flashes without replacing server authorization.
+
 - Shared pending UI lives in `src/components/loading/Loaders.tsx`; public routes use news placeholders and staff layouts use workspace placeholders so loading matches each destination without weakening auth guards.
 
 - Keep route declarations in `src/routes`, presentation grouped under `src/components/{cms,news,layout,ui}`, public reads in `src/data`, and authorized CMS logic in `src/lib/cms`; this keeps routing and security boundaries explicit without duplicate feature folders.

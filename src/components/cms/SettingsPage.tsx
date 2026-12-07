@@ -1,7 +1,7 @@
 import { FormSkeleton } from "@/components/loading/Loaders";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { getSettings, saveSettings } from "@/lib/cms/settings.functions";
 import { Button } from "@/components/ui/button";
@@ -10,12 +10,16 @@ import { Label } from "@/components/ui/label";
 import { MediaPicker } from "./MediaPicker";
 type Settings = Awaited<ReturnType<typeof getSettings>>;
 export function SettingsPage() {
+  const client = useQueryClient();
+  const [pending, setPending] = useState(false);
   const get = useServerFn(getSettings),
     save = useServerFn(saveSettings);
   const query = useQuery({
     queryKey: ["publication-settings"],
     queryFn: () => get(),
     retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
   });
   const [value, setValue] = useState<Settings | null>(null),
     [message, setMessage] = useState("");
@@ -37,11 +41,15 @@ export function SettingsPage() {
           className="space-y-5"
           onSubmit={async (e) => {
             e.preventDefault();
+            setPending(true);
             try {
               await save({ data: value });
+              client.setQueryData(["publication-settings"], value);
               setMessage("Settings saved.");
             } catch (e) {
               setMessage(e instanceof Error ? e.message : "Save failed.");
+            } finally {
+              setPending(false);
             }
           }}
         >
@@ -67,10 +75,10 @@ export function SettingsPage() {
               />
             </div>
           ))}
-          <Label className="block">
+          <Label className="grid gap-2 sm:grid-cols-[auto_160px] sm:items-center sm:justify-start">
             Default language
             <select
-              className="ml-4 border border-border bg-background p-2"
+              className="w-full border border-border bg-background p-2"
               value={value.default_language}
               onChange={(e) =>
                 setValue({ ...value, default_language: e.target.value === "en" ? "en" : "hi" })
@@ -109,7 +117,7 @@ export function SettingsPage() {
               />
             </div>
           ))}
-          <Button>Save settings</Button>
+          <Button disabled={pending}>{pending ? "Saving…" : "Save settings"}</Button>
           {message && <p role="status">{message}</p>}
         </form>
       )}

@@ -1,3 +1,9 @@
+# CMS polish and smooth navigation
+
+- [ ] Keep the workspace mounted between sections and reduce redundant loading flashes.
+- [ ] Polish mobile/tablet controls, editor, media, lists and dashboard layouts.
+- [ ] Run regressions and responsive checks; authenticated end-to-end checks depend on a staff session.
+
 # CMS responsiveness and loading screens
 
 - [x] Add branded splash, navigation progress and public/staff loading placeholders.

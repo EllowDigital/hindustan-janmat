@@ -23,7 +23,7 @@ export function StaffPage() {
       </Link>
       <h1 className="my-6 text-2xl sm:text-3xl">Staff management</h1>
       <form
-        className="grid gap-3 md:grid-cols-4"
+        className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
         onSubmit={async (e) => {
           e.preventDefault();
           try {
@@ -85,10 +85,10 @@ export function StaffPage() {
           {staff.data?.map((p) => (
             <div
               key={p.id}
-              className="border-b border-border py-4 flex flex-wrap items-center gap-4"
+              className="grid grid-cols-2 items-center gap-3 border-b border-border py-4 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto]"
             >
-              <div className="min-w-0 basis-full sm:basis-auto sm:flex-1">
-                <strong>{p.full_name || p.email}</strong>
+              <div className="col-span-2 min-w-0 sm:col-span-1">
+                <strong className="break-words">{p.full_name || p.email}</strong>
                 <p className="truncate text-sm text-muted-foreground">{p.email}</p>
               </div>
               <span>{p.is_active ? "Active" : "Inactive"}</span>

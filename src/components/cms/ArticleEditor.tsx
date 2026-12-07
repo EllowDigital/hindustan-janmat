@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import type { JSONContent } from "@tiptap/react";
 import { useServerFn } from "@tanstack/react-start";
-import { useQuery } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link, useNavigate, useBlocker } from "@tanstack/react-router";
 import {
   articleOptions,
   saveArticle,
@@ -21,11 +21,13 @@ import { FormSkeleton } from "@/components/loading/Loaders";
 
 import { suggestSeo } from "@/lib/cms/seo-ai.functions";
 import { Sparkles } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { indianStates, upCities, UP, type LocationScope } from "@/data/locations";
 
 type Status = "draft" | "in_review" | "scheduled" | "published" | "archived";
 export function ArticleEditor({ articleId }: { articleId?: string }) {
   const navigate = useNavigate();
+  const client = useQueryClient();
   const generateSeo = useServerFn(suggestSeo);
   const [seoPending, setSeoPending] = useState(false),
     [seoError, setSeoError] = useState(""),
@@ -46,6 +48,8 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
     queryKey: ["editorial-article", articleId],
     queryFn: () => getFn({ data: { id: articleId ?? "" } }),
     enabled: Boolean(articleId),
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
     retry: false,
   });
   const [language, setLanguage] = useState<"hi" | "en">("hi"),
@@ -79,16 +83,11 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
     [socialMedia, setSocialMedia] = useState<string | null>(null),
     [featuredUrl, setFeaturedUrl] = useState(""),
     [dirty, setDirty] = useState(false);
-  useEffect(() => {
-    const warn = (event: BeforeUnloadEvent) => {
-      if (dirty) {
-        event.preventDefault();
-        event.returnValue = "";
-      }
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  useBlocker({
+    shouldBlockFn: () =>
+      dirty && !window.confirm("Leave this article and discard unsaved changes?"),
+    enableBeforeUnload: dirty,
+  });
   useEffect(() => {
     if (!loaded.data) return;
     const a = loaded.data.article;
@@ -114,6 +113,8 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
     setFeaturedMedia(a.featured_media_id);
     setSocialMedia(a.social_media_id);
     setDirty(false);
+    setSchedule("");
+    setFeaturedUrl("");
     setTags(loaded.data.tags);
     const body = a.content as { blocks?: JSONContent[] };
     setContent({ type: "doc", content: body.blocks ?? [] });
@@ -195,6 +196,12 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
       setStatus(refreshed.article.status);
       setDirty(false);
       setMessage("Article saved.");
+      client.setQueryData(["editorial-article", result.id], refreshed);
+      void Promise.all([
+        client.invalidateQueries({ queryKey: ["cms-records", "articles"] }),
+        client.invalidateQueries({ queryKey: ["cms-dashboard"] }),
+        client.invalidateQueries({ queryKey: ["cms-analytics"] }),
+      ]);
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Save failed.");
     } finally {
@@ -216,9 +223,16 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
       <Link to="/admin/articles" className="text-primary text-sm">
         ← Articles
       </Link>
-      <div className="my-6 flex justify-between">
-        <h1 className="text-3xl">{id ? "Edit article" : "Write news"}</h1>
-        <span className="text-muted-foreground">{status.replace("_", " ")}</span>
+      <div className="my-6 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+        <div className="min-w-0">
+          <h1 className="text-2xl sm:text-3xl">{id ? "Edit article" : "Write news"}</h1>
+          <p className="mt-1 text-xs text-muted-foreground" role="status">
+            {pending ? "Saving…" : dirty ? "Unsaved changes" : id ? "Saved" : "New draft"}
+          </p>
+        </div>
+        <Badge variant="secondary" className="shrink-0 capitalize">
+          {status.replace("_", " ")}
+        </Badge>
       </div>
       {id && (
         <Button asChild variant="outline" className="mb-5">
@@ -265,10 +279,10 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
             )}
           </section>
         )}
-        <Label className="block">
+        <Label className="grid gap-2 sm:grid-cols-[auto_160px] sm:items-center sm:justify-start">
           Article language
           <select
-            className="ml-4 border border-border bg-background p-2"
+            className="w-full border border-border bg-background p-2"
             value={language}
             onChange={(e) => setLanguage(e.target.value === "en" ? "en" : "hi")}
           >
@@ -563,7 +577,7 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
           </Label>
         )}
         {message && <p role="status">{message}</p>}
-        <div className="flex flex-wrap gap-3">
+        <div className="cms-savebar sticky bottom-0 z-20 grid grid-cols-2 gap-2 border-t border-border bg-background py-3 sm:flex sm:flex-wrap sm:gap-3">
           <Button disabled={pending || !category || !title || !slug} onClick={() => save("draft")}>
             Save draft
           </Button>

@@ -4,7 +4,6 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Menu,
-  X,
   Newspaper,
   LogOut,
   LayoutDashboard,
@@ -30,6 +29,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { WorkspaceSkeleton } from "@/components/loading/Loaders";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 type To =
   | "/admin"
@@ -60,7 +60,13 @@ function StatusBadge({ status }: { status: string }) {
   return <Badge variant={variant}>{statusLabel[status] ?? status}</Badge>;
 }
 
-export function AdminWorkspace({ children }: { children?: ReactNode }) {
+export function AdminWorkspace({
+  children,
+  showDashboard = false,
+}: {
+  children?: ReactNode;
+  showDashboard?: boolean;
+}) {
   const accessFn = useServerFn(getStaffAccess);
   const dashboardFn = useServerFn(dashboardData);
   const navigate = useNavigate();
@@ -72,7 +78,7 @@ export function AdminWorkspace({ children }: { children?: ReactNode }) {
   const dashboard = useQuery({
     queryKey: ["cms-dashboard"],
     queryFn: () => dashboardFn(),
-    enabled: Boolean(access.data) && !children,
+    enabled: Boolean(access.data) && showDashboard,
     retry: false,
   });
   async function logout() {
@@ -144,7 +150,7 @@ export function AdminWorkspace({ children }: { children?: ReactNode }) {
   const current = [...all].reverse().find((i) => isActive(i.to))?.label ?? "Editorial workspace";
 
   const sidebar = (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full min-h-0 flex-col">
       <Link to="/" className="block border-b-2 border-primary px-5 pb-4 pt-5">
         <span className="block font-serif text-xl font-bold text-primary">हिन्दुस्तान जनमत</span>
         <span className="mt-1 block text-[11px] font-semibold tracking-widest text-muted-foreground">
@@ -164,7 +170,8 @@ export function AdminWorkspace({ children }: { children?: ReactNode }) {
                   key={item.to}
                   to={item.to}
                   aria-current={active ? "page" : undefined}
-                  className={`flex items-center gap-3 rounded-sm border-l-2 px-3 py-2 text-sm transition-colors ${
+                  preload="intent"
+                  className={`flex min-h-11 items-center gap-3 rounded-sm border-l-2 px-3 py-2 text-sm transition-colors motion-reduce:transition-none ${
                     active
                       ? "border-primary bg-accent font-semibold text-primary"
                       : "border-transparent text-foreground hover:bg-secondary"
@@ -197,66 +204,57 @@ export function AdminWorkspace({ children }: { children?: ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen bg-secondary md:grid md:grid-cols-[248px_1fr]">
-      <aside className="sticky top-0 hidden h-screen border-r border-border bg-background md:block">
+    <div className="cms-workspace min-h-dvh bg-secondary lg:grid lg:grid-cols-[232px_minmax(0,1fr)] xl:grid-cols-[248px_minmax(0,1fr)]">
+      <aside className="sticky top-0 hidden h-dvh border-r border-border bg-background lg:block">
         {sidebar}
       </aside>
-      {open && (
-        <div className="fixed inset-0 z-50 md:hidden">
-          <button
-            aria-label="Close menu"
-            className="absolute inset-0 bg-foreground/40"
-            onClick={() => setOpen(false)}
-          />
-          <aside className="relative h-full w-72 max-w-[85%] bg-background shadow-lg">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="absolute right-2 top-3"
-              aria-label="Close menu"
-              onClick={() => setOpen(false)}
-            >
-              <X />
-            </Button>
-            {sidebar}
-          </aside>
-        </div>
-      )}
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent
+          aria-describedby={undefined}
+          className="cms-drawer left-0 top-0 flex h-dvh w-80 max-w-[88vw] translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-y-0 border-l-0 p-0"
+        >
+          <DialogTitle className="sr-only">Newsroom navigation</DialogTitle>
+          {sidebar}
+        </DialogContent>
+      </Dialog>
       <div className="min-w-0">
-        <header className="sticky top-0 z-40 flex h-14 min-w-0 items-center justify-between gap-3 border-b border-border bg-background px-4 md:px-8">
+        <header className="sticky top-0 z-40 grid h-16 min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-background px-3 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-2">
             <Button
               variant="ghost"
               size="icon"
-              className="md:hidden"
+              className="shrink-0 lg:hidden"
               aria-label="Open menu"
+              aria-expanded={open}
               onClick={() => setOpen(true)}
             >
               <Menu />
             </Button>
             <span className="truncate text-sm font-semibold">{current}</span>
           </div>
-          <div className="flex items-center gap-3">
-            <span className="hidden text-xs text-muted-foreground sm:inline">
+          <div className="flex shrink-0 items-center gap-3">
+            <span className="hidden max-w-56 truncate text-xs text-muted-foreground xl:inline">
               {access.data?.profile.email}
             </span>
             {pathname !== "/admin/articles/new" && (
               <Button size="sm" asChild>
-                <Link to="/admin/articles/new">
+                <Link to="/admin/articles/new" aria-label="Write news" preload="intent">
                   <PenSquare /> <span className="hidden sm:inline">Write news</span>
                 </Link>
               </Button>
             )}
           </div>
         </header>
-        <main className="mx-auto max-w-7xl px-3 py-4 sm:p-6 lg:p-8">
-          {children || (
+        <main id="cms-content" className="mx-auto min-w-0 max-w-7xl px-4 py-5 sm:p-6 lg:p-8">
+          {!showDashboard ? (
+            children
+          ) : (
             <>
               <div className="mb-6 border-b border-border pb-4">
                 <p className="text-xs font-semibold tracking-widest text-primary">
                   EDITORIAL OVERVIEW
                 </p>
-                <h1 className="mt-1 text-3xl">Newsroom dashboard</h1>
+                <h1 className="mt-1 text-2xl sm:text-3xl">Newsroom dashboard</h1>
               </div>
               {dashboard.isPending ? (
                 <Skeleton className="h-36 w-full" />
@@ -266,9 +264,9 @@ export function AdminWorkspace({ children }: { children?: ReactNode }) {
                   className="rounded border border-destructive/40 bg-background p-5 text-destructive"
                 >
                   Dashboard could not be loaded.{" "}
-                  <button className="underline" onClick={() => dashboard.refetch()}>
+                  <Button variant="link" onClick={() => dashboard.refetch()}>
                     Try again
-                  </button>
+                  </Button>
                 </div>
               ) : (
                 <>
@@ -297,7 +295,7 @@ export function AdminWorkspace({ children }: { children?: ReactNode }) {
                     ))}
                   </div>
                   <div className="mt-6 grid gap-6 lg:grid-cols-3">
-                    <section className="rounded border border-border bg-background lg:col-span-2">
+                    <section className="min-w-0 border-y border-border bg-background lg:col-span-2">
                       <div className="flex items-center justify-between border-b border-border px-4 py-3">
                         <h2 className="text-lg">Recently updated</h2>
                         <Link to="/admin/articles" className="text-sm text-primary hover:underline">
@@ -332,7 +330,7 @@ export function AdminWorkspace({ children }: { children?: ReactNode }) {
                       )}
                     </section>
                     <div className="space-y-6">
-                      <section className="rounded border border-border bg-background">
+                      <section className="min-w-0 border-y border-border bg-background">
                         <h2 className="border-b border-border px-4 py-3 text-lg">
                           Recently published
                         </h2>
@@ -357,7 +355,7 @@ export function AdminWorkspace({ children }: { children?: ReactNode }) {
                         )}
                       </section>
                       {dashboard.data?.activity.length ? (
-                        <section className="rounded border border-border bg-background">
+                        <section className="min-w-0 border-y border-border bg-background">
                           <h2 className="border-b border-border px-4 py-3 text-lg">Activity</h2>
                           {dashboard.data.activity.map((a) => (
                             <p
