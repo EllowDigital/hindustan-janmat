@@ -1,6 +1,8 @@
+import { GridSkeleton } from "@/components/loading/Loaders";
 import { useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useDebouncedValue } from "./useDebouncedValue";
 import { Link } from "@tanstack/react-router";
 import {
   authorizeUpload,
@@ -31,6 +33,7 @@ export function MediaLibrary({
     remove = useServerFn(deleteMedia),
     update = useServerFn(updateMediaMetadata);
   const input = useRef<HTMLInputElement>(null);
+  const client = useQueryClient();
   const [page, setPage] = useState(0),
     [q, setQ] = useState(""),
     [type, setType] = useState<"all" | "image" | "video">(imagesOnly ? "image" : "all");
@@ -38,11 +41,19 @@ export function MediaLibrary({
     [error, setError] = useState(""),
     [selected, setSelected] = useState<Asset | null>(null),
     [editing, setEditing] = useState<Asset | null>(null);
+  const search = useDebouncedValue(q);
   const assets = useQuery({
-    queryKey: ["cms-media", page, q, type],
-    queryFn: () => list({ data: { page, q, type } }),
+    queryKey: ["cms-media", page, search, type],
+    queryFn: () => list({ data: { page, q: search, type } }),
+    placeholderData: keepPreviousData,
     retry: false,
   });
+  async function refresh() {
+    await Promise.all([
+      client.invalidateQueries({ queryKey: ["cms-media"] }),
+      client.invalidateQueries({ queryKey: ["cms-dashboard"] }),
+    ]);
+  }
   async function upload(file: File) {
     setPending(true);
     setError("");
@@ -72,7 +83,7 @@ export function MediaLibrary({
           "Upload rejected. Images must be under 10 MB; videos under 50 MB and 120 seconds.",
         );
       await finalize({ data: { requestId: authorization.requestId } });
-      await assets.refetch();
+      await refresh();
       toast.success("Media uploaded.");
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Upload failed.");
@@ -96,7 +107,7 @@ export function MediaLibrary({
         },
       });
       setEditing(null);
-      await assets.refetch();
+      await refresh();
       toast.success("Media details saved.");
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Save failed.");
@@ -105,14 +116,20 @@ export function MediaLibrary({
     }
   }
   return (
-    <div className={onSelect ? "space-y-5" : "mx-auto max-w-6xl p-5 md:p-9"}>
+    <div
+      className={
+        onSelect
+          ? "cms-controls min-w-0 space-y-5"
+          : "mx-auto w-full min-w-0 max-w-6xl space-y-5 md:py-2"
+      }
+    >
       {!onSelect && (
         <Link to="/admin" className="text-primary text-sm">
           ← Newsroom
         </Link>
       )}
-      <div className="my-5 flex flex-wrap items-center justify-between gap-4">
-        {!onSelect && <h1 className="text-3xl">Media library</h1>}
+      <div className="my-5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+        {!onSelect && <h1 className="min-w-0 text-2xl sm:text-3xl">Media library</h1>}
         <Button onClick={() => input.current?.click()} disabled={pending}>
           <Upload />
           {pending ? "Uploading…" : "Upload media"}
@@ -134,7 +151,7 @@ export function MediaLibrary({
           }}
         />
       </div>
-      <div className="flex flex-wrap gap-3">
+      <div className="grid gap-3 border-y border-border py-3 sm:grid-cols-[minmax(0,1fr)_auto]">
         <Input
           className="max-w-sm"
           aria-label="Search media"
@@ -171,9 +188,9 @@ export function MediaLibrary({
       {assets.error ? (
         <p role="alert">Media could not be loaded. Check staff access.</p>
       ) : assets.isPending ? (
-        <p>Loading media…</p>
+        <GridSkeleton />
       ) : assets.data?.rows.length ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-busy={assets.isFetching}>
           {assets.data.rows.map((asset) => (
             <div
               key={asset.id}
@@ -185,13 +202,14 @@ export function MediaLibrary({
                     src={asset.url}
                     alt={asset.alt_text_en ?? asset.alt_text_hi ?? ""}
                     loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-contain"
                   />
                 ) : (
                   <video
                     src={asset.url}
                     controls
-                    preload="metadata"
+                    preload="none"
                     className="h-full w-full object-contain"
                   />
                 )}
@@ -208,7 +226,11 @@ export function MediaLibrary({
                 </p>
                 <div className="flex flex-wrap gap-1">
                   {onSelect && (
-                    <Button size="sm" onClick={() => onSelect(asset)}>
+                    <Button
+                      size="sm"
+                      disabled={assets.isPlaceholderData}
+                      onClick={() => onSelect(asset)}
+                    >
                       <Check />
                       Select
                     </Button>
@@ -263,7 +285,7 @@ export function MediaLibrary({
                           return;
                         try {
                           await remove({ data: { id: asset.id } });
-                          await assets.refetch();
+                          await refresh();
                           toast.success("Media deleted.");
                         } catch (failure) {
                           setError(failure instanceof Error ? failure.message : "Deletion failed.");
@@ -292,7 +314,7 @@ export function MediaLibrary({
             variant="outline"
             size="icon"
             aria-label="Previous page"
-            disabled={!page}
+            disabled={!page || assets.isFetching || q !== search}
             onClick={() => setPage(page - 1)}
           >
             <ChevronLeft />
@@ -301,7 +323,9 @@ export function MediaLibrary({
             variant="outline"
             size="icon"
             aria-label="Next page"
-            disabled={(page + 1) * 20 >= (assets.data?.count ?? 0)}
+            disabled={
+              assets.isFetching || q !== search || (page + 1) * 20 >= (assets.data?.count ?? 0)
+            }
             onClick={() => setPage(page + 1)}
           >
             <ChevronRight />

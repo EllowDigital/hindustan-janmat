@@ -33,6 +33,13 @@ use the editor.
 
 ## Project rules
 
+- Keep one mounted staff workspace across child routes; seed the UI access query only after the live guard succeeds. Use short CMS read caches, mutation invalidation and debounced list searches to reduce flashes without replacing server authorization.
+
+- Shared pending UI lives in `src/components/loading/Loaders.tsx`; public routes use news placeholders and staff layouts use workspace placeholders so loading matches each destination without weakening auth guards.
+
+- Keep route declarations in `src/routes`, presentation grouped under `src/components/{cms,news,layout,ui}`, public reads in `src/data`, and authorized CMS logic in `src/lib/cms`; this keeps routing and security boundaries explicit without duplicate feature folders.
+- Keep only used UI scaffolding and dependencies; preserve generated integrations, migration history, operational reports, and runtime diagnostics because they support safe maintenance and recovery.
+
 - First-admin setup accepts only the server-configured owner email and uses service-only serialized database claims; this prevents public self-promotion and concurrent bootstrap races. Passwords are set solely through Supabase email invitations, never returned by setup.
 
 - News content lives only in `src/data/news.ts` behind query helpers (getLatest, getByCategory…); components never import raw arrays — so the data layer can be swapped for a database later.
@@ -54,3 +61,5 @@ use the editor.
 - Router dehydration transfers successful query data as JSON without mutations; server-rendered publication settings must match the browser's initial cache to prevent hydration mismatches.
 - Public article lists are fetched per interface language (query keys include lang) and never fall back to the other translation; this prevents duplicate bilingual stories.
 - Article location is location_scope/location_state/location_city on articles with column grants for public reads; state/UP-city lists live in src/data/locations.ts.
+
+- Public query helpers have empty defaults and never bundle sample stories; homepage sections and galleries derive from published CMS records so empty databases cannot display invented reporting.

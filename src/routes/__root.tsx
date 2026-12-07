@@ -18,6 +18,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
+import { RouteProgress, SplashScreen } from "@/components/loading/Loaders";
 
 function NotFoundComponent() {
   return (
@@ -147,6 +148,8 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <LanguageProvider>
+        <SplashScreen />
+        <RouteProgress />
         {!isAdmin && <Header />}
         <main>
           <Outlet />

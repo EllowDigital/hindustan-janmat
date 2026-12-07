@@ -1,3 +1,4 @@
+import { TableSkeleton } from "@/components/loading/Loaders";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
@@ -16,13 +17,13 @@ export function StaffPage() {
     [role, setRole] = useState<StaffRole>("journalist"),
     [message, setMessage] = useState("");
   return (
-    <main className="max-w-5xl mx-auto p-7">
+    <main className="max-w-5xl mx-auto w-full min-w-0 md:py-2">
       <Link to="/admin" className="text-primary">
         ← Newsroom
       </Link>
-      <h1 className="my-6 text-3xl">Staff management</h1>
+      <h1 className="my-6 text-2xl sm:text-3xl">Staff management</h1>
       <form
-        className="grid gap-3 md:grid-cols-4"
+        className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
         onSubmit={async (e) => {
           e.preventDefault();
           try {
@@ -75,16 +76,20 @@ export function StaffPage() {
       )}
       {staff.error ? (
         <p role="alert">Administrator permission required.</p>
+      ) : staff.isPending ? (
+        <div className="mt-8">
+          <TableSkeleton rows={4} />
+        </div>
       ) : (
         <div className="mt-8 space-y-3">
           {staff.data?.map((p) => (
             <div
               key={p.id}
-              className="border-b border-border py-4 flex flex-wrap items-center gap-4"
+              className="grid grid-cols-2 items-center gap-3 border-b border-border py-4 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto]"
             >
-              <div className="flex-1">
-                <strong>{p.full_name || p.email}</strong>
-                <p className="text-sm text-muted-foreground">{p.email}</p>
+              <div className="col-span-2 min-w-0 sm:col-span-1">
+                <strong className="break-words">{p.full_name || p.email}</strong>
+                <p className="truncate text-sm text-muted-foreground">{p.email}</p>
               </div>
               <span>{p.is_active ? "Active" : "Inactive"}</span>
               <select

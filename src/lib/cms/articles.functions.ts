@@ -70,7 +70,10 @@ const schema = z.object({
   subtitle: z.string().max(500),
   slug: z.string().trim().min(1).max(300),
   excerpt: z.string().max(3000),
-  content: z.object({ version: z.literal(1), blocks: z.array(z.record(z.string(), z.unknown())).max(2000) }),
+  content: z.object({
+    version: z.literal(1),
+    blocks: z.array(z.record(z.string(), z.unknown())).max(2000),
+  }),
   category_id: z.string().uuid(),
   location_scope: z.enum(["none", "state", "city"]),
   location_state: z.string().trim().min(1).max(80).nullable(),

@@ -1,3 +1,22 @@
+# CMS polish and smooth navigation
+
+- [ ] Keep the workspace mounted between sections and reduce redundant loading flashes.
+- [ ] Polish mobile/tablet controls, editor, media, lists and dashboard layouts.
+- [ ] Run regressions and responsive checks; authenticated end-to-end checks depend on a staff session.
+
+# CMS responsiveness and loading screens
+
+- [x] Add branded splash, navigation progress and public/staff loading placeholders.
+- [x] Reduce nested CMS spacing and stack record rows and date inputs on mobile.
+- [x] Verify splash dismissal and public/sign-in layouts at 411px, 768px and 1280px; 43 regression tests passed, no runtime errors, and no-JavaScript splash fallback checked.
+- [ ] Verify authenticated CMS layouts with real staff data — blocked by external Supabase session minting being unavailable.
+
+# Project organization
+
+- [x] Audit imports and remove unused template files and dependencies without changing publication or CMS behavior.
+- [x] Replace the outdated project brief with current setup and folder documentation; exclude local caches from formatting.
+- [x] Run regression tests and desktop/mobile public and sign-in checks.
+
 # Phase 2 and Phase 3
 
 - [x] Restore and verify both Cloudinary presets; add daily aggregate editorial/contact/search counters, indexed full-site search and 12-story pagination, editor-controlled bilingual AI SEO; 42 tests passed, real published search verified and AI generation checked.
@@ -29,3 +48,9 @@
 External verification dependency: the explicitly approved first testing Super Admin is active and its invitation was accepted by Supabase. Inbox receipt, private password completion, hosted Auth redirect configuration, deployment adapters and full authenticated Cloudinary/CMS workflows need verification before production readiness can be claimed.
 
 Scheduling is deliberately paused. Remaining unchecked work is not complete; see the status report for implementation gaps and external verification dependencies.
+
+## Real-news public pages
+
+- [x] Remove bundled sample reporting and gallery fallbacks; render homepage sections from active CMS categories and hide empty story panels.
+- [x] Verify public homepage, section and missing article on desktop/mobile; 10 publication tests passed.
+- [x] Use staff-written CMS articles only, as confirmed by the owner; keep pages empty until staff publish.

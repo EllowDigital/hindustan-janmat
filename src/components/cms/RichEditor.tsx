@@ -1,4 +1,4 @@
-import { useEditor, EditorContent, type JSONContent } from "@tiptap/react";
+import { useEditor, useEditorState, EditorContent, type JSONContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
 import { useEffect } from "react";
@@ -16,6 +16,8 @@ import {
   Heading2,
   Link2,
   ImagePlus,
+  Undo2,
+  Redo2,
 } from "lucide-react";
 
 export function RichEditor({
@@ -44,10 +46,34 @@ export function RichEditor({
     ],
     content: value,
     immediatelyRender: false,
+    shouldRerenderOnTransaction: false,
     editable: !readOnly,
     onUpdate: ({ editor }) => onChange(editor.getJSON()),
-    editorProps: { attributes: { class: "min-h-80 p-5 outline-none" } },
+    editorProps: {
+      attributes: {
+        class: "cms-prose min-h-80 p-4 sm:p-6 outline-none",
+        role: "textbox",
+        "aria-label": "Article body",
+        "aria-multiline": "true",
+      },
+    },
   });
+  const active = useEditorState({
+    editor,
+    selector: ({ editor: current }) => ({
+      Bold: current?.isActive("bold") ?? false,
+      Italic: current?.isActive("italic") ?? false,
+      Underline: current?.isActive("underline") ?? false,
+      Heading: current?.isActive("heading", { level: 2 }) ?? false,
+      "Bullet list": current?.isActive("bulletList") ?? false,
+      "Ordered list": current?.isActive("orderedList") ?? false,
+      Quote: current?.isActive("blockquote") ?? false,
+      Link: current?.isActive("link") ?? false,
+    }),
+  });
+  useEffect(() => {
+    editor?.setEditable(!readOnly);
+  }, [editor, readOnly]);
   useEffect(() => {
     if (editor && JSON.stringify(editor.getJSON()) !== JSON.stringify(value))
       editor.commands.setContent(value, { emitUpdate: false });
@@ -89,20 +115,43 @@ export function RichEditor({
   return (
     <div className="border border-border rounded bg-background">
       {!readOnly && (
-        <div className="flex flex-wrap gap-1 border-b border-border p-2">
+        <div className="sticky top-16 z-10 flex flex-wrap gap-1 border-b border-border bg-background p-2">
           {tools.map((tool) => (
             <Button
               key={tool.label}
               type="button"
-              variant="ghost"
+              variant={
+                active?.[tool.label as keyof NonNullable<typeof active>] ? "secondary" : "ghost"
+              }
               size="icon"
               title={tool.label}
               aria-label={tool.label}
+              aria-pressed={active?.[tool.label as keyof NonNullable<typeof active>] ?? false}
               onClick={tool.run}
             >
               <tool.icon />
             </Button>
           ))}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            title="Undo"
+            aria-label="Undo"
+            onClick={() => editor.chain().focus().undo().run()}
+          >
+            <Undo2 />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            title="Redo"
+            aria-label="Redo"
+            onClick={() => editor.chain().focus().redo().run()}
+          >
+            <Redo2 />
+          </Button>
           <Button
             type="button"
             variant="ghost"

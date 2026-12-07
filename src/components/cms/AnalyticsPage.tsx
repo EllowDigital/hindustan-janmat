@@ -1,6 +1,7 @@
+import { TableSkeleton } from "@/components/loading/Loaders";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { analyticsData } from "@/lib/cms/settings.functions";
 import { Input } from "@/components/ui/input";
@@ -11,15 +12,16 @@ export function AnalyticsPage() {
   const stats = useQuery({
     queryKey: ["cms-analytics", from, to],
     queryFn: () => fetch({ data: { from, to } }),
+    placeholderData: keepPreviousData,
     retry: false,
   });
   return (
-    <main className="max-w-5xl mx-auto p-8">
+    <main className="max-w-5xl mx-auto w-full min-w-0 md:py-2">
       <Link to="/admin" className="text-primary">
         ← Newsroom
       </Link>
-      <h1 className="my-6 text-3xl">Readership analytics</h1>
-      <div className="mb-7 flex gap-4">
+      <h1 className="my-6 text-2xl sm:text-3xl">Readership analytics</h1>
+      <div className="mb-7 grid gap-3 sm:grid-cols-2 sm:gap-4" aria-busy={stats.isFetching}>
         <Input
           aria-label="Start date"
           type="date"
@@ -38,7 +40,7 @@ export function AnalyticsPage() {
           Analytics unavailable. Check permissions and choose a range of up to 90 days.
         </p>
       ) : stats.isPending ? (
-        <p>Loading…</p>
+        <TableSkeleton rows={5} />
       ) : (
         <>
           <section className="mb-7 border-y border-border py-6">
@@ -74,9 +76,12 @@ export function AnalyticsPage() {
           <section className="mt-7">
             <h2 className="text-xl mb-4">Most-read articles</h2>
             {stats.data?.top.map((a) => (
-              <div key={a.id} className="border-b border-border flex justify-between py-3 gap-5">
-                <span>{a.title}</span>
-                <strong>{a.views}</strong>
+              <div
+                key={a.id}
+                className="border-b border-border grid grid-cols-[minmax(0,1fr)_auto] py-3 gap-5"
+              >
+                <span className="min-w-0 break-words">{a.title}</span>
+                <strong className="tabular-nums">{a.views}</strong>
               </div>
             ))}
           </section>

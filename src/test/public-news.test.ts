@@ -8,6 +8,13 @@ import {
   type Article,
 } from "@/data/news";
 describe("Production publication defaults", () => {
+  it("never supplies sample news when no source is passed", () => {
+    expect(getLatest()).toEqual([]);
+    expect(getFeatured()).toEqual([]);
+    expect(getByCategory("national")).toEqual([]);
+    expect(searchArticles("संसद")).toEqual([]);
+    expect(getBySlug("sansad-sheetkalin-satra-arthvyavastha-bahas")).toBeUndefined();
+  });
   it("never fills an empty publication with sample reporting", () =>
     expect(getLatest(8, [])).toEqual([]));
   it("never invents featured news for an empty publication", () =>

@@ -1,153 +1,89 @@
+<div align="center">
+
 # Hindustan Janmat
 
-# HINDUSTAN JANMAT — DAY 1: PREMIUM NEWS WEBSITE FOUNDATION
+**Bilingual news publication & editorial workspace**
 
-Continue working on my existing Hindustan Janmat project.
+Public news pages paired with an authenticated staff content-management system.
 
-Act as a senior UI/UX designer and frontend engineer.
+![React](https://img.shields.io/badge/React-61DAFB?style=flat-square)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square)
+![TanStack Start](https://img.shields.io/badge/TanStack%20Start-475569?style=flat-square)
+![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=flat-square)
+![Cloudinary](https://img.shields.io/badge/Cloudinary-3448C5?style=flat-square)
 
-Build the first version of a premium, professional Indian digital news publication.
+</div>
 
-## BRAND IDENTITY
+---
 
-हिन्दुस्तान जनमत | HINDUSTAN JANMAT
+## Overview
 
-Tagline: Your News. Your Voice. Your Nation.
+- Bilingual public publication, news sections, search and location filters.
+- Staff CMS for articles, media, editorial management and authorized SEO operations.
+- External Supabase for authentication and structured records; Cloudinary for media.
+- AI Gateway SEO suggestions through authorized server handlers.
 
-Brand design:
+Only staff-published stories appear publicly. An empty database deliberately produces empty news pages, not sample reporting.
 
-- Deep editorial red as primary colour.
-- White background.
-- Dark charcoal and navy typography.
-- Premium newspaper-inspired editorial design.
-- Excellent Hindi and English typography.
-- Clean layouts and strong visual hierarchy.
-- Professional photography.
-- Subtle hover effects.
-- Fully responsive design.
+## Quick start
 
-Avoid generic SaaS templates, excessive gradients, excessive rounded cards and unnecessary animations.
+Use Bun and the committed `bun.lock` as the dependency source of truth.
 
-## 1. DESIGN SYSTEM
-
-Establish reusable:
-
-- Brand colour palette.
-- Typography system.
-- Spacing system.
-- Buttons.
-- News cards.
-- Category labels.
-- Navigation components.
-- Responsive containers.
-- Image treatments.
-
-Use the existing React, TypeScript, Vite, Tailwind CSS and shadcn/ui stack.
-
-## 2. PROFESSIONAL HEADER
-
-Build a premium newspaper header containing:
-
-- Top information bar with current date.
-- Hindi and English brand names.
-- Publication tagline.
-- Search icon and functional search interface.
-- Hindi / English language switcher.
-- Navigation for Home, Latest, National, Politics, Uttar Pradesh, Lucknow, Kanpur, Business, Education, Sports and Entertainment.
-- Responsive mobile navigation.
-
-## 3. HOMEPAGE
-
-Build a complete visually polished homepage with:
-
-1. Breaking news ticker.
-2. Main hero news with large image and headline.
-3. Featured news section.
-4. Latest news grid.
-5. National news.
-6. Uttar Pradesh news.
-7. Politics section.
-8. Education and employment section.
-9. Business and technology.
-10. Sports and entertainment.
-11. Trending news ranking.
-12. Photo gallery.
-13. Video highlights.
-14. Professional footer.
-
-Use realistic sample Indian news content. Mark sample content as demonstration content and do not present it as verified live reporting.
-
-## 4. BILINGUAL INTERFACE
-
-Hindi is the default language.
-
-Provide an English language option.
-
-Implement a reusable translation dictionary for navigation, buttons and section headings.
-
-Language switching must actually work and persist during navigation and refresh using localStorage.
-
-Keep interface language separate from article content language.
-
-Prepare the frontend architecture for future bilingual article records.
-
-## 5. REUSABLE COMPONENTS
-
-Create reusable components for:
-
-- Header.
-- Navigation.
-- Breaking ticker.
-- Hero news.
-- News cards.
-- Category sections.
-- Trending list.
-- Photo cards.
-- Video cards.
-- Footer.
-
-Keep sample news data separate from the components so it can later be replaced with Supabase data.
-
-## 6. TECHNICAL RULES
-
-- Work within the existing project.
-- Do not recreate the project unnecessarily.
-- Do not connect Supabase yet.
-- Do not create admin dashboard yet.
-- Do not install paid dependencies.
-- Do not use paid APIs.
-- Avoid unnecessary packages.
-- Ensure mobile responsiveness.
-- Ensure navigation and language switching work.
-- Avoid broken buttons and placeholder links presented as functional features.
-
-## 7. COMPLETION
-
-Verify the homepage at desktop, tablet and mobile sizes.
-
-Fix TypeScript and build errors.
-
-Provide a summary of files created, features implemented and any remaining work.
-
-IMPORTANT: This is Day 1 only. Focus on exceptional visual quality and a strong reusable foundation. Do not start the backend or admin CMS.
-
-This project was built with [Lovable](https://lovable.dev).
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/77393685-6d09-45be-b44a-18a85d8b0dd8).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+```bash
+git clone https://github.com/EllowDigital/hindustan-janmat.git
+cd hindustan-janmat
+git switch dev
+bun install
+bun run dev
 ```
+
+## Developer commands
+
+| Command                          | Purpose          |
+| :------------------------------- | :--------------- |
+| `bun run test -- --maxWorkers=2` | Regression tests |
+| `bun run lint`                   | Lint checks      |
+| `bun run format`                 | Format source    |
+| `bun run build`                  | Production build |
+| `bun run preview`                | Preview build    |
+
+Lovable manages editor preview builds automatically. Review [package.json](package.json) for current scripts.
+
+## Architecture
+
+| Location                                         | Responsibility                                              |
+| :----------------------------------------------- | :---------------------------------------------------------- |
+| `src/routes/`, `src/router.tsx`                  | Public and protected routes, framework entry points         |
+| `src/components/news/`, `src/components/layout/` | Public article, search and navigation UI                    |
+| `src/components/cms/`, `src/components/ui/`      | Staff workspace and shared controls                         |
+| `src/data/`, `src/lib/`                          | Queries, translations, settings and submissions             |
+| `src/lib/cms/`                                   | Validation, authorization and server-side media/SEO         |
+| `src/integrations/supabase/`                     | Auth, clients and database types                            |
+| `src/generated/`, `src/routeTree.gen.ts`         | Generated declarations; do not hand-edit                    |
+| `src/test/`, `docs/`                             | Tests and technical guidance                                |
+| `public/`, `.lovable/`                           | Static assets and platform configuration                    |
+| `supabase/migrations/`                           | Historical changes; retain for audit, do not blindly replay |
+
+## Configuration and operations
+
+Use project Secrets for private credentials. Supabase stores media references, not media binaries. Keep credentials out of Git and documentation; use non-production services and synthetic content when testing.
+
+| Guide                                                                        | Purpose                     |
+| :--------------------------------------------------------------------------- | :-------------------------- |
+| [First-admin setup](docs/first-admin-setup.md)                               | Invitation and access setup |
+| [Phase 2/3 status](docs/phase-2-3-status.md)                                 | Implementation limitations  |
+| [Search, analytics, SEO and media](docs/news-search-analytics-seo-status.md) | Verification status         |
+| [Project structure](docs/project-structure.md)                               | Maintenance guidance        |
+| [Roadmap](roadmap.md)                                                        | Remaining work              |
+
+Outstanding authenticated workflow checks and implementation gaps remain; documentation and folder cleanup do not establish production readiness.
+
+## Development workflow
+
+Work on `dev` and open a pull request to `main`. Keep changes focused, document validation and protect unpublished stories, staff data and service credentials. Internal repository; confirm access and reuse rights with the maintainer.
+
+---
+
+<div align="center">
+<sub>Developed by <a href="https://github.com/EllowDigital">EllowDigital</a></sub>
+</div>
