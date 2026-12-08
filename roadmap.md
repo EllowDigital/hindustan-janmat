@@ -1,3 +1,9 @@
+# Real-category publication navigation
+
+- [ ] Replace sample category links in header, mobile menu and footer with active CMS categories.
+- [ ] Refine the masthead and homepage hierarchy without introducing invented stories.
+- [ ] Verify category navigation, language switching and mobile/desktop layouts.
+
 # CMS polish and smooth navigation
 
 - [x] Keep the workspace mounted between sections; seed access after the live guard, cache short-lived reads, debounce searches and preserve lists during refresh.
