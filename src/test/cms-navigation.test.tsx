@@ -17,12 +17,21 @@ vi.mock("@/lib/cms/records.functions", () => ({
 }));
 
 function wrap(client: QueryClient, table: "categories" | "tags" = "categories") {
-  return <QueryClientProvider client={client}><RecordsPage table={table} title={table} /></QueryClientProvider>;
+  return (
+    <QueryClientProvider client={client}>
+      <RecordsPage table={table} title={table} />
+    </QueryClientProvider>
+  );
 }
 
 describe("CMS list navigation", () => {
-  beforeEach(() => calls.list.mockReset());
-  afterEach(() => { cleanup(); vi.useRealTimers(); });
+  beforeEach(() => {
+    calls.list.mockReset();
+  });
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+  });
 
   it("coalesces rapid search typing into one request for the final input", async () => {
     calls.list.mockResolvedValue({ rows: [], count: 0 });
@@ -33,9 +42,13 @@ describe("CMS list navigation", () => {
     fireEvent.change(input, { target: { value: "L" } });
     fireEvent.change(input, { target: { value: "Lucknow" } });
     expect(calls.list).toHaveBeenCalledTimes(1);
-    await act(async () => { vi.advanceTimersByTime(250); });
+    await act(async () => {
+      vi.advanceTimersByTime(250);
+    });
     expect(calls.list).toHaveBeenCalledTimes(2);
-    expect(calls.list).toHaveBeenLastCalledWith({ data: { table: "categories", page: 0, q: "Lucknow" } });
+    expect(calls.list).toHaveBeenLastCalledWith({
+      data: { table: "categories", page: 0, q: "Lucknow" },
+    });
   });
 
   it("keeps existing records while the next search is pending", async () => {
@@ -44,7 +57,9 @@ describe("CMS list navigation", () => {
     render(wrap(client));
     await screen.findByText("Local desk");
     calls.list.mockImplementation(() => new Promise(() => {}));
-    fireEvent.change(screen.getByRole("textbox", { name: "Search categories" }), { target: { value: "city" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Search categories" }), {
+      target: { value: "city" },
+    });
     await waitFor(() => expect(calls.list).toHaveBeenCalledTimes(2));
     expect(screen.getByText("Local desk")).toBeInTheDocument();
     client.clear();

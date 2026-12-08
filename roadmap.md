@@ -1,8 +1,9 @@
 # CMS polish and smooth navigation
 
-- [ ] Keep the workspace mounted between sections and reduce redundant loading flashes.
-- [ ] Polish mobile/tablet controls, editor, media, lists and dashboard layouts.
-- [ ] Run regressions and responsive checks; authenticated end-to-end checks depend on a staff session.
+- [x] Keep the workspace mounted between sections; seed access after the live guard, cache short-lived reads, debounce searches and preserve lists during refresh.
+- [x] Polish tablet drawer, touch controls, editor toolbar/save actions, media, lists and dashboard layouts; add unsaved-article navigation confirmation.
+- [x] Pass 46 regression tests and 20 public/sign-in/access checks at 320, 390, 768, 1024 and 1440px; latest automatic build OK.
+- [ ] Verify real signed-in section switching, editor and media layouts — external Supabase session minting is unavailable; public checks and mocked list tests are not authenticated verification.
 
 # CMS responsiveness and loading screens
 
