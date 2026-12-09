@@ -1,8 +1,8 @@
 # Real-category publication navigation
 
-- [ ] Replace sample category links in header, mobile menu and footer with active CMS categories.
-- [ ] Refine the masthead and homepage hierarchy without introducing invented stories.
-- [ ] Verify category navigation, language switching and mobile/desktop layouts.
+- [x] Replace sample category links in header, mobile menu and footer with active CMS categories; removed template category catalogue and reject deleted section URLs.
+- [x] Refine the masthead and homepage hierarchy without invented stories; avoid repeating lead stories in the Latest grid.
+- [x] Pass 49 tests; verify saved Crime category, Latest, drawer dismissal and language switching at 320, 390, 768 and 1440px; removed National template URL shows 404. Latest automatic build OK. No published stories currently available for populated-homepage visual checks.
 
 # CMS polish and smooth navigation
 

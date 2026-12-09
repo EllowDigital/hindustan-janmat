@@ -33,6 +33,8 @@ use the editor.
 
 ## Project rules
 
+- Public header, drawer and footer share active publication categories through `src/data/navigation.ts`; never supply template section links or accept deleted template slugs as real categories.
+
 - Keep one mounted staff workspace across child routes; seed the UI access query only after the live guard succeeds. Use short CMS read caches, mutation invalidation and debounced list searches to reduce flashes without replacing server authorization.
 
 - Shared pending UI lives in `src/components/loading/Loaders.tsx`; public routes use news placeholders and staff layouts use workspace placeholders so loading matches each destination without weakening auth guards.

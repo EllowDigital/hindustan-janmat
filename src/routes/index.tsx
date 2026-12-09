@@ -20,8 +20,7 @@ export const Route = createFileRoute("/")({
       { title: "हिन्दुस्तान जनमत | Hindustan Janmat — Your News. Your Voice. Your Nation." },
       {
         name: "description",
-        content:
-          "देश, उत्तर प्रदेश, लखनऊ, कानपुर, राजनीति, व्यापार, शिक्षा, खेल और मनोरंजन की ख़बरें — हिन्दी और English में।",
+        content: "हिन्दुस्तान जनमत की प्रकाशित ख़बरें और समाचार खंड — हिन्दी और English में।",
       },
       { property: "og:title", content: "हिन्दुस्तान जनमत | Hindustan Janmat" },
       { property: "og:description", content: "Your News. Your Voice. Your Nation." },
@@ -42,19 +41,30 @@ function Index() {
     (a) => !featuredIds.has(a.id) && a.id !== lead?.id,
   );
   const heroSide = nonFeatured.slice(0, 5);
-  const latest = getLatest(8, articles);
+  const topIds = new Set([lead?.id, ...heroSide.map((a) => a.id), ...featuredRow.map((a) => a.id)]);
+  const latest = getLatest(
+    8,
+    articles.filter((a) => !topIds.has(a.id)),
+  );
   const videos = getVideos(articles);
 
   return (
     <>
       <BreakingTicker />
-      <div className="container-news space-y-14 py-8">
+      <div className="container-news space-y-10 py-6 sm:space-y-12 sm:py-8">
         {lead ? (
           <HeroNews lead={lead} side={heroSide} />
         ) : (
-          <section className="border-y border-border py-20">
-            <h1 className="text-3xl">{lang === "hi" ? "हिन्दुस्तान जनमत" : "HINDUSTAN JANMAT"}</h1>
-            <p className="mt-4 text-muted-foreground">{t("categoryEmpty")}</p>
+          <section className="border-b border-border pb-10 pt-2 sm:pb-14">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-4 border-b-2 border-rule pb-4">
+              <h1 className="min-w-0 text-2xl font-bold sm:text-3xl">{t("latest")}</h1>
+              <span className="text-xs text-muted-foreground">0 {t("stories")}</span>
+            </div>
+            <p className="py-10 text-base text-muted-foreground">
+              {lang === "hi"
+                ? "अभी कोई ख़बर प्रकाशित नहीं हुई है।"
+                : "No stories have been published yet."}
+            </p>
           </section>
         )}
 
@@ -63,7 +73,7 @@ function Index() {
             <SectionHeader title={t("featured")} />
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {featuredRow.map((a) => (
-                <NewsCard key={a.id} article={a} variant="overlay" />
+                <NewsCard key={a.id} article={a} variant="compact" />
               ))}
             </div>
           </section>

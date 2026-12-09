@@ -1,8 +1,8 @@
-import { createFileRoute, notFound, useNavigate, redirect } from "@tanstack/react-router";
+import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 import { NewsCard } from "@/components/news/NewsCard";
 import { SectionHeader } from "@/components/news/SectionHeader";
 import { TrendingList } from "@/components/news/TrendingList";
-import { categories, getTrending, isCategorySlug } from "@/data/news";
+import { getTrending } from "@/data/news";
 import { storedLang, useLang } from "@/lib/i18n";
 import { publicationOptions, usePublication, usePublishedList } from "@/data/publication";
 import { LocationFilter } from "@/components/news/LocationFilter";
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/category/$slug")({
   loader: async ({ params, context, deps }) => {
     const publication = await context.queryClient.ensureQueryData(publicationOptions(storedLang()));
     const category = publication.categories.find((c) => c.slug === params.slug);
-    if (params.slug !== "latest" && !isCategorySlug(params.slug) && !category) throw notFound();
+    if (params.slug !== "latest" && !category) throw notFound();
     const result = await listPublished({
       data: {
         category: params.slug,
@@ -41,9 +41,7 @@ export const Route = createFileRoute("/category/$slug")({
         ? "ताज़ा ख़बरें | Latest"
         : loaderData?.category
           ? `${loaderData.category.name_hi} | ${loaderData.category.name_en}`
-          : isCategorySlug(params.slug)
-            ? `${categories[params.slug].label.hi} | ${categories[params.slug].label.en}`
-            : "Section";
+          : "Section";
     return {
       meta: [
         { property: "og:type", content: "website" },
@@ -85,9 +83,7 @@ function CategoryPage() {
         ? lang === "hi"
           ? category.name_hi
           : category.name_en
-        : isCategorySlug(slug)
-          ? categories[slug].label[lang]
-          : slug;
+        : slug;
   const [lead, ...rest] = list;
 
   return (
