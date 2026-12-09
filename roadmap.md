@@ -1,3 +1,9 @@
+# Audit log cleanup
+
+- [x] Add admin-only Clear logs in Website settings with count, irreversible-deletion confirmation and scoped audit cleanup.
+- [ ] Test authorization and deletion scope; check the automatic build.
+- [ ] Verify real signed-in cleanup — external Supabase session minting is unavailable.
+
 # Real-category publication navigation
 
 - [x] Replace sample category links in header, mobile menu and footer with active CMS categories; removed template category catalogue and reject deleted section URLs.

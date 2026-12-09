@@ -33,6 +33,8 @@ use the editor.
 
 ## Project rules
 
+- Audit cleanup is an admin-authorized server operation limited to existing `audit_logs` rows; preserve content, analytics and request buckets, and do not promise immediate database-file shrinkage.
+
 - Public header, drawer and footer share active publication categories through `src/data/navigation.ts`; never supply template section links or accept deleted template slugs as real categories.
 
 - Keep one mounted staff workspace across child routes; seed the UI access query only after the live guard succeeds. Use short CMS read caches, mutation invalidation and debounced list searches to reduce flashes without replacing server authorization.
