@@ -11,7 +11,10 @@ export async function clearAuditHistory(
   await requireStaff(client, userId, true);
   const cutoff = new Date().toISOString();
   const admin = await getAdmin();
-  const { error, count } = await admin.from("audit_logs").delete({ count: "exact" }).lte("created_at", cutoff);
+  const { error, count } = await admin
+    .from("audit_logs")
+    .delete({ count: "exact" })
+    .lte("created_at", cutoff);
   if (error) throw new Error("Logs could not be cleared. Please try again.");
   return { deleted: count ?? 0 };
 }

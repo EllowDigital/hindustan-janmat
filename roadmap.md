@@ -1,7 +1,7 @@
 # Audit log cleanup
 
 - [x] Add admin-only Clear logs in Website settings with count, irreversible-deletion confirmation and scoped audit cleanup.
-- [ ] Test authorization and deletion scope; check the automatic build.
+- [x] 54 tests passed, including admin/editor/journalist/inactive authorization and audit-only deletion; latest automatic build OK.
 - [ ] Verify real signed-in cleanup — external Supabase session minting is unavailable.
 
 # Real-category publication navigation
