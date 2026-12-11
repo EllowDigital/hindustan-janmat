@@ -1,3 +1,9 @@
+# Supabase staff invitations and password recovery
+
+- [ ] Simplify role-aware invitations, duplicate submission handling, and reset-email actions for existing staff.
+- [ ] Repair invitation/recovery callback handling, expired-link states, password visibility and resend cooldowns.
+- [ ] Run regression and browser checks; document external Auth expiry/redirect settings and signed-in verification limits.
+
 # Audit log cleanup
 
 - [x] Add admin-only Clear logs in Website settings with count, irreversible-deletion confirmation and scoped audit cleanup.

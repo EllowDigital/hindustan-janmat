@@ -3,6 +3,8 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { requireStaff } from "./staff.server";
 import { canAssignRole } from "./permissions";
+import { authFailureMessage } from "./auth-recovery";
+import { privatePasswordDestination } from "./bootstrap";
 const role = z.enum(["journalist", "editor", "admin", "super_admin"]);
 export const staffList = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -49,8 +51,8 @@ export const inviteStaff = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(
     z.object({
-      email: z.string().email(),
-      name: z.string().min(1).max(200),
+      email: z.string().trim().email().max(254),
+      name: z.string().trim().min(1).max(200),
       role,
       redirect: z.string().url(),
     }),
@@ -71,8 +73,21 @@ export const inviteStaff = createServerFn({ method: "POST" })
       redirectTo: data.redirect,
     });
     if (error || !invited.user)
-      throw new Error("Invitation could not be sent. Check the email and Supabase email settings.");
-    await supabaseAdmin.from("profiles").update({ full_name: data.name }).eq("id", invited.user.id);
+      throw new Error(
+        error
+          ? authFailureMessage(error)
+          : "Invitation could not be sent. Check Supabase email settings.",
+      );
+    const { data: savedProfile, error: profileError } = await supabaseAdmin
+      .from("profiles")
+      .update({ full_name: data.name })
+      .eq("id", invited.user.id)
+      .select("id")
+      .maybeSingle();
+    if (profileError || !savedProfile)
+      throw new Error(
+        "Invitation sent, but the staff profile was not saved. An administrator must finish account setup before sending again.",
+      );
     const { error: accessError } = await supabaseAdmin.rpc("manage_staff_access", {
       _actor: context.userId,
       _target: invited.user.id,
@@ -81,6 +96,35 @@ export const inviteStaff = createServerFn({ method: "POST" })
     });
     if (accessError)
       throw new Error("Account created without staff access. An administrator must assign access.");
+    return { ok: true };
+  });
+export const sendStaffPasswordReset = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ id: z.string().uuid() }))
+  .handler(async ({ context, data }) => {
+    const actor = await requireStaff(context.supabase, context.userId, true);
+    const [profile, assignment] = await Promise.all([
+      context.supabase.from("profiles").select("email,is_active").eq("id", data.id).maybeSingle(),
+      context.supabase.from("user_roles").select("role").eq("user_id", data.id).maybeSingle(),
+    ]);
+    if (
+      profile.error ||
+      assignment.error ||
+      !profile.data?.is_active ||
+      !profile.data.email ||
+      !assignment.data ||
+      !(
+        data.id === context.userId ||
+        canAssignRole(actor, assignment.data.role, assignment.data.role, false)
+      )
+    )
+      throw new Error("You cannot send a password reset for this account.");
+    const { getRequest, setResponseHeader } = await import("@tanstack/react-start/server");
+    setResponseHeader("Cache-Control", "no-store");
+    const { error } = await context.supabase.auth.resetPasswordForEmail(profile.data.email, {
+      redirectTo: privatePasswordDestination(new URL(getRequest().url).origin),
+    });
+    if (error) throw new Error(authFailureMessage(error));
     return { ok: true };
   });
 export const updateProfile = createServerFn({ method: "POST" })

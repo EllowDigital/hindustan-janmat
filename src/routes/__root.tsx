@@ -1,3 +1,4 @@
+import { forgetPasswordEmail, rememberPasswordEmail } from "@/lib/cms/auth-recovery";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -133,6 +134,8 @@ function RootComponent() {
   const router = useRouter();
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") rememberPasswordEmail();
+      if (event === "SIGNED_OUT") forgetPasswordEmail();
       if (!["SIGNED_IN", "SIGNED_OUT", "USER_UPDATED"].includes(event)) return;
       if (event === "SIGNED_OUT") queryClient.clear();
       else queryClient.invalidateQueries();
