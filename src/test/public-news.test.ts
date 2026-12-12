@@ -44,5 +44,9 @@ describe("Production publication defaults", () => {
     expect(getByCategory("environment", 10, [article]).map((a) => a.id)).toEqual(["category-test"]);
     expect(searchArticles("environment", [article]).map((a) => a.id)).toEqual(["category-test"]);
     expect(getByCategory("sports", 10, [article])).toEqual([]);
+    expect(getByCategory("environment", 10, [{ ...article, tags: [] }]).map((a) => a.id)).toEqual([
+      "category-test",
+    ]);
+    expect(getByCategory("sports", 10, [{ ...article, tags: ["sports"] }])).toEqual([]);
   });
 });

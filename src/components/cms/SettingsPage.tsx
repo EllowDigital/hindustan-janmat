@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MediaPicker } from "./MediaPicker";
+import { LogMaintenance } from "./LogMaintenance";
 type Settings = Awaited<ReturnType<typeof getSettings>>;
 export function SettingsPage() {
   const client = useQueryClient();
@@ -121,6 +122,7 @@ export function SettingsPage() {
           {message && <p role="status">{message}</p>}
         </form>
       )}
+      {value && !query.error && <LogMaintenance />}
     </main>
   );
 }

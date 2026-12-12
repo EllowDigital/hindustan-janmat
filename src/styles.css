@@ -121,11 +121,24 @@
   h4 {
     font-family: var(--font-serif);
     line-height: 1.25;
-    letter-spacing: -0.005em;
+    letter-spacing: 0;
   }
 }
 
 /* Layout */
+.publication-header a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.publication-brand {
+  overflow-wrap: anywhere;
+}
+@media (width < 360px) {
+  .publication-brand {
+    font-size: 1.5rem;
+  }
+}
+
 @utility container-news {
   width: 100%;
   max-width: 82rem;
