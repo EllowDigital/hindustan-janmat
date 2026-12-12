@@ -1,8 +1,9 @@
 # Supabase staff invitations and password recovery
 
-- [ ] Simplify role-aware invitations, duplicate submission handling, and reset-email actions for existing staff.
-- [ ] Repair invitation/recovery callback handling, expired-link states, password visibility and resend cooldowns.
-- [ ] Run regression and browser checks; document external Auth expiry/redirect settings and signed-in verification limits.
+- [x] Simplify role-aware invitations, duplicate submission handling, and reset-email actions for existing staff.
+- [x] Repair invitation/recovery callback handling, expired-link states, password visibility and resend cooldowns.
+- [x] 65 tests passed; phone/desktop sign-in and expired-link checks passed; build OK.
+- [ ] Set 24-hour email-link expiry and redirect URLs in Supabase; verify real inbox invitation/reset — signed-in checks unavailable here.
 
 # Audit log cleanup
 
