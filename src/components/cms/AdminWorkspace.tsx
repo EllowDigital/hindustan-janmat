@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -23,11 +23,10 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { getStaffAccess } from "@/lib/cms/access.functions";
-import { dashboardData } from "@/lib/cms/records.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
+import { TableSkeleton } from "@/components/loading/Loaders";
 import { WorkspaceSkeleton } from "@/components/loading/Loaders";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
@@ -47,18 +46,7 @@ type To =
   | "/admin/profile";
 type NavItem = { to: To; label: string; icon: LucideIcon };
 
-const statusLabel: Record<string, string> = {
-  draft: "Draft",
-  in_review: "In review",
-  scheduled: "Scheduled",
-  published: "Published",
-  archived: "Archived",
-};
-function StatusBadge({ status }: { status: string }) {
-  const variant =
-    status === "published" ? "default" : status === "archived" ? "outline" : "secondary";
-  return <Badge variant={variant}>{statusLabel[status] ?? status}</Badge>;
-}
+const NewsroomDashboard = lazy(() => import("./NewsroomDashboard"));
 
 export function AdminWorkspace({
   children,
@@ -68,19 +56,12 @@ export function AdminWorkspace({
   showDashboard?: boolean;
 }) {
   const accessFn = useServerFn(getStaffAccess);
-  const dashboardFn = useServerFn(dashboardData);
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [pathname]);
   const access = useQuery({ queryKey: ["staff-access"], queryFn: () => accessFn(), retry: false });
-  const dashboard = useQuery({
-    queryKey: ["cms-dashboard"],
-    queryFn: () => dashboardFn(),
-    enabled: Boolean(access.data) && showDashboard,
-    retry: false,
-  });
   async function logout() {
     await client.cancelQueries();
     client.clear();
@@ -230,11 +211,14 @@ export function AdminWorkspace({
             >
               <Menu />
             </Button>
-            <span className="truncate text-sm font-semibold">{current}</span>
+            <div className="min-w-0">
+              <p className="hidden text-[10px] uppercase tracking-widest text-muted-foreground sm:block">Hindustan Janmat / Newsroom</p>
+              <span className="block truncate text-sm font-semibold">{current}</span>
+            </div>
           </div>
           <div className="flex shrink-0 items-center gap-3">
-            <span className="hidden max-w-56 truncate text-xs text-muted-foreground xl:inline">
-              {access.data?.profile.email}
+            <span className="hidden max-w-56 truncate text-xs capitalize text-muted-foreground xl:inline">
+              {role.replaceAll("_", " ")}
             </span>
             {pathname !== "/admin/articles/new" && (
               <Button size="sm" asChild>
@@ -245,137 +229,13 @@ export function AdminWorkspace({
             )}
           </div>
         </header>
-        <main id="cms-content" className="mx-auto min-w-0 max-w-7xl px-4 py-5 sm:p-6 lg:p-8">
-          {!showDashboard ? (
-            children
-          ) : (
-            <>
-              <div className="mb-6 border-b border-border pb-4">
-                <p className="text-xs font-semibold tracking-widest text-primary">
-                  EDITORIAL OVERVIEW
-                </p>
-                <h1 className="mt-1 text-2xl sm:text-3xl">Newsroom dashboard</h1>
-              </div>
-              {dashboard.isPending ? (
-                <Skeleton className="h-36 w-full" />
-              ) : dashboard.error ? (
-                <div
-                  role="alert"
-                  className="rounded border border-destructive/40 bg-background p-5 text-destructive"
-                >
-                  Dashboard could not be loaded.{" "}
-                  <Button variant="link" onClick={() => dashboard.refetch()}>
-                    Try again
-                  </Button>
-                </div>
-              ) : (
-                <>
-                  <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-                    {dashboard.data?.counts.map((item) => (
-                      <Link
-                        key={item.status}
-                        to="/admin/articles"
-                        className="rounded border border-border border-t-2 border-t-primary bg-background p-4 transition-colors hover:bg-accent"
-                      >
-                        <p className="text-xs uppercase tracking-wide text-muted-foreground">
-                          {statusLabel[item.status] ?? item.status}
-                        </p>
-                        <p className="mt-2 text-3xl font-semibold">{item.count}</p>
-                      </Link>
-                    ))}
-                  </div>
-                  <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 rounded border border-border bg-background px-4 py-3 text-sm">
-                    <span>
-                      <strong>{dashboard.data?.views ?? 0}</strong> article views
-                    </span>
-                    {dashboard.data?.totals.map((item) => (
-                      <span key={item.table} className="capitalize">
-                        <strong>{item.count}</strong> {item.table.replaceAll("_", " ")}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="mt-6 grid gap-6 lg:grid-cols-3">
-                    <section className="min-w-0 border-y border-border bg-background lg:col-span-2">
-                      <div className="flex items-center justify-between border-b border-border px-4 py-3">
-                        <h2 className="text-lg">Recently updated</h2>
-                        <Link to="/admin/articles" className="text-sm text-primary hover:underline">
-                          All articles
-                        </Link>
-                      </div>
-                      {dashboard.data?.recent.length ? (
-                        <ul>
-                          {dashboard.data.recent.map((a) => (
-                            <li key={a.id} className="border-b border-border last:border-0">
-                              <Link
-                                to="/admin/articles/$id/edit"
-                                params={{ id: a.id }}
-                                className="flex items-center justify-between gap-3 px-4 py-3 text-sm hover:bg-secondary"
-                              >
-                                <span className="min-w-0 truncate font-medium">{a.title}</span>
-                                <span className="flex shrink-0 items-center gap-2">
-                                  <Badge variant="outline">{a.language.toUpperCase()}</Badge>
-                                  <StatusBadge status={a.status} />
-                                </span>
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <div className="px-4 py-12 text-center text-sm text-muted-foreground">
-                          No articles yet.{" "}
-                          <Link to="/admin/articles/new" className="text-primary underline">
-                            Write the first story
-                          </Link>
-                        </div>
-                      )}
-                    </section>
-                    <div className="space-y-6">
-                      <section className="min-w-0 border-y border-border bg-background">
-                        <h2 className="border-b border-border px-4 py-3 text-lg">
-                          Recently published
-                        </h2>
-                        {dashboard.data?.published.length ? (
-                          dashboard.data.published.map((a) => (
-                            <Link
-                              key={a.id}
-                              to="/admin/articles/$id/edit"
-                              params={{ id: a.id }}
-                              className="block border-b border-border px-4 py-3 text-sm last:border-0 hover:bg-secondary"
-                            >
-                              <span className="line-clamp-2">{a.title}</span>
-                              <span className="text-xs text-muted-foreground">
-                                {a.language.toUpperCase()}
-                              </span>
-                            </Link>
-                          ))
-                        ) : (
-                          <p className="px-4 py-6 text-sm text-muted-foreground">
-                            No published articles.
-                          </p>
-                        )}
-                      </section>
-                      {dashboard.data?.activity.length ? (
-                        <section className="min-w-0 border-y border-border bg-background">
-                          <h2 className="border-b border-border px-4 py-3 text-lg">Activity</h2>
-                          {dashboard.data.activity.map((a) => (
-                            <p
-                              key={a.id}
-                              className="border-b border-border px-4 py-2 text-sm capitalize last:border-0"
-                            >
-                              {a.action.replaceAll("_", " ")} · {a.entity_type.replaceAll("_", " ")}
-                              <span className="block text-xs normal-case text-muted-foreground">
-                                {new Date(a.created_at).toLocaleString()}
-                              </span>
-                            </p>
-                          ))}
-                        </section>
-                      ) : null}
-                    </div>
-                  </div>
-                </>
-              )}
-            </>
-          )}
+        <a href="#cms-content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-background focus:p-3">Skip to workspace content</a>
+        <main tabIndex={-1} id="cms-content" className="mx-auto min-w-0 max-w-7xl px-4 py-5 sm:p-6 lg:p-8">
+          {showDashboard ? (
+            <Suspense fallback={<TableSkeleton />}>
+              <NewsroomDashboard />
+            </Suspense>
+          ) : children}
         </main>
       </div>
     </div>

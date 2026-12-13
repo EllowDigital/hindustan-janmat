@@ -1,3 +1,11 @@
+# Professional CMS newsroom refinement
+
+- [ ] Refine the persistent workspace, dashboard hierarchy and daily workflow shortcuts.
+- [ ] Add URL-backed article filters; improve record forms, confirmations, pending feedback and error recovery.
+- [ ] Unify media, staff, settings and analytics presentation; preserve existing authorization and publication rules.
+- [ ] Format editable files, run regression checks and verify available screens across device sizes.
+- [ ] Verify real signed-in workflows — external Supabase session minting is unavailable here.
+
 # Supabase staff invitations and password recovery
 
 - [x] Simplify role-aware invitations, duplicate submission handling, and reset-email actions for existing staff.

@@ -3,6 +3,7 @@ import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { requireStaff } from "./staff.server";
+import { applyArticleFilters } from "./listing";
 
 export const recordTables = [
   "articles",
@@ -22,6 +23,8 @@ const listSchema = z.object({
   table: z.enum(recordTables),
   page: z.number().int().min(0).max(10000).default(0),
   q: z.string().max(120).default(""),
+  status: z.enum(["", "draft", "in_review", "scheduled", "published", "archived"]).default(""),
+  language: z.enum(["", "hi", "en"]).default(""),
 });
 export const listRecords = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -36,8 +39,10 @@ export const listRecords = createServerFn({ method: "GET" })
     let query = context.supabase
       .from(data.table)
       .select("*", { count: "exact" })
-      .order(data.table === "site_settings" ? "updated_at" : "created_at", { ascending: false })
+      .order(data.table === "site_settings" || data.table === "articles" ? "updated_at" : "created_at", { ascending: false })
+      .order("id", { ascending: false })
       .range(data.page * 20, data.page * 20 + 19);
+    if (data.table === "articles") query = applyArticleFilters(query, data);
     if (data.q) {
       const field =
         data.table === "articles"
@@ -200,7 +205,7 @@ export const dashboardData = createServerFn({ method: "GET" })
     const role = await requireStaff(context.supabase, context.userId);
     setResponseHeader("Cache-Control", "no-store");
     const statuses = ["published", "draft", "in_review", "scheduled"] as const;
-    const counts = await Promise.all(
+    const countsPromise = Promise.all(
       statuses.map(async (status) => {
         const { count, error } = await context.supabase
           .from("articles")
@@ -210,7 +215,7 @@ export const dashboardData = createServerFn({ method: "GET" })
         return { status, count: count ?? 0 };
       }),
     );
-    const totals = await Promise.all(
+    const totalsPromise = Promise.all(
       (["categories", "authors", "media_assets"] as const).map(async (table) => {
         const { count, error } = await context.supabase
           .from(table)
@@ -219,13 +224,15 @@ export const dashboardData = createServerFn({ method: "GET" })
         return { table, count: count ?? 0 };
       }),
     );
-    const { data: recent, error: recentError } = await context.supabase
+    const recentPromise = context.supabase
       .from("articles")
       .select("id,title,status,language,updated_at")
       .order("updated_at", { ascending: false })
       .limit(8);
-    if (recentError) throw new Error("Dashboard unavailable.");
-    const [views, published, activity] = await Promise.all([
+    const [counts, totals, recentResult, views, published, activity] = await Promise.all([
+      countsPromise,
+      totalsPromise,
+      recentPromise,
       context.supabase.rpc("editorial_total_views"),
       context.supabase
         .from("articles")
@@ -241,12 +248,12 @@ export const dashboardData = createServerFn({ method: "GET" })
             .limit(8)
         : Promise.resolve({ data: [], error: null }),
     ]);
-    if (views.error || published.error || activity.error) throw new Error("Dashboard unavailable.");
+    if (recentResult.error || views.error || published.error || activity.error) throw new Error("Dashboard unavailable.");
     return {
       role,
       counts,
       totals,
-      recent: recent ?? [],
+      recent: recentResult.data ?? [],
       views: views.data ?? 0,
       published: published.data ?? [],
       activity: activity.data ?? [],
