@@ -13,7 +13,14 @@ function ArticlesPage() {
   const api = getRouteApi("/_authenticated/admin/articles/");
   const filters = normalizeArticleFilters(api.useSearch());
   const navigate = api.useNavigate();
-  return <RecordsPage table="articles" title="Articles" articleFilters={filters} onArticleFiltersChange={(next) => {
-    void navigate({ search: (previous) => ({ ...previous, ...next }), replace: true });
-  }} />;
+  return (
+    <RecordsPage
+      table="articles"
+      title="Articles"
+      articleFilters={filters}
+      onArticleFiltersChange={(next) => {
+        void navigate({ search: (previous) => ({ ...previous, ...next }), replace: true });
+      }}
+    />
+  );
 }

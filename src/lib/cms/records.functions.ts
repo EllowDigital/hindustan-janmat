@@ -39,7 +39,10 @@ export const listRecords = createServerFn({ method: "GET" })
     let query = context.supabase
       .from(data.table)
       .select("*", { count: "exact" })
-      .order(data.table === "site_settings" || data.table === "articles" ? "updated_at" : "created_at", { ascending: false })
+      .order(
+        data.table === "site_settings" || data.table === "articles" ? "updated_at" : "created_at",
+        { ascending: false },
+      )
       .order("id", { ascending: false })
       .range(data.page * 20, data.page * 20 + 19);
     if (data.table === "articles") query = applyArticleFilters(query, data);
@@ -248,7 +251,8 @@ export const dashboardData = createServerFn({ method: "GET" })
             .limit(8)
         : Promise.resolve({ data: [], error: null }),
     ]);
-    if (recentResult.error || views.error || published.error || activity.error) throw new Error("Dashboard unavailable.");
+    if (recentResult.error || views.error || published.error || activity.error)
+      throw new Error("Dashboard unavailable.");
     return {
       role,
       counts,

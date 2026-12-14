@@ -25,7 +25,6 @@ import {
 import { getStaffAccess } from "@/lib/cms/access.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { TableSkeleton } from "@/components/loading/Loaders";
 import { WorkspaceSkeleton } from "@/components/loading/Loaders";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -212,7 +211,9 @@ export function AdminWorkspace({
               <Menu />
             </Button>
             <div className="min-w-0">
-              <p className="hidden text-[10px] uppercase tracking-widest text-muted-foreground sm:block">Hindustan Janmat / Newsroom</p>
+              <p className="hidden text-[10px] uppercase tracking-widest text-muted-foreground sm:block">
+                Hindustan Janmat / Newsroom
+              </p>
               <span className="block truncate text-sm font-semibold">{current}</span>
             </div>
           </div>
@@ -229,13 +230,24 @@ export function AdminWorkspace({
             )}
           </div>
         </header>
-        <a href="#cms-content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-background focus:p-3">Skip to workspace content</a>
-        <main tabIndex={-1} id="cms-content" className="mx-auto min-w-0 max-w-7xl px-4 py-5 sm:p-6 lg:p-8">
+        <a
+          href="#cms-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-background focus:p-3"
+        >
+          Skip to workspace content
+        </a>
+        <main
+          tabIndex={-1}
+          id="cms-content"
+          className="mx-auto min-w-0 max-w-7xl px-4 py-5 sm:p-6 lg:p-8"
+        >
           {showDashboard ? (
             <Suspense fallback={<TableSkeleton />}>
               <NewsroomDashboard />
             </Suspense>
-          ) : children}
+          ) : (
+            children
+          )}
         </main>
       </div>
     </div>

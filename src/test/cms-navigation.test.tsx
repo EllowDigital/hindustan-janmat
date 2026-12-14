@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { RecordsPage } from "@/components/cms/RecordsPage";
 
-const calls = vi.hoisted(() => ({ list: vi.fn() }));
+const calls = vi.hoisted(() => ({ list: vi.fn(), update: vi.fn(), remove: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children }: { children: ReactNode }) => <span>{children}</span>,
@@ -12,8 +12,8 @@ vi.mock("@tanstack/react-router", () => ({
 vi.mock("@/lib/cms/records.functions", () => ({
   listRecords: calls.list,
   saveRecord: vi.fn(),
-  deleteRecord: vi.fn(),
-  updateContact: vi.fn(),
+  deleteRecord: calls.remove,
+  updateContact: calls.update,
 }));
 
 function wrap(client: QueryClient, table: "categories" | "tags" = "categories") {
@@ -27,6 +27,8 @@ function wrap(client: QueryClient, table: "categories" | "tags" = "categories") 
 describe("CMS list navigation", () => {
   beforeEach(() => {
     calls.list.mockReset();
+    calls.update.mockReset();
+    calls.remove.mockReset();
   });
   afterEach(() => {
     cleanup();
@@ -75,5 +77,62 @@ describe("CMS list navigation", () => {
     await waitFor(() => expect(calls.list).toHaveBeenCalledTimes(2));
     expect(screen.queryByText("Local desk")).not.toBeInTheDocument();
     client.clear();
+  });
+
+  it("requests the selected article status and language before pagination", async () => {
+    calls.list.mockResolvedValue({ rows: [], count: 0 });
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <RecordsPage
+          table="articles"
+          title="Articles"
+          articleFilters={{ q: "", status: "in_review", language: "hi", page: 3 }}
+          onArticleFiltersChange={vi.fn()}
+        />
+      </QueryClientProvider>,
+    );
+    await waitFor(() =>
+      expect(calls.list).toHaveBeenCalledWith({
+        data: { table: "articles", page: 2, q: "", status: "in_review", language: "hi" },
+      }),
+    );
+  });
+
+  it("shows contact-update failures and allows a retry without losing the message", async () => {
+    calls.list.mockResolvedValue({
+      rows: [{ id: "message-one", subject: "Reader enquiry", status: "new" }],
+      count: 1,
+    });
+    calls.update.mockRejectedValueOnce(new Error("Message update failed."));
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <RecordsPage table="contact_messages" title="Contact inbox" />
+      </QueryClientProvider>,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Mark read" }));
+    await screen.findByRole("alert");
+    expect(screen.getByText("Reader enquiry")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Mark read" })).toBeEnabled();
+    calls.update.mockResolvedValueOnce({ ok: true });
+    fireEvent.click(screen.getByRole("button", { name: "Mark read" }));
+    await waitFor(() => expect(calls.update).toHaveBeenCalledTimes(2));
+    expect(calls.update).toHaveBeenLastCalledWith({ data: { id: "message-one", status: "read" } });
+  });
+
+  it("does not delete a record until its confirmation is accepted", async () => {
+    calls.list.mockResolvedValue({ rows: [{ id: "one", name_hi: "Local desk" }], count: 1 });
+    calls.remove.mockResolvedValue({ ok: true });
+    render(wrap(new QueryClient()));
+    fireEvent.click(await screen.findByRole("button", { name: "Delete record" }));
+    expect(calls.remove).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(calls.remove).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Delete record" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete permanently" }));
+    await waitFor(() =>
+      expect(calls.remove).toHaveBeenCalledExactlyOnceWith({
+        data: { table: "categories", id: "one" },
+      }),
+    );
   });
 });

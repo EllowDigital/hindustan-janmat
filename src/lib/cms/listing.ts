@@ -1,9 +1,19 @@
 import { z } from "zod";
 
 export const articleStatusLabels: Record<string, string> = {
-  draft: "Draft", in_review: "In review", scheduled: "Scheduled", published: "Published", archived: "Archived",
+  draft: "Draft",
+  in_review: "In review",
+  scheduled: "Scheduled",
+  published: "Published",
+  archived: "Archived",
 };
-export const articleStatuses = ["draft", "in_review", "scheduled", "published", "archived"] as const;
+export const articleStatuses = [
+  "draft",
+  "in_review",
+  "scheduled",
+  "published",
+  "archived",
+] as const;
 
 export const articleListSearchSchema = z.object({
   q: z.string().default("").catch(""),
@@ -17,12 +27,15 @@ export function normalizeArticleFilters(filters: ArticleListFilters): ArticleLis
     q: filters.q.slice(0, 120),
     status: articleStatuses.some((s) => s === filters.status) ? filters.status : "",
     language: filters.language === "hi" || filters.language === "en" ? filters.language : "",
-    page: Number.isFinite(filters.page) ? Math.min(10001, Math.max(1, Math.floor(filters.page))) : 1,
+    page: Number.isFinite(filters.page)
+      ? Math.min(10001, Math.max(1, Math.floor(filters.page)))
+      : 1,
   };
 }
 
 export function applyArticleFilters<T extends { eq: (column: string, value: string) => T }>(
-  query: T, filters: { status?: string; language?: string },
+  query: T,
+  filters: { status?: string; language?: string },
 ): T {
   if (filters.status) query = query.eq("status", filters.status);
   if (filters.language) query = query.eq("language", filters.language);
@@ -30,7 +43,19 @@ export function applyArticleFilters<T extends { eq: (column: string, value: stri
 }
 
 export function recordLabel(row: Record<string, unknown>): string {
-  return String(row["title"] ?? row["name_hi"] ?? row["text_hi"] ?? row["subject"] ?? row["full_name"] ?? row["cloudinary_public_id"] ?? row["setting_key"] ?? row["action"] ?? row["view_date"] ?? row["id"] ?? "Record");
+  return String(
+    row["title"] ??
+      row["name_hi"] ??
+      row["text_hi"] ??
+      row["subject"] ??
+      row["full_name"] ??
+      row["cloudinary_public_id"] ??
+      row["setting_key"] ??
+      row["action"] ??
+      row["view_date"] ??
+      row["id"] ??
+      "Record",
+  );
 }
 
 export function localDateTime(value: unknown): string {
