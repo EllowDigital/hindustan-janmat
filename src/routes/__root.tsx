@@ -7,6 +7,7 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  ClientOnly,
   useRouterState,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
@@ -19,7 +20,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
-import { RouteProgress, SplashScreen } from "@/components/loading/Loaders";
+import { RouteProgress, SplashScreen, WorkspaceSkeleton } from "@/components/loading/Loaders";
 
 function NotFoundComponent() {
   return (
@@ -155,7 +156,13 @@ function RootComponent() {
         <RouteProgress />
         {!isAdmin && <Header />}
         <main>
-          <Outlet />
+          {isAdmin ? (
+            <ClientOnly fallback={<WorkspaceSkeleton />}>
+              <Outlet />
+            </ClientOnly>
+          ) : (
+            <Outlet />
+          )}
         </main>
         {!isAdmin && <Footer />}
         <Toaster />
