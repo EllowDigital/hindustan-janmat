@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useRouterState } from "@tanstack/react-router";
+import { useHydrated, useRouterState } from "@tanstack/react-router";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
@@ -37,8 +37,9 @@ export function SplashScreen() {
 
 /** Thin top bar while a page is loading during navigation. */
 export function RouteProgress() {
+  const hydrated = useHydrated();
   const loading = useRouterState({ select: (s) => s.isLoading });
-  if (!loading) return null;
+  if (!hydrated || !loading) return null;
   return (
     <div
       role="progressbar"

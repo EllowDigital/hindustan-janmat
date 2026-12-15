@@ -1,3 +1,11 @@
+# Professional CMS newsroom refinement
+
+- [x] Refine the persistent workspace, dashboard hierarchy and daily workflow shortcuts.
+- [x] Add URL-backed article filters; improve record forms, confirmations, pending feedback and error recovery.
+- [x] Unify media, staff, settings and analytics presentation; preserve existing authorization and publication rules.
+- [x] Format editable files; 73 tests passed, latest build OK, and protected redirects, sign-in, recovery and homepage checked at 320, 390, 768, 1024 and 1280px. Fixed first-load progress/redirect hydration mismatches.
+- [ ] Verify real signed-in dashboard, article filters, record mutations, settings and section navigation — external Supabase session minting is unavailable here; isolated fixture browser checks did not complete and are not authenticated verification.
+
 # Supabase staff invitations and password recovery
 
 - [x] Simplify role-aware invitations, duplicate submission handling, and reset-email actions for existing staff.

@@ -33,6 +33,8 @@ use the editor.
 
 ## Project rules
 
+- Shared CMS presentation uses WorkspaceUI; the dashboard loads separately from the persistent shell, keeping section navigation lightweight. Article list filters live in the URL and apply before pagination so shortcuts and reloads show consistent results.
+
 - Capture password-email intent before the Auth client consumes callback URLs; markers never authorize password changes, which require a verified Supabase user and provider validation. Existing non-recovery sessions must supply the current password.
 - Staff invitation and reset-email actions validate active administrator permissions server-side, preserve role-assignment restrictions, and never return credentials or email tokens; email-link expiry is configured in external Supabase Auth.
 

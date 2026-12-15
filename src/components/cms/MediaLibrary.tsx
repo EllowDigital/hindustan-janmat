@@ -3,7 +3,6 @@ import { useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useDebouncedValue } from "./useDebouncedValue";
-import { Link } from "@tanstack/react-router";
 import {
   authorizeUpload,
   finalizeUpload,
@@ -18,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Upload, Eye, ChevronLeft, ChevronRight, Trash2, Copy, Pencil, Check } from "lucide-react";
 import { toast } from "sonner";
+import { CMSPageHeader, CMSEmptyState } from "./WorkspaceUI";
 
 type Asset = Awaited<ReturnType<typeof listMedia>>["rows"][number];
 export function MediaLibrary({
@@ -123,17 +123,24 @@ export function MediaLibrary({
           : "mx-auto w-full min-w-0 max-w-6xl space-y-5 md:py-2"
       }
     >
-      {!onSelect && (
-        <Link to="/admin" className="text-primary text-sm">
-          ← Newsroom
-        </Link>
-      )}
-      <div className="my-5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-        {!onSelect && <h1 className="min-w-0 text-2xl sm:text-3xl">Media library</h1>}
+      {!onSelect ? (
+        <CMSPageHeader
+          title="Media library"
+          description="Upload, organize and select the media behind your reporting."
+          actions={
+            <Button onClick={() => input.current?.click()} disabled={pending}>
+              <Upload />
+              {pending ? "Uploading…" : "Upload media"}
+            </Button>
+          }
+        />
+      ) : (
         <Button onClick={() => input.current?.click()} disabled={pending}>
           <Upload />
           {pending ? "Uploading…" : "Upload media"}
         </Button>
+      )}
+      <div>
         <input
           ref={input}
           type="file"
@@ -151,7 +158,7 @@ export function MediaLibrary({
           }}
         />
       </div>
-      <div className="grid gap-3 border-y border-border py-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+      <div className="grid gap-3 rounded-sm border border-border bg-background p-4 sm:grid-cols-[minmax(0,1fr)_auto]">
         <Input
           className="max-w-sm"
           aria-label="Search media"
@@ -186,7 +193,15 @@ export function MediaLibrary({
         </p>
       )}
       {assets.error ? (
-        <p role="alert">Media could not be loaded. Check staff access.</p>
+        <div
+          role="alert"
+          className="rounded-sm border border-destructive/30 bg-background p-4 text-sm"
+        >
+          Media could not be loaded. Check staff access.{" "}
+          <Button variant="link" onClick={() => assets.refetch()}>
+            Try again
+          </Button>
+        </div>
       ) : assets.isPending ? (
         <GridSkeleton />
       ) : assets.data?.rows.length ? (
@@ -301,9 +316,17 @@ export function MediaLibrary({
           ))}
         </div>
       ) : (
-        <p className="border-y border-border py-12 text-center text-muted-foreground">
-          No media found.
-        </p>
+        <div className="rounded-sm border border-border bg-background">
+          <CMSEmptyState
+            title={q ? "No matching media" : "Your media library is ready"}
+            description={
+              q
+                ? "Try a different search or media type."
+                : "Upload images or videos to start building your publication library."
+            }
+            icon={Upload}
+          />
+        </div>
       )}
       <div className="flex items-center justify-between gap-3">
         <span className="text-xs text-muted-foreground">

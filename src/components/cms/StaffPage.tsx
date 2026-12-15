@@ -2,7 +2,6 @@ import { TableSkeleton } from "@/components/loading/Loaders";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import {
   staffList,
   inviteStaff,
@@ -15,6 +14,7 @@ import { emailCooldownSeconds } from "@/lib/cms/auth-recovery";
 import { LoaderCircle, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { CMSPageHeader } from "./WorkspaceUI";
 export function StaffPage() {
   const list = useServerFn(staffList),
     invite = useServerFn(inviteStaff),
@@ -59,76 +59,87 @@ export function StaffPage() {
   }
   return (
     <main className="max-w-5xl mx-auto w-full min-w-0 md:py-2">
-      <Link to="/admin" className="text-primary">
-        ← Newsroom
-      </Link>
-      <h1 className="my-6 text-2xl sm:text-3xl">Staff management</h1>
-      <form
-        className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          if (pending || emailCooldown > 0) return;
-          setPending(true);
-          setMessage("");
-          setEmailCooldown(emailCooldownSeconds);
-          try {
-            await invite({
-              data: {
-                name,
-                email,
-                role,
-                redirect: `${window.location.origin}/admin/reset-password`,
-              },
-            });
-            setMessage(
-              "Invitation sent. The staff member can choose a password privately from their email.",
-            );
-            setName("");
-            setEmail("");
-            await refresh();
-          } catch (e) {
-            setMessage(e instanceof Error ? e.message : "Invitation failed.");
-          } finally {
-            setPending(false);
-          }
-        }}
-      >
-        <Input
-          aria-label="Staff name"
-          placeholder="Full name"
-          required
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-        <Input
-          aria-label="Staff email"
-          type="email"
-          placeholder="Email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        <select
-          aria-label="New staff role"
-          className="border border-border bg-background p-2"
-          value={role}
-          onChange={(e) => setRole(e.target.value as StaffRole)}
+      <CMSPageHeader
+        title="Staff management"
+        description="Invite your team, manage trusted roles and send private password reset emails."
+      />
+      <div className="mb-6 rounded-sm border border-border bg-background p-4 sm:p-5">
+        <h2 className="mb-1 text-lg font-semibold">Invite a team member</h2>
+        <p className="mb-4 text-xs text-muted-foreground">
+          Your available roles follow your administrator permissions. Passwords are set privately by
+          email.
+        </p>
+        <form
+          className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (pending || emailCooldown > 0) return;
+            setPending(true);
+            setMessage("");
+            setEmailCooldown(emailCooldownSeconds);
+            try {
+              await invite({
+                data: {
+                  name,
+                  email,
+                  role,
+                  redirect: `${window.location.origin}/admin/reset-password`,
+                },
+              });
+              setMessage(
+                "Invitation sent. The staff member can choose a password privately from their email.",
+              );
+              setName("");
+              setEmail("");
+              await refresh();
+            } catch (e) {
+              setMessage(e instanceof Error ? e.message : "Invitation failed.");
+            } finally {
+              setPending(false);
+            }
+          }}
         >
-          {availableRoles.map((r) => (
-            <option key={r} value={r}>
-              {roleLabel(r)}
-            </option>
-          ))}
-        </select>
-        <Button disabled={pending || emailCooldown > 0 || !availableRoles.length}>
-          {pending ? <LoaderCircle className="size-4 animate-spin" /> : <Mail className="size-4" />}
-          {pending
-            ? "Sending…"
-            : emailCooldown > 0
-              ? `Send again in ${emailCooldown}s`
-              : "Invite staff"}
-        </Button>
-      </form>
+          <Input
+            aria-label="Staff name"
+            placeholder="Full name"
+            required
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+          <Input
+            aria-label="Staff email"
+            type="email"
+            placeholder="Email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+          <select
+            aria-label="New staff role"
+            className="border border-border bg-background p-2"
+            value={role}
+            onChange={(e) => setRole(e.target.value as StaffRole)}
+          >
+            {availableRoles.map((r) => (
+              <option key={r} value={r}>
+                {roleLabel(r)}
+              </option>
+            ))}
+          </select>
+          <Button disabled={pending || emailCooldown > 0 || !availableRoles.length}>
+            {pending ? (
+              <LoaderCircle className="size-4 animate-spin" />
+            ) : (
+              <Mail className="size-4" />
+            )}
+            {pending
+              ? "Sending…"
+              : emailCooldown > 0
+                ? `Send again in ${emailCooldown}s`
+                : "Invite staff"}
+          </Button>
+        </form>
+      </div>
       {message && (
         <p role="status" className="my-4">
           {message}
@@ -141,13 +152,13 @@ export function StaffPage() {
           <TableSkeleton rows={4} />
         </div>
       ) : (
-        <div className="mt-8 space-y-3">
+        <div className="mt-8 rounded-sm border border-border bg-background px-4 sm:px-5">
           {staff.data?.map((p) => (
             <div
               key={p.id}
-              className="grid grid-cols-2 items-center gap-3 border-b border-border py-4 xl:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto]"
+              className="grid grid-cols-2 items-center gap-3 border-b border-border py-5 last:border-b-0 2xl:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto]"
             >
-              <div className="col-span-2 min-w-0 xl:col-span-1">
+              <div className="col-span-2 min-w-0 2xl:col-span-1">
                 <strong className="break-words">{p.full_name || p.email}</strong>
                 <p className="truncate text-sm text-muted-foreground">{p.email}</p>
               </div>
