@@ -16,10 +16,7 @@ export const Route = createFileRoute("/n/$id")({
     });
   },
   head: () => ({
-    meta: [
-      { title: "हिन्दुस्तान जनमत | Hindustan Janmat" },
-      { name: "robots", content: "noindex" },
-    ],
+    meta: [{ title: "हिन्दुस्तान जनमत | Hindustan Janmat" }, { name: "robots", content: "noindex" }],
   }),
   component: () => null,
 });

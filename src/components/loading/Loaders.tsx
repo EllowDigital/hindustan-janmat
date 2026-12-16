@@ -25,9 +25,7 @@ export function SplashScreen() {
       )}
     >
       <div className="h-1 w-16 bg-primary" />
-      <p className="mt-5 font-display text-4xl font-bold text-primary sm:text-5xl">
-        हिन्दुस्तान जनमत
-      </p>
+      <p className="mt-5 font-display text-4xl font-bold text-primary sm:text-5xl">हिन्दुस्तान जनमत</p>
       <p className="mt-2 text-sm font-semibold tracking-[0.35em] text-navy">HINDUSTAN JANMAT</p>
       <p className="mt-4 text-xs text-muted-foreground">Your News. Your Voice. Your Nation.</p>
       <div className="mt-8 h-0.5 w-40 overflow-hidden bg-border">
