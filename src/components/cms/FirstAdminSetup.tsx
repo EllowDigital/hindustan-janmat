@@ -30,7 +30,8 @@ export function FirstAdminSetup() {
     <div className="min-h-screen bg-secondary">
       <header className="border-b border-border bg-background px-6 py-5">
         <Link to="/" className="font-serif text-xl font-bold text-primary">
-          हिन्दुस्तान जनमत <span className="font-sans text-xs text-muted-foreground">EDITORIAL</span>
+          हिन्दुस्तान जनमत{" "}
+          <span className="font-sans text-xs text-muted-foreground">EDITORIAL</span>
         </Link>
       </header>
       <main className="mx-auto w-full max-w-md px-5 pt-16 md:pt-24">

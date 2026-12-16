@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as SearchRouteImport } from './routes/search'
+import { Route as ZzHomePreviewRouteImport } from './routes/zz-home-preview'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated.admin'
 import { Route as AdminForgotPasswordRouteImport } from './routes/admin.forgot-password'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
@@ -20,6 +21,7 @@ import { Route as AdminResetPasswordRouteImport } from './routes/admin.reset-pas
 import { Route as AdminSetupRouteImport } from './routes/admin.setup'
 import { Route as ArticleSlugRouteImport } from './routes/article.$slug'
 import { Route as CategorySlugRouteImport } from './routes/category.$slug'
+import { Route as NIdRouteImport } from './routes/n.$id'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated.admin.index'
 import { Route as AuthenticatedAdminAnalyticsRouteImport } from './routes/_authenticated.admin.analytics'
 import { Route as AuthenticatedAdminArticlesRouteImport } from './routes/_authenticated.admin.articles'
@@ -56,6 +58,11 @@ const SearchRoute = SearchRouteImport.update({
   path: '/search',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ZzHomePreviewRoute = ZzHomePreviewRouteImport.update({
+  id: '/zz-home-preview',
+  path: '/zz-home-preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -89,6 +96,11 @@ const ArticleSlugRoute = ArticleSlugRouteImport.update({
 const CategorySlugRoute = CategorySlugRouteImport.update({
   id: '/category/$slug',
   path: '/category/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NIdRoute = NIdRouteImport.update({
+  id: '/n/$id',
+  path: '/n/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
@@ -188,6 +200,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/contact': typeof ContactRoute
   '/search': typeof SearchRoute
+  '/zz-home-preview': typeof ZzHomePreviewRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/admin/forgot-password': typeof AdminForgotPasswordRoute
   '/admin/login': typeof AdminLoginRoute
@@ -195,6 +208,7 @@ export interface FileRoutesByFullPath {
   '/admin/setup': typeof AdminSetupRoute
   '/article/$slug': typeof ArticleSlugRoute
   '/category/$slug': typeof CategorySlugRoute
+  '/n/$id': typeof NIdRoute
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/admin/articles': typeof AuthenticatedAdminArticlesRouteWithChildren
   '/admin/authors': typeof AuthenticatedAdminAuthorsRoute
@@ -216,12 +230,14 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/contact': typeof ContactRoute
   '/search': typeof SearchRoute
+  '/zz-home-preview': typeof ZzHomePreviewRoute
   '/admin/forgot-password': typeof AdminForgotPasswordRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
   '/admin/setup': typeof AdminSetupRoute
   '/article/$slug': typeof ArticleSlugRoute
   '/category/$slug': typeof CategorySlugRoute
+  '/n/$id': typeof NIdRoute
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/admin/authors': typeof AuthenticatedAdminAuthorsRoute
   '/admin/breaking-news': typeof AuthenticatedAdminBreakingNewsRoute
@@ -244,6 +260,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/contact': typeof ContactRoute
   '/search': typeof SearchRoute
+  '/zz-home-preview': typeof ZzHomePreviewRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/admin/forgot-password': typeof AdminForgotPasswordRoute
   '/admin/login': typeof AdminLoginRoute
@@ -251,6 +268,7 @@ export interface FileRoutesById {
   '/admin/setup': typeof AdminSetupRoute
   '/article/$slug': typeof ArticleSlugRoute
   '/category/$slug': typeof CategorySlugRoute
+  '/n/$id': typeof NIdRoute
   '/_authenticated/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/_authenticated/admin/articles': typeof AuthenticatedAdminArticlesRouteWithChildren
   '/_authenticated/admin/authors': typeof AuthenticatedAdminAuthorsRoute
@@ -274,6 +292,7 @@ export interface FileRouteTypes {
     | '/'
     | '/contact'
     | '/search'
+    | '/zz-home-preview'
     | '/admin'
     | '/admin/forgot-password'
     | '/admin/login'
@@ -281,6 +300,7 @@ export interface FileRouteTypes {
     | '/admin/setup'
     | '/article/$slug'
     | '/category/$slug'
+    | '/n/$id'
     | '/admin/analytics'
     | '/admin/articles'
     | '/admin/authors'
@@ -302,12 +322,14 @@ export interface FileRouteTypes {
     | '/'
     | '/contact'
     | '/search'
+    | '/zz-home-preview'
     | '/admin/forgot-password'
     | '/admin/login'
     | '/admin/reset-password'
     | '/admin/setup'
     | '/article/$slug'
     | '/category/$slug'
+    | '/n/$id'
     | '/admin/analytics'
     | '/admin/authors'
     | '/admin/breaking-news'
@@ -329,6 +351,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/contact'
     | '/search'
+    | '/zz-home-preview'
     | '/_authenticated/admin'
     | '/admin/forgot-password'
     | '/admin/login'
@@ -336,6 +359,7 @@ export interface FileRouteTypes {
     | '/admin/setup'
     | '/article/$slug'
     | '/category/$slug'
+    | '/n/$id'
     | '/_authenticated/admin/analytics'
     | '/_authenticated/admin/articles'
     | '/_authenticated/admin/authors'
@@ -359,12 +383,14 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   ContactRoute: typeof ContactRoute
   SearchRoute: typeof SearchRoute
+  ZzHomePreviewRoute: typeof ZzHomePreviewRoute
   AdminForgotPasswordRoute: typeof AdminForgotPasswordRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AdminResetPasswordRoute: typeof AdminResetPasswordRoute
   AdminSetupRoute: typeof AdminSetupRoute
   ArticleSlugRoute: typeof ArticleSlugRoute
   CategorySlugRoute: typeof CategorySlugRoute
+  NIdRoute: typeof NIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -395,6 +421,13 @@ declare module '@tanstack/react-router' {
       path: '/search'
       fullPath: '/search'
       preLoaderRoute: typeof SearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zz-home-preview': {
+      id: '/zz-home-preview'
+      path: '/zz-home-preview'
+      fullPath: '/zz-home-preview'
+      preLoaderRoute: typeof ZzHomePreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -444,6 +477,13 @@ declare module '@tanstack/react-router' {
       path: '/category/$slug'
       fullPath: '/category/$slug'
       preLoaderRoute: typeof CategorySlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/n/$id': {
+      id: '/n/$id'
+      path: '/n/$id'
+      fullPath: '/n/$id'
+      preLoaderRoute: typeof NIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/': {
@@ -632,12 +672,14 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   ContactRoute: ContactRoute,
   SearchRoute: SearchRoute,
+  ZzHomePreviewRoute: ZzHomePreviewRoute,
   AdminForgotPasswordRoute: AdminForgotPasswordRoute,
   AdminLoginRoute: AdminLoginRoute,
   AdminResetPasswordRoute: AdminResetPasswordRoute,
   AdminSetupRoute: AdminSetupRoute,
   ArticleSlugRoute: ArticleSlugRoute,
   CategorySlugRoute: CategorySlugRoute,
+  NIdRoute: NIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -10,6 +10,8 @@ import { publicationOptions, usePublication } from "@/data/publication";
 import { getPublishedArticle } from "@/data/publication.functions";
 import { ArticleBody } from "@/components/news/ArticleBody";
 import { useEffect } from "react";
+import { ShareButton } from "@/components/news/ShareButton";
+import { articleSharePath } from "@/lib/share";
 import { useServerFn } from "@tanstack/react-start";
 import { recordArticleView } from "@/lib/public-submissions.functions";
 
@@ -116,9 +118,19 @@ function ArticlePage() {
             {c.excerpt}
           </p>
           <p className="mt-4 border-y border-border py-3 text-sm text-muted-foreground">
-            <span className="font-semibold text-foreground">{a.author}</span> · {a.location} ·{" "}
+            {[a.author, a.location].filter(Boolean).map((part) => (
+              <span key={part}>
+                <span className="font-semibold text-foreground">{part}</span> ·{" "}
+              </span>
+            ))}
             {formatDate(a.publishedAt, lang)} · {a.readMins} {t("minRead")}
           </p>
+          <ShareButton
+            variant="bar"
+            path={articleSharePath(a.id)}
+            title={c.title}
+            className="mt-4"
+          />
           {a.image && (
             <figure className="mt-6">
               <div className="relative">
@@ -150,6 +162,12 @@ function ArticlePage() {
             )}
           </div>
 
+          <ShareButton
+            variant="bar"
+            path={articleSharePath(a.id)}
+            title={c.title}
+            className="mt-8 border-t border-border pt-5"
+          />
           <Link
             to="/"
             className="mt-6 inline-block font-semibold text-primary hover:text-primary-deep"
