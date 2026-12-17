@@ -82,3 +82,10 @@ Scheduling is deliberately paused. Remaining unchecked work is not complete; see
 - [x] Remove bundled sample reporting and gallery fallbacks; render homepage sections from active CMS categories and hide empty story panels.
 - [x] Verify public homepage, section and missing article on desktop/mobile; 10 publication tests passed.
 - [x] Use staff-written CMS articles only, as confirmed by the owner; keep pages empty until staff publish.
+
+## Homepage and permanent sharing
+
+- [x] Add permanent article-id links and sharing for story cards, articles, sections and media stories.
+- [x] Refresh the homepage with a lead story, supporting stories, updates rail and real category sections.
+- [x] Check story allocation and share links; keep the live homepage empty until staff publish.
+- [ ] Verify a real published article's permanent link after a headline/slug edit — waits on a published staff article.

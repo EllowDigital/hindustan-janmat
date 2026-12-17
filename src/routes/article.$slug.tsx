@@ -10,6 +10,8 @@ import { publicationOptions, usePublication } from "@/data/publication";
 import { getPublishedArticle } from "@/data/publication.functions";
 import { ArticleBody } from "@/components/news/ArticleBody";
 import { useEffect } from "react";
+import { ShareButton } from "@/components/news/ShareButton";
+import { articleSharePath } from "@/lib/share";
 import { useServerFn } from "@tanstack/react-start";
 import { recordArticleView } from "@/lib/public-submissions.functions";
 
@@ -50,6 +52,8 @@ export const Route = createFileRoute("/article/$slug")({
 function ArticlePage() {
   const { article: a } = Route.useLoaderData();
   const { t, lang } = useLang();
+  const requestedLang = Route.useSearch().lang;
+  const contentLang = requestedLang ?? lang;
   const { articles } = usePublication();
   const record = useServerFn(recordArticleView);
   useEffect(() => {
@@ -63,16 +67,16 @@ function ArticlePage() {
     }
   }, [a.id, record]);
   const navigate = useNavigate();
-  const translatedSlug = a.lang !== lang ? a.translations?.[lang]?.slug : undefined;
+  const translatedSlug = a.lang !== contentLang ? a.translations?.[contentLang]?.slug : undefined;
   useEffect(() => {
     if (translatedSlug)
       void navigate({
         to: "/article/$slug",
         params: { slug: translatedSlug },
-        search: { lang },
+        search: { lang: contentLang },
         replace: true,
       });
-  }, [translatedSlug, lang, navigate]);
+  }, [translatedSlug, contentLang, navigate]);
   const c = getContent(a, a.lang);
   const related = getByCategory(a.category, 8, articles)
     .filter(
@@ -80,7 +84,7 @@ function ArticlePage() {
     )
     .slice(0, 3);
 
-  if (a.lang !== lang)
+  if (a.lang !== contentLang)
     return (
       <div className="container-news py-16 text-center">
         <p className="text-lg">
@@ -116,9 +120,19 @@ function ArticlePage() {
             {c.excerpt}
           </p>
           <p className="mt-4 border-y border-border py-3 text-sm text-muted-foreground">
-            <span className="font-semibold text-foreground">{a.author}</span> · {a.location} ·{" "}
+            {[a.author, a.location].filter(Boolean).map((part) => (
+              <span key={part}>
+                <span className="font-semibold text-foreground">{part}</span> ·{" "}
+              </span>
+            ))}
             {formatDate(a.publishedAt, lang)} · {a.readMins} {t("minRead")}
           </p>
+          <ShareButton
+            variant="bar"
+            path={articleSharePath(a.id)}
+            title={c.title}
+            className="mt-4"
+          />
           {a.image && (
             <figure className="mt-6">
               <div className="relative">
@@ -150,6 +164,12 @@ function ArticlePage() {
             )}
           </div>
 
+          <ShareButton
+            variant="bar"
+            path={articleSharePath(a.id)}
+            title={c.title}
+            className="mt-8 border-t border-border pt-5"
+          />
           <Link
             to="/"
             className="mt-6 inline-block font-semibold text-primary hover:text-primary-deep"

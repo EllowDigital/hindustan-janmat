@@ -88,7 +88,7 @@ function CategoryPage() {
 
   return (
     <div className="container-news py-8">
-      <SectionHeader title={title} />
+      <SectionHeader title={title} slug={slug} share viewAll={false} />
       <p className="-mt-3 mb-6 text-sm text-muted-foreground">
         {total} {t("stories")}
       </p>

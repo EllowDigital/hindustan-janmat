@@ -4,6 +4,41 @@ import type { Article } from "./news";
 import { publicationSchema } from "@/lib/publication-settings";
 import { mediaDeliveryUrl } from "@/lib/cms/cloudinary.server";
 import type { ArticleNode } from "@/lib/cms/content";
+/** Anonymous, session-less client: public reads only see what row-level security allows. */
+function publicDb() {
+  const url = process.env["SUPABASE_URL"];
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"] ?? process.env["SUPABASE_ANON_KEY"];
+  if (!url || !key) throw new Error("Publication connection is unavailable.");
+  return createClient<Database>(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: {
+      fetch: (input, init) => {
+        const headers = new Headers(init?.headers);
+        if (key.startsWith("sb_") && headers.get("Authorization") === `Bearer ${key}`)
+          headers.delete("Authorization");
+        headers.set("apikey", key);
+        return fetch(input, { ...init, headers });
+      },
+    },
+  });
+}
+/** Resolves a permanent story id to its current public address, or null when it is not published. */
+export async function resolvePublishedId(id: string) {
+  const found = await publicDb()
+    .from("articles")
+    .select("slug,language")
+    .eq("id", id)
+    .eq("status", "published")
+    .lte("published_at", new Date().toISOString())
+    .maybeSingle();
+  if (found.error) throw new Error("Published news could not be loaded.");
+  return found.data
+    ? {
+        slug: found.data.slug,
+        lang: found.data.language === "en" ? ("en" as const) : ("hi" as const),
+      }
+    : null;
+}
 export async function readPublication(
   filter: {
     slug?: string;
@@ -17,21 +52,7 @@ export async function readPublication(
     pageSize?: number;
   } = {},
 ) {
-  const url = process.env["SUPABASE_URL"];
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"] ?? process.env["SUPABASE_ANON_KEY"];
-  if (!url || !key) throw new Error("Publication connection is unavailable.");
-  const db = createClient<Database>(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false },
-    global: {
-      fetch: (input, init) => {
-        const headers = new Headers(init?.headers);
-        if (key.startsWith("sb_") && headers.get("Authorization") === `Bearer ${key}`)
-          headers.delete("Authorization");
-        headers.set("apikey", key);
-        return fetch(input, { ...init, headers });
-      },
-    },
-  });
+  const db = publicDb();
   const pageSize = filter.pageSize ?? 100;
   const from = ((filter.page ?? 1) - 1) * pageSize;
   let categoryId: string | null = null;

@@ -40,7 +40,8 @@ const hi = {
   demoBadge: "डेमो",
   backHome: "होम पर लौटें",
   related: "संबंधित ख़बरें",
-  footerAbout: "हिन्दुस्तान जनमत एक स्वतंत्र हिंदी-अंग्रेज़ी डिजिटल समाचार मंच है — देश, प्रदेश और आपके शहर की ख़बरें।",
+  footerAbout:
+    "हिन्दुस्तान जनमत एक स्वतंत्र हिंदी-अंग्रेज़ी डिजिटल समाचार मंच है — देश, प्रदेश और आपके शहर की ख़बरें।",
   sections: "खंड",
   cities: "शहर",
   rights: "सर्वाधिकार सुरक्षित।",
@@ -48,6 +49,15 @@ const hi = {
   language: "भाषा",
   stories: "ख़बरें",
   categoryEmpty: "इस खंड में अभी कोई ख़बर नहीं है।",
+  share: "शेयर करें",
+  copyLink: "लिंक कॉपी करें",
+  linkCopied: "लिंक कॉपी हो गया",
+  moreShare: "और विकल्प",
+  topStories: "मुख्य ख़बरें",
+  latestUpdates: "ताज़ा अपडेट",
+  fromSections: "खंडों से",
+  noStoriesYet: "अभी कोई ख़बर प्रकाशित नहीं हुई है।",
+  noStoriesHint: "जैसे ही न्यूज़रूम ख़बरें प्रकाशित करेगा, वे यहाँ दिखाई देंगी।",
   videoUnavailable: "वीडियो प्लेयर जल्द उपलब्ध होगा। नीचे ख़बर का सारांश पढ़ें।",
 };
 
@@ -102,6 +112,15 @@ const en: Record<TranslationKey, string> = {
   language: "Language",
   stories: "stories",
   categoryEmpty: "No stories in this section yet.",
+  share: "Share",
+  copyLink: "Copy link",
+  linkCopied: "Link copied",
+  moreShare: "More options",
+  topStories: "Top Stories",
+  latestUpdates: "Latest Updates",
+  fromSections: "From the Sections",
+  noStoriesYet: "No stories have been published yet.",
+  noStoriesHint: "New stories will appear here as soon as the newsroom publishes them.",
   videoUnavailable: "Video player coming soon. Read the story summary below.",
 };
 
