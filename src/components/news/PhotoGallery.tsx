@@ -5,6 +5,8 @@ import { usePublication } from "@/data/publication";
 import { useLang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { SectionHeader } from "./SectionHeader";
+import { ShareButton } from "./ShareButton";
+import { articleSharePath } from "@/lib/share";
 
 type Photo = { id: string; image: string; caption: { hi: string; en: string } };
 
@@ -85,7 +87,12 @@ export function PhotoGallery() {
               />
               <figcaption className="flex items-center justify-between gap-4 p-4">
                 <DialogTitle className="text-base font-semibold">{cur.caption[lang]}</DialogTitle>
-                <div className="flex gap-2">
+                <div className="flex shrink-0 gap-2">
+                  <ShareButton
+                    path={articleSharePath(cur.id)}
+                    title={cur.caption[lang]}
+                    className="text-navy-foreground hover:bg-primary hover:text-primary-foreground"
+                  />
                   <button
                     type="button"
                     onClick={() => step(-1)}

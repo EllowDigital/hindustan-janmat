@@ -13,7 +13,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as SearchRouteImport } from './routes/search'
-import { Route as ZzHomePreviewRouteImport } from './routes/zz-home-preview'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated.admin'
 import { Route as AdminForgotPasswordRouteImport } from './routes/admin.forgot-password'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
@@ -56,11 +55,6 @@ const ContactRoute = ContactRouteImport.update({
 const SearchRoute = SearchRouteImport.update({
   id: '/search',
   path: '/search',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ZzHomePreviewRoute = ZzHomePreviewRouteImport.update({
-  id: '/zz-home-preview',
-  path: '/zz-home-preview',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
@@ -200,7 +194,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/contact': typeof ContactRoute
   '/search': typeof SearchRoute
-  '/zz-home-preview': typeof ZzHomePreviewRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/admin/forgot-password': typeof AdminForgotPasswordRoute
   '/admin/login': typeof AdminLoginRoute
@@ -230,7 +223,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/contact': typeof ContactRoute
   '/search': typeof SearchRoute
-  '/zz-home-preview': typeof ZzHomePreviewRoute
   '/admin/forgot-password': typeof AdminForgotPasswordRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
@@ -260,7 +252,6 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/contact': typeof ContactRoute
   '/search': typeof SearchRoute
-  '/zz-home-preview': typeof ZzHomePreviewRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/admin/forgot-password': typeof AdminForgotPasswordRoute
   '/admin/login': typeof AdminLoginRoute
@@ -292,7 +283,6 @@ export interface FileRouteTypes {
     | '/'
     | '/contact'
     | '/search'
-    | '/zz-home-preview'
     | '/admin'
     | '/admin/forgot-password'
     | '/admin/login'
@@ -322,7 +312,6 @@ export interface FileRouteTypes {
     | '/'
     | '/contact'
     | '/search'
-    | '/zz-home-preview'
     | '/admin/forgot-password'
     | '/admin/login'
     | '/admin/reset-password'
@@ -351,7 +340,6 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/contact'
     | '/search'
-    | '/zz-home-preview'
     | '/_authenticated/admin'
     | '/admin/forgot-password'
     | '/admin/login'
@@ -383,7 +371,6 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   ContactRoute: typeof ContactRoute
   SearchRoute: typeof SearchRoute
-  ZzHomePreviewRoute: typeof ZzHomePreviewRoute
   AdminForgotPasswordRoute: typeof AdminForgotPasswordRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AdminResetPasswordRoute: typeof AdminResetPasswordRoute
@@ -421,13 +408,6 @@ declare module '@tanstack/react-router' {
       path: '/search'
       fullPath: '/search'
       preLoaderRoute: typeof SearchRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/zz-home-preview': {
-      id: '/zz-home-preview'
-      path: '/zz-home-preview'
-      fullPath: '/zz-home-preview'
-      preLoaderRoute: typeof ZzHomePreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -672,7 +652,6 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   ContactRoute: ContactRoute,
   SearchRoute: SearchRoute,
-  ZzHomePreviewRoute: ZzHomePreviewRoute,
   AdminForgotPasswordRoute: AdminForgotPasswordRoute,
   AdminLoginRoute: AdminLoginRoute,
   AdminResetPasswordRoute: AdminResetPasswordRoute,

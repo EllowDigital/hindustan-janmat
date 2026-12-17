@@ -2,6 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { Play } from "lucide-react";
 import { getContent, type Article } from "@/data/news";
 import { useLang } from "@/lib/i18n";
+import { articleSharePath } from "@/lib/share";
+import { ShareButton } from "./ShareButton";
 
 export function VideoCard({ article }: { article: Article }) {
   const { lang } = useLang();
@@ -41,6 +43,11 @@ export function VideoCard({ article }: { article: Article }) {
           {c.title}
         </Link>
       </h3>
+      <ShareButton
+        path={articleSharePath(article.id)}
+        title={c.title}
+        className="mt-2 text-navy-foreground hover:bg-primary hover:text-primary-foreground"
+      />
     </article>
   );
 }
