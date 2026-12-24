@@ -36,7 +36,7 @@ export const getSettings = createServerFn({ method: "GET" })
   });
 export const saveSettings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(publicationSchema)
+  .validator(publicationSchema)
   .handler(async ({ context, data }) => {
     await requireStaff(context.supabase, context.userId, true);
     const { logo_media_id, favicon_media_id, ...settings } = data;
@@ -51,7 +51,7 @@ export const saveSettings = createServerFn({ method: "POST" })
   });
 export const analyticsData = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ from: z.string().date(), to: z.string().date() }))
+  .validator(z.object({ from: z.string().date(), to: z.string().date() }))
   .handler(async ({ context, data }) => {
     const role = await requireStaff(context.supabase, context.userId);
     if (role === "journalist") throw new Error("Editorial permission required.");

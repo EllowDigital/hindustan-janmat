@@ -16,7 +16,7 @@ import type { Json } from "@/integrations/supabase/types";
 
 export const authorizeUpload = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
+  .validator(
     z.object({
       type: z.enum(["image", "video"]),
       bytes: z.number().int().positive(),
@@ -71,7 +71,7 @@ export const authorizeUpload = createServerFn({ method: "POST" })
   });
 export const finalizeUpload = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ requestId: z.string().uuid() }))
+  .validator(z.object({ requestId: z.string().uuid() }))
   .handler(async ({ data, context }) => {
     await requireStaff(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -98,7 +98,7 @@ export const finalizeUpload = createServerFn({ method: "POST" })
   });
 export const mediaPreview = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ id: z.string().uuid() }))
+  .validator(z.object({ id: z.string().uuid() }))
   .handler(async ({ data, context }) => {
     await requireStaff(context.supabase, context.userId);
     const { data: asset } = await context.supabase
@@ -114,7 +114,7 @@ export const mediaPreview = createServerFn({ method: "GET" })
 
 export const listMedia = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
+  .validator(
     z.object({
       page: z.number().int().min(0).max(10000),
       q: z.string().max(120),
@@ -201,7 +201,7 @@ export const listMedia = createServerFn({ method: "GET" })
 
 export const updateMediaMetadata = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
+  .validator(
     z.object({
       id: z.string().uuid(),
       alt_text_hi: z.string().max(500),
@@ -227,7 +227,7 @@ export const updateMediaMetadata = createServerFn({ method: "POST" })
 
 export const deleteMedia = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ id: z.string().uuid() }))
+  .validator(z.object({ id: z.string().uuid() }))
   .handler(async ({ data, context }) => {
     const role = await requireStaff(context.supabase, context.userId);
     if (role === "journalist") throw new Error("Editorial permission required.");

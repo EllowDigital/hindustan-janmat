@@ -3,7 +3,7 @@ import { z } from "zod";
 import { searchPublication } from "./search.server";
 
 export const listPublished = createServerFn({ method: "GET" })
-  .inputValidator(
+  .validator(
     z.object({
       q: z.string().max(120).optional(),
       category: z.string().max(100).optional(),

@@ -17,7 +17,7 @@ export const getAuditLogCount = createServerFn({ method: "GET" })
 
 export const clearAuditLogs = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ confirmed: z.literal(true) }))
+  .validator(z.object({ confirmed: z.literal(true) }))
   .handler(async ({ context }) =>
     clearAuditHistory(context.supabase, context.userId, async () => {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
