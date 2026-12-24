@@ -28,7 +28,7 @@ const listSchema = z.object({
 });
 export const listRecords = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(listSchema)
+  .validator(listSchema)
   .handler(async ({ data, context }) => {
     setResponseHeader("Cache-Control", "no-store");
     await requireStaff(
@@ -125,7 +125,7 @@ const breaking = z.object({
 });
 export const saveRecord = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
+  .validator(
     z.object({
       table: z.enum(["categories", "tags", "authors", "breaking_news"]),
       record: z.record(z.string(), z.unknown()),
@@ -160,7 +160,7 @@ export const saveRecord = createServerFn({ method: "POST" })
   });
 export const deleteRecord = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
+  .validator(
     z.object({
       table: z.enum([
         "articles",
@@ -192,7 +192,7 @@ export const deleteRecord = createServerFn({ method: "POST" })
   });
 export const updateContact = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ id: z.string().uuid(), status: z.enum(["read", "resolved", "spam"]) }))
+  .validator(z.object({ id: z.string().uuid(), status: z.enum(["read", "resolved", "spam"]) }))
   .handler(async ({ data, context }) => {
     await requireStaff(context.supabase, context.userId, true);
     const { error } = await context.supabase

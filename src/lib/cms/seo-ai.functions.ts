@@ -7,7 +7,7 @@ import { canSuggestSeo } from "./seo";
 import { generateSeoSuggestions } from "./seo-ai.server";
 export const suggestSeo = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
+  .validator(
     z.object({
       title: z.string().trim().max(500),
       excerpt: z.string().max(3000),

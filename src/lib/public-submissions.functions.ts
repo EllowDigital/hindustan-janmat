@@ -3,7 +3,7 @@ import { z } from "zod";
 import { contactSchema, plausibleSubmission } from "./public-submissions";
 import { publicRequestSlot } from "./public-submissions.server";
 export const submitContact = createServerFn({ method: "POST" })
-  .inputValidator(contactSchema)
+  .validator(contactSchema)
   .handler(async ({ data }) => {
     if (data.website) return { ok: true };
     if (!plausibleSubmission(data.startedAt, Date.now()))
@@ -21,7 +21,7 @@ export const submitContact = createServerFn({ method: "POST" })
     return { ok: true };
   });
 export const recordArticleView = createServerFn({ method: "POST" })
-  .inputValidator(z.object({ id: z.string().uuid() }))
+  .validator(z.object({ id: z.string().uuid() }))
   .handler(async ({ data }) => {
     const slot = await publicRequestSlot();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

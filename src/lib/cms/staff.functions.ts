@@ -26,7 +26,7 @@ export const staffList = createServerFn({ method: "GET" })
   });
 export const changeStaff = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ id: z.string().uuid(), role, active: z.boolean() }))
+  .validator(z.object({ id: z.string().uuid(), role, active: z.boolean() }))
   .handler(async ({ context, data }) => {
     const actor = await requireStaff(context.supabase, context.userId, true);
     const { data: target } = await context.supabase
@@ -49,7 +49,7 @@ export const changeStaff = createServerFn({ method: "POST" })
   });
 export const inviteStaff = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
+  .validator(
     z.object({
       email: z.string().trim().email().max(254),
       name: z.string().trim().min(1).max(200),
@@ -100,7 +100,7 @@ export const inviteStaff = createServerFn({ method: "POST" })
   });
 export const sendStaffPasswordReset = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ id: z.string().uuid() }))
+  .validator(z.object({ id: z.string().uuid() }))
   .handler(async ({ context, data }) => {
     const actor = await requireStaff(context.supabase, context.userId, true);
     const [profile, assignment] = await Promise.all([
@@ -129,7 +129,7 @@ export const sendStaffPasswordReset = createServerFn({ method: "POST" })
   });
 export const updateProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ name: z.string().min(1).max(200) }))
+  .validator(z.object({ name: z.string().min(1).max(200) }))
   .handler(async ({ context, data }) => {
     await requireStaff(context.supabase, context.userId);
     const { error } = await context.supabase

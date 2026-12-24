@@ -2,12 +2,10 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { readPublication, resolvePublishedId } from "./publication.server";
 export const getPublication = createServerFn({ method: "GET" })
-  .inputValidator(z.object({ lang: z.enum(["hi", "en"]).default("hi") }))
+  .validator(z.object({ lang: z.enum(["hi", "en"]).default("hi") }))
   .handler(async ({ data }) => readPublication({ lang: data.lang }));
 export const getPublishedArticle = createServerFn({ method: "GET" })
-  .inputValidator(
-    z.object({ slug: z.string().min(1).max(300), lang: z.enum(["hi", "en"]).optional() }),
-  )
+  .validator(z.object({ slug: z.string().min(1).max(300), lang: z.enum(["hi", "en"]).optional() }))
   .handler(async ({ data }) => {
     const result = await readPublication({
       slug: data.slug,
@@ -20,5 +18,5 @@ export const getPublishedArticle = createServerFn({ method: "GET" })
     return group.articles.find((a) => a.id === article.id) ?? article;
   });
 export const getPermalink = createServerFn({ method: "GET" })
-  .inputValidator(z.object({ id: z.string().uuid() }))
+  .validator(z.object({ id: z.string().uuid() }))
   .handler(async ({ data }) => resolvePublishedId(data.id));

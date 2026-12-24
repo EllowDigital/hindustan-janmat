@@ -33,7 +33,7 @@ export const articleOptions = createServerFn({ method: "GET" })
   });
 export const getEditorialArticle = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ id: z.string().uuid() }))
+  .validator(z.object({ id: z.string().uuid() }))
   .handler(async ({ data, context }) => {
     await requireStaff(context.supabase, context.userId);
     const { data: article, error } = await context.supabase
@@ -93,7 +93,7 @@ const schema = z.object({
 });
 export const saveArticle = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(schema)
+  .validator(schema)
   .handler(async ({ data, context }) => {
     const role = await requireStaff(context.supabase, context.userId);
     if (role === "journalist" && !["draft", "in_review"].includes(data.status))
@@ -158,7 +158,7 @@ export const saveArticle = createServerFn({ method: "POST" })
 
 export const createTranslation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ id: z.string().uuid() }))
+  .validator(z.object({ id: z.string().uuid() }))
   .handler(async ({ data, context }) => {
     await requireStaff(context.supabase, context.userId);
     const { data: id, error } = await context.supabase.rpc("create_article_translation", {
@@ -171,7 +171,7 @@ export const createTranslation = createServerFn({ method: "POST" })
 
 export const editorialMedia = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ ids: z.array(z.string().uuid()).max(100) }))
+  .validator(z.object({ ids: z.array(z.string().uuid()).max(100) }))
   .handler(async ({ data, context }) => {
     await requireStaff(context.supabase, context.userId);
     if (!data.ids.length) return [];

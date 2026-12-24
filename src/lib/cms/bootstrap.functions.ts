@@ -3,7 +3,7 @@ import { z } from "zod";
 import { isBootstrapEmail, privatePasswordDestination } from "./bootstrap";
 
 export const inviteFirstAdmin = createServerFn({ method: "POST" })
-  .inputValidator(z.object({ email: z.string().trim().email().max(254) }))
+  .validator(z.object({ email: z.string().trim().email().max(254) }))
   .handler(async ({ data }) => {
     // Deployment configuration identifies the owner. No visitor can choose an admin identity.
     if (!isBootstrapEmail(data.email, process.env["FIRST_ADMIN_EMAIL"])) {
