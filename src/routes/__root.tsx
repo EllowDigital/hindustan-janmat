@@ -18,7 +18,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { LanguageProvider } from "@/lib/i18n";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/supabase/public-client";
 import { Toaster } from "@/components/ui/sonner";
 import { RouteProgress, SplashScreen, WorkspaceSkeleton } from "@/components/loading/Loaders";
 

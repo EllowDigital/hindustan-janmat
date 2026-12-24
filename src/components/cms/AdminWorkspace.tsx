@@ -23,7 +23,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { getStaffAccess } from "@/lib/cms/access.functions";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/supabase/public-client";
 import { Button } from "@/components/ui/button";
 import { TableSkeleton } from "@/components/loading/Loaders";
 import { WorkspaceSkeleton } from "@/components/loading/Loaders";

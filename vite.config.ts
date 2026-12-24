@@ -8,7 +8,11 @@
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig as defineLovableConfig } from "@lovable.dev/vite-tanstack-config";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin, type PluginOption, type UserConfig } from "vite";
+
+function isPlugin(plugin: PluginOption): plugin is Plugin {
+  return typeof plugin === "object" && plugin !== null && "name" in plugin;
+}
 
 const lovableConfig = defineLovableConfig({
   vite: {
@@ -22,10 +26,12 @@ const lovableConfig = defineLovableConfig({
 });
 
 export default defineConfig(async (environment) => {
-  const config = await lovableConfig(environment);
+  const config: UserConfig = await lovableConfig(environment);
 
   return {
     ...config,
-    plugins: config.plugins?.filter((plugin) => plugin.name !== "vite-tsconfig-paths"),
-  };
+    plugins: (config.plugins ?? []).filter(
+      (plugin) => !isPlugin(plugin) || plugin.name !== "vite-tsconfig-paths",
+    ),
+  } satisfies UserConfig;
 });
