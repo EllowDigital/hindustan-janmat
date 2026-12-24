@@ -28,7 +28,7 @@ vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => calls.navigate,
 }));
 vi.mock("@/lib/cms/access.functions", () => ({ getStaffAccess: calls.access }));
-vi.mock("@/integrations/supabase/client", () => ({
+vi.mock("@/integrations/supabase/public-client", () => ({
   supabase: {
     auth: {
       getUser: calls.getUser,

@@ -10,7 +10,7 @@ import {
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/supabase/public-client";
 import { getStaffAccess } from "@/lib/cms/access.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
