@@ -72,7 +72,7 @@ Limits still present: homepage/category/client search read at most the latest 10
 3. Finish public pagination/database search, readership-based trending, author/gallery/video workflows, author-photo/profile association, media replacement, complete profile options and complete SEO defaults.
 4. Fresh-database migration replay reconciliation remains unverified; do not blindly replay old baseline migrations.
 5. Hosted Auth redirect allowlists/email delivery/provider settings and invitation inbox completion remain unverified. The approved owner invitation already exists; do not create a duplicate first-admin account.
-6. GitHub/Vercel/Netlify adapters and deployment were not verified. Current project remains TanStack Start/Cloudflare-worker compatible; no router replacement or paid dependency was introduced.
+6. Netlify build output is verified locally (see docs/netlify-deployment.md); a live Netlify deploy and Vercel were not verified.
 7. Final production browser-bundle credential scan remains unverified. Source boundaries keep credentials in server handlers; this is not a replacement for artifact scanning.
 8. Inherited breached-password warning remains. Enabling provider protection may depend on the external provider plan; no paid upgrade was made.
 

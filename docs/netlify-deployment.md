@@ -1,0 +1,37 @@
+# Netlify deployment
+
+The site is a server-rendered TanStack Start app. Nitro's official `netlify` preset (set in `vite.config.ts`) produces both parts of the deployment:
+
+- `dist/` — browser files (`assets/`, `favicon.ico`, `robots.txt`, `_headers`, `_redirects`), published by Netlify's CDN.
+- `.netlify/functions-internal/server/` — one Netlify Function (path `/*`, static files preferred) that serves page rendering, server functions and every nested or refreshed URL. No SPA redirect file is needed.
+
+Builds run inside Lovable ignore the preset and target Lovable hosting instead; that is expected and does not affect Netlify.
+
+## Netlify site settings
+
+| Setting             | Value                                                               |
+| ------------------- | ------------------------------------------------------------------- |
+| Runtime             | Not set (auto-detected; Node 22 from `netlify.toml`)                |
+| Base directory      | Leave empty (repository root)                                       |
+| Package directory   | Leave empty                                                         |
+| Build command       | `npm run build`                                                     |
+| Publish directory   | `dist`                                                              |
+| Functions directory | Leave empty (the build writes `.netlify/functions-internal` itself) |
+
+`netlify.toml` already carries the build command, publish directory and Node version.
+
+## Environment variables (Site configuration → Environment variables)
+
+Public, also read at build time: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_ID`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`.
+
+Server-only, never with a `VITE_` prefix: `SUPABASE_SERVICE_ROLE_KEY`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `FIRST_ADMIN_EMAIL`, and `LOVABLE_API_KEY` for AI SEO suggestions.
+
+Secret scanning stays on. `SECRETS_SCAN_OMIT_KEYS` in `netlify.toml` lists only the public Supabase values above, which are meant to appear in browser files.
+
+## After the first deploy
+
+Add `https://<your-site>/admin/reset-password` to the allowed redirect addresses in Supabase Auth, so invitation and password emails open the Netlify site.
+
+## Verification record
+
+Checked from a copy built without the Lovable environment: `npm ci` and `npm run build` succeed; `dist/` and the function are generated; the function returns the homepage, contact and sign-in pages, redirects section/search URLs to their paged form and returns 404 pages for unknown addresses; no service-role, Cloudinary or gateway key value appears in `dist/` or the function files. A live Netlify deploy, signed-in CMS use and uploads on Netlify were not tested.

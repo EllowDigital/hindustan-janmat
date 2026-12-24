@@ -72,3 +72,4 @@ use the editor.
 - Article location is location_scope/location_state/location_city on articles with column grants for public reads; state/UP-city lists live in src/data/locations.ts.
 
 - Public query helpers have empty defaults and never bundle sample stories; homepage sections and galleries derive from published CMS records so empty databases cannot display invented reporting.
+- Nitro targets Netlify via `nitro.preset`; Lovable builds override it, so verify Netlify output from a copy built without the sandbox environment, and keep `package-lock.json` in step for Netlify installs.
