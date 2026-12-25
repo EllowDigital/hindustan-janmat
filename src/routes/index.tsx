@@ -17,6 +17,7 @@ export const Route = createFileRoute("/")({
       },
       { property: "og:title", content: "हिन्दुस्तान जनमत | Hindustan Janmat" },
       { property: "og:description", content: "Your News. Your Voice. Your Nation." },
+      { property: "og:url", content: absoluteSiteUrl("/") },
     ],
     links: [{ rel: "canonical", href: absoluteSiteUrl("/") }],
   }),

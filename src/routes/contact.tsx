@@ -19,6 +19,7 @@ export const Route = createFileRoute("/contact")({
         content: "Send a message to the Hindustan Janmat editorial team.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: absoluteSiteUrl("/contact") },
       { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: absoluteSiteUrl("/contact") }],
