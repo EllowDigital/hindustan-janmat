@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useLang } from "@/lib/use-lang";
+import { absoluteSiteUrl } from "@/lib/site-url";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/contact")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: absoluteSiteUrl("/contact") }],
   }),
   component: Contact,
 });

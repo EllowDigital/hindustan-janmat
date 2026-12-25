@@ -12,6 +12,7 @@ import { storedLang } from "@/lib/i18n-storage";
 import { publicationOptions, usePublishedList } from "@/data/publication";
 import { LocationFilter } from "@/components/news/LocationFilter";
 import { Button } from "@/components/ui/button";
+import { absoluteSiteUrl } from "@/lib/site-url";
 
 export const Route = createFileRoute("/search")({
   validateSearch: (
@@ -48,7 +49,9 @@ export const Route = createFileRoute("/search")({
       { name: "description", content: "Search Hindustan Janmat news stories." },
       { property: "og:title", content: "Search — Hindustan Janmat" },
       { property: "og:description", content: "Search Hindustan Janmat news stories." },
+      { property: "og:url", content: absoluteSiteUrl("/search") },
     ],
+    links: [{ rel: "canonical", href: absoluteSiteUrl("/search") }],
   }),
   component: SearchPage,
 });

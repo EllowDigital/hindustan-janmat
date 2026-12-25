@@ -1,6 +1,9 @@
 {
   "name": "Hindustan Janmat | हिन्दुस्तान जनमत",
   "short_name": "Hindustan Janmat",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",

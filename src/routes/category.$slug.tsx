@@ -11,6 +11,7 @@ import { LocationFilter } from "@/components/news/LocationFilter";
 import { listPublished } from "@/data/search.functions";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { absoluteSiteUrl } from "@/lib/site-url";
 
 export const Route = createFileRoute("/category/$slug")({
   validateSearch: (
@@ -51,6 +52,13 @@ export const Route = createFileRoute("/category/$slug")({
         { name: "description", content: `${label} — Hindustan Janmat news section.` },
         { property: "og:title", content: `${label} — Hindustan Janmat` },
         { property: "og:description", content: `${label} news from Hindustan Janmat.` },
+        {
+          property: "og:url",
+          content: absoluteSiteUrl(`/category/${encodeURIComponent(params.slug)}`),
+        },
+      ],
+      links: [
+        { rel: "canonical", href: absoluteSiteUrl(`/category/${encodeURIComponent(params.slug)}`) },
       ],
     };
   },

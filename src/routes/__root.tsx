@@ -111,6 +111,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: "Your News. Your Voice. Your Nation." },
       { name: "author", content: "Hindustan Janmat" },
       { name: "theme-color", content: "#af1e25" },
+      { property: "og:site_name", content: "Hindustan Janmat | हिन्दुस्तान जनमत" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
