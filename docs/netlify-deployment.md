@@ -22,11 +22,13 @@ Builds run inside Lovable ignore the preset and target Lovable hosting instead; 
 
 ## Environment variables (Site configuration → Environment variables)
 
-Public, also read at build time: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_ID`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`.
+Browser configuration uses only `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. `VITE_SUPABASE_PROJECT_ID` is platform metadata and is not read directly by application code. These values are public Supabase project configuration, not credentials.
 
-Server-only, never with a `VITE_` prefix: `SUPABASE_SERVICE_ROLE_KEY`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `FIRST_ADMIN_EMAIL`, and `LOVABLE_API_KEY` for AI SEO suggestions.
+Server-side Supabase reads use `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`; privileged CMS operations additionally require `SERVICE_ROLE_KEY`. Keep all three out of browser-prefixed variables. Cloudinary operations use `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET`. `FIRST_ADMIN_EMAIL` is needed only for first-admin bootstrap, and `LOVABLE_API_KEY` is needed for AI SEO suggestions.
 
-Secret scanning stays on. `SECRETS_SCAN_OMIT_KEYS` in `netlify.toml` lists only the public Supabase values above, which are meant to appear in browser files.
+`JWT_SECRET` and `DATABASE_URL` are optional and currently unused: authentication remains Supabase-managed, and database access goes through Supabase APIs. Do not configure them unless a future server feature explicitly needs them. The application uses the server publishable-key setting for anonymous server-side Supabase reads.
+
+Secret scanning stays on. `SECRETS_SCAN_OMIT_KEYS` in `netlify.toml` lists only public Supabase configuration values. Service-role keys, JWT secrets, database passwords and Cloudinary API secrets must never use a `VITE_` prefix or appear in browser assets. The Netlify publish directory remains `dist/`.
 
 ## After the first deploy
 
