@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useLang } from "@/lib/i18n";
+import { useLang } from "@/lib/use-lang";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [

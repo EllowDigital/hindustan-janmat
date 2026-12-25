@@ -1,6 +1,6 @@
 import { Link2, Share2 } from "lucide-react";
 import { toast } from "sonner";
-import { useLang } from "@/lib/i18n";
+import { useLang } from "@/lib/use-lang";
 import { shareTargets } from "@/lib/share";
 import { cn } from "@/lib/utils";
 

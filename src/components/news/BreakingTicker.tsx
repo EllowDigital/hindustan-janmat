@@ -1,5 +1,5 @@
 import { usePublication } from "@/data/publication";
-import { useLang } from "@/lib/i18n";
+import { useLang } from "@/lib/use-lang";
 
 export function BreakingTicker() {
   const { t, lang } = useLang();

@@ -1,6 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
-import { LanguageProvider, useLang } from "@/lib/i18n";
+import { LanguageProvider } from "@/lib/i18n";
+import { useLang } from "@/lib/use-lang";
 
 function Probe() {
   const { t, setLang } = useLang();

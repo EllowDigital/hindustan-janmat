@@ -4,7 +4,7 @@ import { Menu, Search } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { getSectionLinks } from "@/data/navigation";
-import { useLang } from "@/lib/i18n";
+import { useLang } from "@/lib/use-lang";
 import type { Lang } from "@/lib/translations";
 import { cn } from "@/lib/utils";
 import { SearchDialog } from "./SearchDialog";

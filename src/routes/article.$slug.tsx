@@ -5,7 +5,7 @@ import { NewsCard } from "@/components/news/NewsCard";
 import { SectionHeader } from "@/components/news/SectionHeader";
 import { TrendingList } from "@/components/news/TrendingList";
 import { formatDate, getBySlug, getByCategory, getContent, getTrending } from "@/data/news";
-import { useLang } from "@/lib/i18n";
+import { useLang } from "@/lib/use-lang";
 import { storedLang } from "@/lib/i18n-storage";
 import { publicationOptions, usePublication } from "@/data/publication";
 import { getPublishedArticle } from "@/data/publication.functions";

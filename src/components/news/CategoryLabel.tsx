@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useLang } from "@/lib/i18n";
+import { useLang } from "@/lib/use-lang";
 import { usePublication } from "@/data/publication";
 import { cn } from "@/lib/utils";
 

@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { TrendingUp } from "lucide-react";
 import { getContent, type Article } from "@/data/news";
-import { useLang } from "@/lib/i18n";
+import { useLang } from "@/lib/use-lang";
 
 export function TrendingList({ articles }: { articles: Article[] }) {
   const { t, lang } = useLang();

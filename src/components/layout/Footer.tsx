@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { getSectionLinks } from "@/data/navigation";
-import { useLang } from "@/lib/i18n";
+import { useLang } from "@/lib/use-lang";
 import { useQuery } from "@tanstack/react-query";
 import { publicationOptions } from "@/data/publication";
 
