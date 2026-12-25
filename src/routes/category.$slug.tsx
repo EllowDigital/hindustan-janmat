@@ -3,7 +3,8 @@ import { NewsCard } from "@/components/news/NewsCard";
 import { SectionHeader } from "@/components/news/SectionHeader";
 import { TrendingList } from "@/components/news/TrendingList";
 import { getTrending } from "@/data/news";
-import { storedLang, useLang } from "@/lib/i18n";
+import { useLang } from "@/lib/i18n";
+import { storedLang } from "@/lib/i18n-storage";
 import { publicationOptions, usePublication, usePublishedList } from "@/data/publication";
 import { LocationFilter } from "@/components/news/LocationFilter";
 

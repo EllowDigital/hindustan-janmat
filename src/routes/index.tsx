@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { HomePage } from "@/components/news/HomePage";
-import { storedLang } from "@/lib/i18n";
+import { storedLang } from "@/lib/i18n-storage";
 import { publicationOptions } from "@/data/publication";
 
 export const Route = createFileRoute("/")({

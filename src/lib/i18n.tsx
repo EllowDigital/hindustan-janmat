@@ -1,14 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { dictionary, type Lang, type TranslationKey } from "./translations";
-
-const STORAGE_KEY = "hj-ui-lang";
-
-/** Saved language for client-side loaders; the server always renders Hindi first. */
-export function storedLang(): Lang {
-  if (typeof window === "undefined") return "hi";
-  const saved = window.localStorage.getItem(STORAGE_KEY);
-  return saved === "en" ? "en" : "hi";
-}
+import { LANG_STORAGE_KEY } from "./i18n-storage";
 
 type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: (k: TranslationKey) => string };
 
@@ -19,7 +11,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("hi");
 
   useEffect(() => {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
+    const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
     if (saved === "hi" || saved === "en") setLangState(saved);
   }, []);
 
@@ -29,7 +21,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   const setLang = useCallback((l: Lang) => {
     setLangState(l);
-    window.localStorage.setItem(STORAGE_KEY, l);
+    window.localStorage.setItem(LANG_STORAGE_KEY, l);
   }, []);
 
   const t = useCallback((k: TranslationKey) => dictionary[lang][k], [lang]);
