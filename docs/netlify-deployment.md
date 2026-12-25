@@ -9,6 +9,17 @@ Builds run inside Lovable ignore the preset and target Lovable hosting instead; 
 
 ## Netlify site settings
 
+### Connect and configure the site
+
+1. Push this project to a GitHub, GitLab or Bitbucket repository.
+2. In Netlify, choose **Add new site → Import an existing project**, select the Git provider and repository, then authorize Netlify if asked.
+3. In the build settings, leave **Base directory** blank (this uses the repository root), set **Build command** to `npm run build` and **Publish directory** to `dist`, and leave **Functions directory** and **Package directory** blank. These values are already in `netlify.toml`, so Netlify normally detects them automatically; if the setup form shows different values, use the ones above. Do not set the functions directory to `dist` or `.netlify/functions-internal`.
+4. Before the first deploy, open **Site configuration → Environment variables** and add the variables the app needs (see below). Use the same names as shown; do not add `VITE_` to server-only secrets.
+5. Choose **Deploy site**. For later updates, push or merge to the connected production branch; Netlify will run `npm run build` and publish `dist/` on each deploy.
+6. Open the deploy's **Deploy log** if it fails. A successful build should contain both `dist/` and `.netlify/functions-internal/server/`; test the site's home page and refresh a nested route such as `/admin/login` directly.
+
+No manual redirect or serverless-function configuration is needed: the Nitro Netlify preset creates the function and routing configuration as part of the build.
+
 | Setting             | Value                                                               |
 | ------------------- | ------------------------------------------------------------------- |
 | Runtime             | Not set (auto-detected; Node 22 from `netlify.toml`)                |
