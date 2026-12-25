@@ -3,13 +3,15 @@ import { NewsCard } from "@/components/news/NewsCard";
 import { SectionHeader } from "@/components/news/SectionHeader";
 import { TrendingList } from "@/components/news/TrendingList";
 import { getTrending } from "@/data/news";
-import { storedLang, useLang } from "@/lib/i18n";
+import { useLang } from "@/lib/use-lang";
+import { storedLang } from "@/lib/i18n-storage";
 import { publicationOptions, usePublication, usePublishedList } from "@/data/publication";
 import { LocationFilter } from "@/components/news/LocationFilter";
 
 import { listPublished } from "@/data/search.functions";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { absoluteSiteUrl } from "@/lib/site-url";
 
 export const Route = createFileRoute("/category/$slug")({
   validateSearch: (
@@ -50,6 +52,13 @@ export const Route = createFileRoute("/category/$slug")({
         { name: "description", content: `${label} — Hindustan Janmat news section.` },
         { property: "og:title", content: `${label} — Hindustan Janmat` },
         { property: "og:description", content: `${label} news from Hindustan Janmat.` },
+        {
+          property: "og:url",
+          content: absoluteSiteUrl(`/category/${encodeURIComponent(params.slug)}`),
+        },
+      ],
+      links: [
+        { rel: "canonical", href: absoluteSiteUrl(`/category/${encodeURIComponent(params.slug)}`) },
       ],
     };
   },

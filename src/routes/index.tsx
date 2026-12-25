@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { HomePage } from "@/components/news/HomePage";
-import { storedLang } from "@/lib/i18n";
+import { storedLang } from "@/lib/i18n-storage";
 import { publicationOptions } from "@/data/publication";
+import { absoluteSiteUrl } from "@/lib/site-url";
 
 export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(publicationOptions(storedLang())),
@@ -16,7 +17,9 @@ export const Route = createFileRoute("/")({
       },
       { property: "og:title", content: "हिन्दुस्तान जनमत | Hindustan Janmat" },
       { property: "og:description", content: "Your News. Your Voice. Your Nation." },
+      { property: "og:url", content: absoluteSiteUrl("/") },
     ],
+    links: [{ rel: "canonical", href: absoluteSiteUrl("/") }],
   }),
   component: HomePage,
 });

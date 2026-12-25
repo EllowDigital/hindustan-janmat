@@ -1,7 +1,7 @@
 import { keepPreviousData, queryOptions, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { listPublished } from "./search.functions";
 import { getPublication } from "./publication.functions";
-import { useLang } from "@/lib/i18n";
+import { useLang } from "@/lib/use-lang";
 import type { Lang } from "@/lib/translations";
 
 /** Publication data scoped to one content language: a story appears only in its own language. */

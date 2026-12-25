@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Camera, ChevronLeft, ChevronRight } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { usePublication } from "@/data/publication";
-import { useLang } from "@/lib/i18n";
+import { useLang } from "@/lib/use-lang";
 import { cn } from "@/lib/utils";
 import { SectionHeader } from "./SectionHeader";
 import { ShareButton } from "./ShareButton";

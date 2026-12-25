@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { formatDate, getContent, type Article } from "@/data/news";
-import { useLang } from "@/lib/i18n";
+import { useLang } from "@/lib/use-lang";
 import { articleSharePath } from "@/lib/share";
 import { cn } from "@/lib/utils";
 import { CategoryLabel } from "./CategoryLabel";

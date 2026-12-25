@@ -4,7 +4,7 @@ import { formatDate, getByCategory, getContent, getVideos, type Article } from "
 import { planHomepage } from "@/data/homepage";
 import { getSectionLinks } from "@/data/navigation";
 import { usePublication } from "@/data/publication";
-import { useLang } from "@/lib/i18n";
+import { useLang } from "@/lib/use-lang";
 import { BreakingTicker } from "./BreakingTicker";
 import { CategorySection } from "./CategorySection";
 import { HeroNews } from "./HeroNews";

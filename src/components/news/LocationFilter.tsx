@@ -1,5 +1,5 @@
 import { indianStates, upCities, UP } from "@/data/locations";
-import { useLang } from "@/lib/i18n";
+import { useLang } from "@/lib/use-lang";
 
 /** State + optional city filter; city list for Uttar Pradesh, free text elsewhere. */
 export function LocationFilter({

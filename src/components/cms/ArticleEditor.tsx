@@ -146,7 +146,7 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
           setContent({ type: "doc", content: (body.blocks ?? []).map(replace) });
         })
         .catch(() => setMessage("Some images could not be loaded."));
-  }, [loaded.data]);
+  }, [loaded.data, mediaFn]);
   async function save(next: Status) {
     if (
       (next === "published" || next === "archived") &&

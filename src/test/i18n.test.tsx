@@ -1,6 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
-import { LanguageProvider, useLang } from "@/lib/i18n";
+import { LanguageProvider } from "@/lib/i18n";
+import { useLang } from "@/lib/use-lang";
 
 function Probe() {
   const { t, setLang } = useLang();
@@ -13,7 +14,7 @@ function Probe() {
 }
 
 describe("interface language", () => {
-  beforeEach(() => localStorage.clear());
+  beforeEach(() => window.localStorage.clear());
 
   it("defaults to Hindi", () => {
     render(
@@ -31,7 +32,7 @@ describe("interface language", () => {
       </LanguageProvider>,
     );
     act(() => screen.getByText("en").click());
-    expect(localStorage.getItem("hj-ui-lang")).toBe("en");
+    expect(window.localStorage.getItem("hj-ui-lang")).toBe("en");
     unmount();
     render(
       <LanguageProvider>

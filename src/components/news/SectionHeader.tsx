@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
-import { useLang } from "@/lib/i18n";
+import { useLang } from "@/lib/use-lang";
 import { sectionSharePath } from "@/lib/share";
 import { ShareButton } from "./ShareButton";
 

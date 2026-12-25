@@ -5,7 +5,8 @@ import { NewsCard } from "@/components/news/NewsCard";
 import { SectionHeader } from "@/components/news/SectionHeader";
 import { TrendingList } from "@/components/news/TrendingList";
 import { formatDate, getBySlug, getByCategory, getContent, getTrending } from "@/data/news";
-import { storedLang, useLang } from "@/lib/i18n";
+import { useLang } from "@/lib/use-lang";
+import { storedLang } from "@/lib/i18n-storage";
 import { publicationOptions, usePublication } from "@/data/publication";
 import { getPublishedArticle } from "@/data/publication.functions";
 import { ArticleBody } from "@/components/news/ArticleBody";
@@ -14,6 +15,7 @@ import { ShareButton } from "@/components/news/ShareButton";
 import { articleSharePath } from "@/lib/share";
 import { useServerFn } from "@tanstack/react-start";
 import { recordArticleView } from "@/lib/public-submissions.functions";
+import { absoluteSiteUrl } from "@/lib/site-url";
 
 export const Route = createFileRoute("/article/$slug")({
   validateSearch: (search: Record<string, unknown>): { lang?: "hi" | "en" } =>
@@ -35,6 +37,14 @@ export const Route = createFileRoute("/article/$slug")({
         { property: "og:title", content: title },
         { property: "og:description", content: a?.excerpt ?? "Hindustan Janmat" },
         { property: "og:type", content: "article" },
+        ...(a
+          ? [
+              {
+                property: "og:url",
+                content: absoluteSiteUrl(`/article/${encodeURIComponent(a.slug)}`),
+              },
+            ]
+          : []),
         { name: "twitter:card", content: "summary_large_image" },
         ...(a?.image.startsWith("https://")
           ? [
@@ -46,6 +56,13 @@ export const Route = createFileRoute("/article/$slug")({
           ? [{ property: "article:published_time", content: a.publishedAt }]
           : [{ name: "robots", content: "noindex" }]),
       ],
+      ...(a
+        ? {
+            links: [
+              { rel: "canonical", href: absoluteSiteUrl(`/article/${encodeURIComponent(a.slug)}`) },
+            ],
+          }
+        : {}),
       ...(a
         ? {
             scripts: [
@@ -60,7 +77,11 @@ export const Route = createFileRoute("/article/$slug")({
                   datePublished: a.publishedAt,
                   ...(a.image.startsWith("https://") ? { image: [a.image] } : {}),
                   ...(a.author ? { author: [{ "@type": "Person", name: a.author }] } : {}),
-                  publisher: { "@type": "NewsMediaOrganization", name: "Hindustan Janmat" },
+                  publisher: {
+                    "@type": "NewsMediaOrganization",
+                    name: "Hindustan Janmat",
+                    url: absoluteSiteUrl("/"),
+                  },
                 }).replace(/</g, "\\u003c"),
               },
             ],

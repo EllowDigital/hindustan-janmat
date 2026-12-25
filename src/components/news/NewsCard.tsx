@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Play } from "lucide-react";
 import { formatDate, getContent, type Article } from "@/data/news";
-import { useLang } from "@/lib/i18n";
+import { useLang } from "@/lib/use-lang";
 import { cn } from "@/lib/utils";
 import { articleSharePath } from "@/lib/share";
 import { CategoryLabel } from "./CategoryLabel";
