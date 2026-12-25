@@ -18,6 +18,7 @@ const lovableConfig = defineLovableConfig({
   nitro: { preset: "netlify" },
   vite: {
     resolve: { tsconfigPaths: true },
+    css: { transformer: "postcss" },
   },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).

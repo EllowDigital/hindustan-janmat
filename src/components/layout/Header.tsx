@@ -124,12 +124,27 @@ export function Header() {
   }, [settings?.default_language, setLang]);
   useEffect(() => {
     if (!settings?.favicon_url) return;
-    const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
-    if (!icon) return;
-    const previous = icon.href;
-    icon.href = settings.favicon_url;
+    const icons = Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="icon"]'));
+    const previous = icons.map((icon) => ({
+      icon,
+      href: icon.getAttribute("href"),
+      type: icon.getAttribute("type"),
+      sizes: icon.getAttribute("sizes"),
+    }));
+    for (const { icon } of previous) {
+      icon.setAttribute("href", settings.favicon_url);
+      icon.removeAttribute("type");
+      icon.removeAttribute("sizes");
+    }
     return () => {
-      icon.href = previous;
+      for (const { icon, href, type, sizes } of previous) {
+        if (href === null) icon.removeAttribute("href");
+        else icon.setAttribute("href", href);
+        if (type === null) icon.removeAttribute("type");
+        else icon.setAttribute("type", type);
+        if (sizes === null) icon.removeAttribute("sizes");
+        else icon.setAttribute("sizes", sizes);
+      }
     };
   }, [settings?.favicon_url]);
   const [searchOpen, setSearchOpen] = useState(false);
