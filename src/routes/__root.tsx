@@ -22,21 +22,35 @@ import { supabase } from "@/integrations/supabase/public-client";
 import { Toaster } from "@/components/ui/sonner";
 import { RouteProgress, SplashScreen, WorkspaceSkeleton } from "@/components/loading/Loaders";
 
+const actionClass =
+  "inline-flex min-h-11 items-center justify-center px-5 text-sm font-semibold transition-colors";
+
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
+    <div className="container-news py-16 sm:py-24">
+      <div className="mx-auto max-w-xl border-y-[3px] border-rule px-4 py-12 text-center">
+        <p className="font-display text-6xl font-bold text-primary">404</p>
+        <h1 lang="hi" className="mt-4 font-display text-2xl font-bold sm:text-3xl">
+          यह पन्ना नहीं मिला
+        </h1>
+        <p className="mt-2 text-muted-foreground">
+          <span lang="hi">यह पता बदल गया है या अब उपलब्ध नहीं है।</span>{" "}
+          <span lang="en">This page has moved or is no longer available.</span>
         </p>
-        <div className="mt-6">
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link
             to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className={`${actionClass} bg-primary text-primary-foreground hover:bg-primary-deep`}
           >
-            Go home
+            होम | Home
+          </Link>
+          <Link
+            to="/category/$slug"
+            params={{ slug: "latest" }}
+            search={{ page: 1 }}
+            className={`${actionClass} border border-border hover:border-primary hover:text-primary`}
+          >
+            ताज़ा ख़बरें | Latest
           </Link>
         </div>
       </div>
@@ -53,28 +67,31 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
+      <div className="max-w-xl border-y-[3px] border-rule px-4 py-12 text-center">
+        <p className="font-display text-3xl font-bold text-primary">हिन्दुस्तान जनमत</p>
+        <h1 lang="hi" className="mt-5 font-display text-2xl font-bold">
+          यह पन्ना अभी नहीं खुल सका
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+        <p className="mt-2 text-muted-foreground">
+          <span lang="hi">कृपया दोबारा कोशिश करें या होम पर लौटें।</span>{" "}
+          <span lang="en">This page didn't load. Please try again or go back home.</span>
         </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
           <button
+            type="button"
             onClick={() => {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className={`${actionClass} bg-primary text-primary-foreground hover:bg-primary-deep`}
           >
-            Try again
+            दोबारा कोशिश करें | Try again
           </button>
           <a
             href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+            className={`${actionClass} border border-border hover:border-primary hover:text-primary`}
           >
-            Go home
+            होम | Home
           </a>
         </div>
       </div>
@@ -118,7 +135,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="hi">
       <head>
         <HeadContent />
       </head>

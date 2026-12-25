@@ -15,6 +15,7 @@ function isPlugin(plugin: PluginOption): plugin is Plugin {
 }
 
 const lovableConfig = defineLovableConfig({
+  nitro: { preset: "netlify" },
   vite: {
     resolve: { tsconfigPaths: true },
   },
