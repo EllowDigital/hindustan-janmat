@@ -42,8 +42,30 @@ export const Route = createFileRoute("/article/$slug")({
               { name: "twitter:image", content: a.image },
             ]
           : []),
-        ...(a ? [] : [{ name: "robots", content: "noindex" }]),
+        ...(a
+          ? [{ property: "article:published_time", content: a.publishedAt }]
+          : [{ name: "robots", content: "noindex" }]),
       ],
+      ...(a
+        ? {
+            scripts: [
+              {
+                type: "application/ld+json",
+                children: JSON.stringify({
+                  "@context": "https://schema.org",
+                  "@type": "NewsArticle",
+                  headline: a.title,
+                  description: a.excerpt,
+                  inLanguage: a.lang,
+                  datePublished: a.publishedAt,
+                  ...(a.image.startsWith("https://") ? { image: [a.image] } : {}),
+                  ...(a.author ? { author: [{ "@type": "Person", name: a.author }] } : {}),
+                  publisher: { "@type": "NewsMediaOrganization", name: "Hindustan Janmat" },
+                }).replace(/</g, "\\u003c"),
+              },
+            ],
+          }
+        : {}),
     };
   },
   component: ArticlePage,
