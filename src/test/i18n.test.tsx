@@ -13,7 +13,7 @@ function Probe() {
 }
 
 describe("interface language", () => {
-  beforeEach(() => localStorage.clear());
+  beforeEach(() => window.localStorage.clear());
 
   it("defaults to Hindi", () => {
     render(
@@ -31,7 +31,7 @@ describe("interface language", () => {
       </LanguageProvider>,
     );
     act(() => screen.getByText("en").click());
-    expect(localStorage.getItem("hj-ui-lang")).toBe("en");
+    expect(window.localStorage.getItem("hj-ui-lang")).toBe("en");
     unmount();
     render(
       <LanguageProvider>
