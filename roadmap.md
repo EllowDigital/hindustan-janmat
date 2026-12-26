@@ -1,3 +1,10 @@
+# Uploaded CMS fixes and enhancements
+
+- [x] Fix offset publication timestamps when updating articles; keep concurrency tokens unchanged, add friendly validation and repeated-save protection. Regression tests cover editor updates, schedules and offset dates.
+- [x] Review all article-save actions, breaking-news date editing, private preview, public story/card dates, database save/validation and scheduled publication. Apply the shared offset validator to breaking-news timestamps; no existing records or database settings changed.
+- [ ] Complete the next enhancement group — waiting for the owner’s priority selection (categories/coverage, numeric IDs/sharing, publishing, or media).
+- [ ] Verify an actual signed-in article update — the external Supabase session cannot be minted here; requires the owner’s private sign-in.
+
 # Professional CMS newsroom refinement
 
 - [x] Refine the persistent workspace, dashboard hierarchy and daily workflow shortcuts.

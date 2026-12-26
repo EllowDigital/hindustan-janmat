@@ -1,3 +1,4 @@
+import { publicationTimestamp } from "./article-input";
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
@@ -120,8 +121,8 @@ const breaking = z.object({
     ),
   is_active: z.boolean(),
   display_order: z.number().int(),
-  starts_at: z.string().datetime(),
-  expires_at: z.string().datetime().nullable(),
+  starts_at: publicationTimestamp,
+  expires_at: publicationTimestamp.nullable(),
 });
 export const saveRecord = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

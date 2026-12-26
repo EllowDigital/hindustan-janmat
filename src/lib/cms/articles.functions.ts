@@ -4,6 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { requireStaff } from "./staff.server";
 import type { Json } from "@/integrations/supabase/types";
 import { validateContent } from "./content";
+import { articleInputSchema } from "./article-input";
 import { mediaDeliveryUrl } from "./cloudinary.server";
 
 export const articleOptions = createServerFn({ method: "GET" })
@@ -61,39 +62,9 @@ export const getEditorialArticle = createServerFn({ method: "GET" })
       translations: translations ?? [],
     };
   });
-const schema = z.object({
-  id: z.string().uuid().nullable(),
-  expected_updated_at: z.string().nullable(),
-  translation_group_id: z.string().uuid().nullable(),
-  language: z.enum(["hi", "en"]),
-  title: z.string().trim().min(1).max(500),
-  subtitle: z.string().max(500),
-  slug: z.string().trim().min(1).max(300),
-  excerpt: z.string().max(3000),
-  content: z.object({
-    version: z.literal(1),
-    blocks: z.array(z.record(z.string(), z.unknown())).max(2000),
-  }),
-  category_id: z.string().uuid(),
-  location_scope: z.enum(["none", "state", "city"]),
-  location_state: z.string().trim().min(1).max(80).nullable(),
-  location_city: z.string().trim().min(1).max(80).nullable(),
-  author_id: z.string().uuid().nullable(),
-  featured_media_id: z.string().uuid().nullable(),
-  social_media_id: z.string().uuid().nullable(),
-  status: z.enum(["draft", "in_review", "scheduled", "published", "archived"]),
-  is_featured: z.boolean(),
-  is_breaking: z.boolean(),
-  seo_title: z.string().max(200),
-  seo_description: z.string().max(500),
-  scheduled_at: z.string().datetime().nullable(),
-  published_at: z.string().datetime().nullable(),
-  tags: z.array(z.string().uuid()).max(50),
-  media: z.array(z.string().uuid()).max(100),
-});
 export const saveArticle = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator(schema)
+  .validator(articleInputSchema)
   .handler(async ({ data, context }) => {
     const role = await requireStaff(context.supabase, context.userId);
     if (role === "journalist" && !["draft", "in_review"].includes(data.status))
