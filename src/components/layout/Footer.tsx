@@ -44,7 +44,10 @@ export function Footer() {
             ))}
           </div>
         </div>
-        <nav aria-label={lang === "hi" ? "फ़ुटर नेविगेशन" : "Footer navigation"} className="min-w-0">
+        <nav
+          aria-label={lang === "hi" ? "फ़ुटर नेविगेशन" : "Footer navigation"}
+          className="min-w-0"
+        >
           <h3 className="mb-4 border-b border-navy-foreground/20 pb-3 font-sans text-sm font-semibold">
             {t("sections")}
           </h3>

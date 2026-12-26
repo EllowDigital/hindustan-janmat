@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { JSONContent } from "@tiptap/react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -23,6 +23,12 @@ import { suggestSeo } from "@/lib/cms/seo-ai.functions";
 import { Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { indianStates, upCities, UP, type LocationScope } from "@/data/locations";
+
+import {
+  articleInputSchema,
+  articleValidationMessage,
+  scheduledPublicationTime,
+} from "@/lib/cms/article-input";
 
 type Status = "draft" | "in_review" | "scheduled" | "published" | "archived";
 export function ArticleEditor({ articleId }: { articleId?: string }) {
@@ -147,7 +153,9 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
         })
         .catch(() => setMessage("Some images could not be loaded."));
   }, [loaded.data, mediaFn]);
+  const saving = useRef(false);
   async function save(next: Status) {
+    if (saving.current) return;
     if (
       (next === "published" || next === "archived") &&
       !window.confirm(
@@ -155,39 +163,43 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
       )
     )
       return;
+    saving.current = true;
     setPending(true);
     setMessage("");
     try {
-      const result = await saveFn({
-        data: {
-          id,
-          expected_updated_at: version,
-          translation_group_id: group,
-          language,
-          title,
-          subtitle,
-          slug,
-          excerpt,
-          content: { version: 1, blocks: (content.content ?? []) as Record<string, unknown>[] },
-          category_id: category,
-          location_scope: scope,
-          location_state: scope === "none" ? null : locState || null,
-          location_city: scope === "city" ? locCity.trim() || null : null,
-          author_id: author || null,
-          featured_media_id: featuredMedia,
-          social_media_id: socialMedia,
-          status: next,
-          is_featured: featured,
-          is_breaking: breaking,
-          seo_title: seoTitle || title,
-          seo_description: seoDescription || excerpt,
-          scheduled_at: next === "scheduled" ? new Date(schedule).toISOString() : null,
-          published_at:
-            next === "published" ? (publishedAt ?? new Date().toISOString()) : publishedAt,
-          tags,
-          media: [],
-        },
+      const parsed = articleInputSchema.safeParse({
+        id,
+        expected_updated_at: version,
+        translation_group_id: group,
+        language,
+        title,
+        subtitle,
+        slug,
+        excerpt,
+        content: { version: 1, blocks: (content.content ?? []) as Record<string, unknown>[] },
+        category_id: category,
+        location_scope: scope,
+        location_state: scope === "none" ? null : locState || null,
+        location_city: scope === "city" ? locCity.trim() || null : null,
+        author_id: author || null,
+        featured_media_id: featuredMedia,
+        social_media_id: socialMedia,
+        status: next,
+        is_featured: featured,
+        is_breaking: breaking,
+        seo_title: seoTitle || title,
+        seo_description: seoDescription || excerpt,
+        scheduled_at: next === "scheduled" ? scheduledPublicationTime(schedule) : null,
+        published_at:
+          next === "published" ? (publishedAt ?? new Date().toISOString()) : publishedAt,
+        tags,
+        media: [],
       });
+      if (!parsed.success) {
+        setMessage(articleValidationMessage(parsed.error));
+        return;
+      }
+      const result = await saveFn({ data: parsed.data });
       const refreshed = await getFn({ data: { id: result.id } });
       setId(result.id);
       setVersion(refreshed.article.updated_at);
@@ -205,6 +217,7 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Save failed.");
     } finally {
+      saving.current = false;
       setPending(false);
     }
   }
@@ -576,7 +589,14 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
             />
           </Label>
         )}
-        {message && <p role="status">{message}</p>}
+        {message && (
+          <p
+            role={message === "Article saved." ? "status" : "alert"}
+            className="break-words text-sm"
+          >
+            {message}
+          </p>
+        )}
         <div className="cms-savebar sticky bottom-0 z-20 grid grid-cols-2 gap-2 border-t border-border bg-background py-3 sm:flex sm:flex-wrap sm:gap-3">
           <Button disabled={pending || !category || !title || !slug} onClick={() => save("draft")}>
             Save draft
